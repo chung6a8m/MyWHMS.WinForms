@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -19,7 +19,7 @@ public sealed class StartupOptionsTests
         "CommunityToolkit.Mvvm", "Microsoft.Extensions.DependencyInjection",
         "Microsoft.Extensions.Configuration", "Microsoft.Extensions.Configuration.Json",
         "Serilog", "Serilog.Sinks.File", "MediatR", "FluentValidation",
-        "MiniExcel", "MiniExcel.Core", "MiniExcel.Csv", "MiniExcel.OpenXml", "Onova"
+        "MiniExcel", "MiniExcel.Core", "MiniExcel.Csv", "MiniExcel.OpenXml", "Onova", "KGySoft.CoreLibraries"
     ];
 
     [Fact]
@@ -100,6 +100,7 @@ public sealed class StartupOptionsTests
                     expectedKeys.Add($"assembly.{assemblyName}.fileVersion");
                 }
 
+                expectedKeys.AddRange(new[] { "kgysoft.bindingType", "kgysoft.informationalVersion" });
                 Assert.Equal(expectedKeys.OrderBy(key => key, StringComparer.Ordinal), ReadReport(outputPath).Keys.OrderBy(key => key, StringComparer.Ordinal));
             });
         }

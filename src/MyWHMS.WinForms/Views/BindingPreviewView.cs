@@ -35,6 +35,8 @@ internal sealed class BindingPreviewView : AppUserControl
         this.mode = mode;
         ViewModel = new BindingPreviewViewModel(load, lifetime, session.Key, "catalogue");
         LoadUiCommand.TextLine1 = T("Load");
+        cancel.TextLine1 = T("Cancel");
+        reset.TextLine1 = T("Reset");
         selection.Items.AddRange(new object[] { "A", "B" });
 
         var fields = new TableLayoutPanel
@@ -60,9 +62,9 @@ internal sealed class BindingPreviewView : AppUserControl
         var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, BackColor = Color.Transparent };
         buttons.Controls.AddRange(new Control[]
         {
-            new KryptonButton { Name = "bindingLoad", Text = T("Load"), KryptonCommand = LoadUiCommand },
-            new KryptonButton { Name = "bindingCancel", Text = T("Cancel"), KryptonCommand = cancel },
-            new KryptonButton { Text = T("Reset"), KryptonCommand = reset }
+            new KryptonButton { Name = "bindingLoad", AutoSize = true, KryptonCommand = LoadUiCommand },
+            new KryptonButton { Name = "bindingCancel", AutoSize = true, KryptonCommand = cancel },
+            new KryptonButton { AutoSize = true, KryptonCommand = reset }
         });
         actions.Controls.Add(buttons);
         AddRow("Actions", actions);
@@ -147,7 +149,7 @@ internal sealed class BindingPreviewView : AppUserControl
 
     private static async Task<string> LoadFixtureAsync(string key, CancellationToken token)
     {
-        await Task.Delay(1200, token);
+        await Task.Delay(TimeSpan.FromSeconds(4), token);
         if (key == "B") throw new InvalidOperationException(T("LoadFailure"));
         return T("FixtureA");
     }
