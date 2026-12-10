@@ -25,3 +25,8 @@ WF-BIND-01..10 are NOT_VERIFIED pending execution.
 - First candidate: PackageProbe 8/9 at build `6295a1c0756d40b5a9aa978763079ba1`. Reflection-only loads of the stage and clone conflicted in the test process. The corrected test compares the DLL hash to the test-output assembly and reads the informational version from that assembly.
 - Corrected candidate: locked Release build `9e2a8a167e4c499389f3d5e66a5e19e6`, PackageProbe 9/9, zero failures/errors/skips/not-run. All three runs report base SHA `2ec5facc0d313604d9f40e07239e8cbf273deb32` with dirty inputs distinguished by receipt hashes. See `artifacts/WF01A/probe-t1b/runs/27985eb37a274068b77aec25f132833c`.
 - Both lockfiles add only KGySoft 10.5.1. The selected `lib/net472` DLL reports assembly version 10.5.0.0, file version 10.5.1.0 and informational version 10.5.1. The staged process instantiated `CommandBindingsCollection`. Removing only the KGySoft DLL from a disposable clone produced a nonzero exit without a success report.
+
+### Adapter and STA harness
+
+- Red compile failed on the missing View binding contract. The initial runtime fixtures uncovered two Ribbon assumptions: the item stores its own Enabled value, while its renderer reads the attached command, and PerformClick requires a hosted Ribbon item. The tests now use an item in the real shell Ribbon and check its attached command and actual dispatch.
+- Build `372f81f110554b13b04f240d81ce4e71` at `f330db34c8a5fd3142cb1ba1bc7a51adc560ca30` with dirty inputs. Focused binding 12/12 and ShellTests 3/3, including the awaited exception and live-fixture timeout with observed STA exit. Raw receipts `artifacts/WF01A/bind3/runs/2af571586820495989582d215a58eb14` and `artifacts/WF01A/sta/runs/8311b2f0a0b249c8aafe1c1b002748cb`.
