@@ -1,4 +1,4 @@
-# Dependency notices — WF-00
+﻿# Dependency notices — WF-00
 
 Generated from the two actual NuGet lockfiles and restored package nuspecs on 2026-12-10. Package resolution, content hashes and exact requested versions remain in the lockfiles. This inventory is attribution/provenance, not runtime acceptance. No vendor implementation source is copied into the application.
 
@@ -6,7 +6,6 @@ Generated from the two actual NuGet lockfiles and restored package nuspecs on 20
 | --- | --- | --- | --- |
 | [CommunityToolkit.Mvvm](https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.2) | 8.4.2 | MIT | Application closure |
 | [FluentValidation](https://www.nuget.org/packages/FluentValidation/11.12.0) | 11.12.0 | Apache-2.0 | Application closure |
-| [KGySoft.CoreLibraries](https://www.nuget.org/packages/KGySoft.CoreLibraries/10.5.1) | 10.5.1 | KGy SOFT License 1.0 (published binary use and redistribution permitted) | WF-01A application closure |
 | [Krypton.Docking](https://www.nuget.org/packages/Krypton.Docking/110.26.11.334) | 110.26.11.334 | BSD-3-Clause | Application closure |
 | [Krypton.Navigator](https://www.nuget.org/packages/Krypton.Navigator/110.26.11.334) | 110.26.11.334 | BSD-3-Clause | Application closure |
 | [Krypton.Ribbon](https://www.nuget.org/packages/Krypton.Ribbon/110.26.11.334) | 110.26.11.334 | BSD-3-Clause | Application closure |

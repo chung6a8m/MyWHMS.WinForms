@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -22,7 +22,7 @@ public sealed class PackageProbeTests
         "CommunityToolkit.Mvvm", "Microsoft.Extensions.DependencyInjection",
         "Microsoft.Extensions.Configuration", "Microsoft.Extensions.Configuration.Json",
         "Serilog", "Serilog.Sinks.File", "MediatR", "FluentValidation",
-        "MiniExcel", "MiniExcel.Core", "MiniExcel.Csv", "MiniExcel.OpenXml", "Onova", "KGySoft.CoreLibraries"
+        "MiniExcel", "MiniExcel.Core", "MiniExcel.Csv", "MiniExcel.OpenXml", "Onova"
     ];
 
     [Fact]
@@ -154,27 +154,6 @@ public sealed class PackageProbeTests
         }
     }
 
-    [Fact]
-    public void KGySoftCandidateLoadsFromStagedNet48Output()
-    {
-        using var run = new PackageProbeHarness("kgysoft");
-        var before = PackageProbeHarness.Snapshot(run.PackageDirectory);
-        var result = run.Launch(run.PackageDirectory, "--probe-output", run.ReportPath);
-        AssertSuccessfulProbe(run, run.PackageDirectory, result);
-        var report = run.ReadReport();
-        Assert.Equal("KGySoft.ComponentModel.CommandBindingsCollection", report["kgysoft.bindingType"]);
-
-        var clone = run.ClonePackage();
-        File.Delete(Path.Combine(clone, "KGySoft.CoreLibraries.dll"));
-        var absentReport = Path.Combine(run.ResultsDirectory, "missing candidate.txt");
-        result = run.Launch(clone, "--probe-output", absentReport);
-        PackageProbeHarness.AssertBoundedDiagnosticExit(result);
-        Assert.NotEqual(0, result.ExitCode);
-        Assert.NotEqual(64, result.ExitCode);
-        Assert.False(File.Exists(absentReport));
-        Assert.Equal(before, PackageProbeHarness.Snapshot(run.PackageDirectory));
-    }
-
     [Theory]
     [InlineData("missing-output")]
     [InlineData("unknown-option")]
@@ -227,14 +206,6 @@ public sealed class PackageProbeTests
             Assert.False(string.IsNullOrWhiteSpace(report["assembly." + name + ".fileVersion"]));
             expectedKeys.AddRange(new[] { "identity", "location", "fileVersion" }.Select(field => "assembly." + name + "." + field));
         }
-
-        expectedKeys.AddRange(new[] { "kgysoft.bindingType", "kgysoft.informationalVersion" });
-        Assert.Equal("KGySoft.ComponentModel.CommandBindingsCollection", report["kgysoft.bindingType"]);
-        var candidate = typeof(KGySoft.ComponentModel.CommandBindingsCollection).Assembly;
-        var version = candidate.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        Assert.Equal(PackageProbeHarness.HashFile(candidate.Location),
-            PackageProbeHarness.HashFile(Path.Combine(packageDirectory, "KGySoft.CoreLibraries.dll")));
-        Assert.Equal(version ?? "(absent)", report["kgysoft.informationalVersion"]);
 
         Assert.Equal(expectedKeys.OrderBy(key => key, StringComparer.Ordinal),
             report.Keys.OrderBy(key => key, StringComparer.Ordinal));

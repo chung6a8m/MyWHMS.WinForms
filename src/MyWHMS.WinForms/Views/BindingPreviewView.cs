@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Resources;
@@ -15,7 +15,6 @@ namespace MyWHMS.WinForms.Views;
 internal sealed class BindingPreviewView : AppUserControl
 {
     private readonly CancellationToken lifetime;
-    private readonly ViewBindingMode mode;
     private readonly KryptonTextBox input = new() { Name = "bindingInput", Dock = DockStyle.Top };
     private readonly KryptonComboBox selection = new() { Name = "bindingSelection", DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly KryptonLabel result = new() { Name = "bindingResult", AutoSize = true };
@@ -26,13 +25,12 @@ internal sealed class BindingPreviewView : AppUserControl
     private bool loaded;
     private bool disposed;
 
-    internal BindingPreviewView(PageSession session, ViewBindingMode mode) : this(session, mode, LoadFixtureAsync) { }
+    internal BindingPreviewView(PageSession session) : this(session, LoadFixtureAsync) { }
 
-    internal BindingPreviewView(PageSession session, ViewBindingMode mode,
+    internal BindingPreviewView(PageSession session,
         Func<string, CancellationToken, Task<string>> load)
     {
         lifetime = session.Lifetime;
-        this.mode = mode;
         ViewModel = new BindingPreviewViewModel(load, lifetime, session.Key, "catalogue");
         LoadUiCommand.Text = LoadUiCommand.TextLine1 = T("Load");
         cancel.Text = T("Cancel");
@@ -98,7 +96,7 @@ internal sealed class BindingPreviewView : AppUserControl
     private void AttachBindings()
     {
         if (bindings != null || disposed || lifetime.IsCancellationRequested || !IsHandleCreated) return;
-        var scope = new ViewBindings(this, lifetime, mode, ViewModel.ReportBindingError);
+        var scope = new ViewBindings(this, lifetime, ViewModel.ReportBindingError);
         try
         {
             scope.BindText(input, ViewModel, nameof(ViewModel.InputText));

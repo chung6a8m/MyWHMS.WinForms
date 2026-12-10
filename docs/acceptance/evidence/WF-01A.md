@@ -1,4 +1,4 @@
-# WF-01A — View binding qualification
+﻿# WF-01A — View binding qualification
 
 Execution base `2ec5facc0d313604d9f40e07239e8cbf273deb32` was refreshed from origin/main. The full delta from planning base `dc89a35b4f6659b6644b4ffc3b3d7a928bc3ddc4` contains only the plan, spec, index and roadmap. WF-01 remains closed in its delivered scope. Its runtime-tested merge `e316f552b3f177e790ff1ef076791e3045c08c14` and CI belong to [WF-01](WF-01.md).
 

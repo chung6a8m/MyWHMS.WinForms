@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -97,7 +97,6 @@ internal sealed class ShellForm : AppForm
         Button(view, "Panel", () => navigation!.Show());
         var binding = Group("BindingTrial");
         Button(binding, "BindingNative", () => Open("BindingNative"));
-        Button(binding, "BindingKGySoft", () => Open("BindingKGySoft"));
         bindingLoad = new KryptonRibbonGroupButton
         {
             TextLine1 = T("BindingRibbonLoad"), ImageLarge = null, ImageSmall = null,

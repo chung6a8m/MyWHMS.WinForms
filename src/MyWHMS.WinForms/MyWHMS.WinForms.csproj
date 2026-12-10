@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
@@ -15,7 +15,6 @@
     <PackageReference Include="Krypton.Workspace" />
     <PackageReference Include="MediatR" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
-    <PackageReference Include="KGySoft.CoreLibraries" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />

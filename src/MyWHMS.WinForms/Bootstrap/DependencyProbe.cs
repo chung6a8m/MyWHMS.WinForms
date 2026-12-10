@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -19,7 +19,7 @@ public static class DependencyProbe
         "CommunityToolkit.Mvvm", "Microsoft.Extensions.DependencyInjection",
         "Microsoft.Extensions.Configuration", "Microsoft.Extensions.Configuration.Json",
         "Serilog", "Serilog.Sinks.File", "MediatR", "FluentValidation",
-        "MiniExcel", "MiniExcel.Core", "MiniExcel.Csv", "MiniExcel.OpenXml", "Onova", "KGySoft.CoreLibraries"
+        "MiniExcel", "MiniExcel.Core", "MiniExcel.Csv", "MiniExcel.OpenXml", "Onova"
     ];
 
     public static void Write(string outputPath)
@@ -72,26 +72,9 @@ public static class DependencyProbe
             lines.Add(key + ".fileVersion=" + Escape(FileVersionInfo.GetVersionInfo(loadedPath).FileVersion));
         }
 
-        RecordBindingCandidate(lines, applicationDirectory);
-
         // Resolve every dependency before creating or replacing the report; callers must also check the exit code.
         // No configuration, environment collection, logging, UI construction or network access is involved.
         File.WriteAllLines(Path.GetFullPath(outputPath), lines, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-    }
-
-    private static void RecordBindingCandidate(List<string> lines, string applicationDirectory)
-    {
-        using var bindings = new KGySoft.ComponentModel.CommandBindingsCollection();
-        var type = bindings.GetType();
-        if (!string.Equals(Path.Combine(applicationDirectory, "KGySoft.CoreLibraries.dll"),
-                type.Assembly.Location, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new FileLoadException("The binding candidate was resolved outside the application output.");
-        }
-
-        lines.Add("kgysoft.bindingType=" + type.FullName);
-        lines.Add("kgysoft.informationalVersion=" + Escape(type.Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "(absent)"));
     }
 
     private static string Escape(string? value)

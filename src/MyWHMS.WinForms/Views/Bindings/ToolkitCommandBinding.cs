@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
@@ -13,19 +13,18 @@ internal sealed class ToolkitCommandBinding : IDisposable
     private readonly Func<object?> parameter;
     private readonly WinFormsDispatcher dispatcher;
     private readonly Action<Exception> reportError;
-    private readonly Action detachExecute;
     private bool executing;
     private volatile bool disposed;
 
     internal ToolkitCommandBinding(KryptonCommand source, ICommand command, Func<object?> parameter,
-        WinFormsDispatcher dispatcher, Action<Exception> reportError, Func<Action, Action> subscribeExecute)
+        WinFormsDispatcher dispatcher, Action<Exception> reportError)
     {
         this.source = source;
         this.command = command;
         this.parameter = parameter;
         this.dispatcher = dispatcher;
         this.reportError = reportError;
-        detachExecute = subscribeExecute(OnExecute);
+        source.Execute += OnExecute;
         command.CanExecuteChanged += OnCanExecuteChanged;
     }
 
@@ -33,7 +32,7 @@ internal sealed class ToolkitCommandBinding : IDisposable
     private bool CanExecute(object? value) =>
         !executing && command is not IAsyncRelayCommand { IsRunning: true } && command.CanExecute(value);
 
-    private async void OnExecute() => await ExecuteAsync();
+    private async void OnExecute(object? sender, EventArgs e) => await ExecuteAsync();
     private void OnCanExecuteChanged(object? sender, EventArgs e) => Refresh();
 
     internal async Task ExecuteAsync()
@@ -90,6 +89,6 @@ internal sealed class ToolkitCommandBinding : IDisposable
         if (disposed) return;
         disposed = true;
         command.CanExecuteChanged -= OnCanExecuteChanged;
-        detachExecute();
+        source.Execute -= OnExecute;
     }
 }

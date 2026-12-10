@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,7 +6,6 @@ using System.Windows.Forms;
 using Krypton.Toolkit;
 using MyWHMS.WinForms.ViewModels;
 using MyWHMS.WinForms.Views;
-using MyWHMS.WinForms.Views.Bindings;
 using Xunit;
 
 namespace MyWHMS.Client.Tests.Binding;
@@ -16,17 +15,15 @@ namespace MyWHMS.Client.Tests.Binding;
 public sealed class BindingLifecycleTests
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void ExplicitCancelSuppressesLateSuccessAndFaultUntilSettlement(bool candidate, bool fault)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExplicitCancelSuppressesLateSuccessAndFaultUntilSettlement(bool fault)
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
             using var session = new PageSession("trial", 0);
             var loader = new ControlledLoader();
-            using var view = Host(shell, session, candidate, loader.Load);
+            using var view = Host(shell, session, loader.Load);
             var input = Find<KryptonTextBox>(view, "bindingInput");
             input.Text = "  1, ";
             var load = Find<KryptonButton>(view, "bindingLoad");
@@ -57,17 +54,15 @@ public sealed class BindingLifecycleTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void IgnoringCancellationCannotOverwriteNewSelectionOrContext(bool candidate, bool context)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IgnoringCancellationCannotOverwriteNewSelectionOrContext(bool context)
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
             using var session = new PageSession("trial", 0);
             var loader = new ControlledLoader();
-            using var view = Host(shell, session, candidate, loader.Load);
+            using var view = Host(shell, session, loader.Load);
             var model = view.ViewModel;
             var load = Find<KryptonButton>(view, "bindingLoad");
             load.PerformClick();
@@ -90,10 +85,8 @@ public sealed class BindingLifecycleTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void TokenRespectingLoaderAndCurrentFailureRecover(bool candidate)
+    [Fact]
+    public void TokenRespectingLoaderAndCurrentFailureRecover()
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
@@ -106,7 +99,7 @@ public sealed class BindingLifecycleTests
                 return key;
             }
 
-            using var view = Host(shell, session, candidate, Load);
+            using var view = Host(shell, session, Load);
             var model = view.ViewModel;
             var input = Find<KryptonTextBox>(view, "bindingInput");
             input.Text = "1, ";
@@ -134,18 +127,16 @@ public sealed class BindingLifecycleTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void ClosedAndReopenedSameRecordRejectsOldCompletion(bool candidate, bool fault)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ClosedAndReopenedSameRecordRejectsOldCompletion(bool fault)
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
             using var workspace = new Workspace("trial", "local");
             var first = workspace.Open("trial", 0);
             var loader = new ControlledLoader();
-            using var old = Host(shell, first, candidate, loader.Load);
+            using var old = Host(shell, first, loader.Load);
             var oldModel = old.ViewModel;
             Find<KryptonButton>(old, "bindingLoad").PerformClick();
             var task = oldModel.LoadCommand.ExecutionTask!;
@@ -155,7 +146,7 @@ public sealed class BindingLifecycleTests
             var second = workspace.Open("trial", 0);
             Assert.Equal(first.Id, second.Id);
             Assert.NotEqual(first.Key, second.Key);
-            using var reopened = Host(shell, second, candidate, (_, _) => Task.FromResult("replacement"));
+            using var reopened = Host(shell, second, (_, _) => Task.FromResult("replacement"));
             var text = Find<KryptonTextBox>(reopened, "bindingInput");
             text.Text = "new input";
             Find<KryptonButton>(reopened, "bindingLoad").PerformClick();
@@ -170,10 +161,8 @@ public sealed class BindingLifecycleTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void TwentyDisposeCyclesDetachLiveSources(bool candidate)
+    [Fact]
+    public void TwentyDisposeCyclesDetachLiveSources()
     {
         ShellTests.RunShell((shell, _, _, _) =>
         {
@@ -187,7 +176,7 @@ public sealed class BindingLifecycleTests
                 using var input = new KryptonTextBox();
                 using var label = new KryptonLabel();
                 shell.Controls.Add(input);
-                using (var bindings = ViewBindingTests.Create(shell, candidate))
+                using (var bindings = ViewBindingTests.Create(shell))
                 {
                     bindings.BindLabel(label, model, nameof(model.Text));
                     bindings.BindText(input, model, nameof(model.Text));
@@ -211,16 +200,14 @@ public sealed class BindingLifecycleTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void HandleRecreationReprojectsWithoutRestartingOrDuplicatingCallbacks(bool candidate)
+    [Fact]
+    public void HandleRecreationReprojectsWithoutRestartingOrDuplicatingCallbacks()
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
             var loader = new ControlledLoader();
             using var session = new PageSession("trial", 0);
-            using var view = Host(shell, session, candidate, loader.Load);
+            using var view = Host(shell, session, loader.Load);
             var model = view.ViewModel;
             Find<KryptonButton>(view, "bindingLoad").PerformClick();
             var pending = model.LoadCommand.ExecutionTask!;
@@ -247,26 +234,20 @@ public sealed class BindingLifecycleTests
     [Fact]
     public void TwoTrialPagesKeepCommandsAndInputIndependent()
     {
-        ShellTests.RunShellAsync(async (_, _, tabs, button) =>
+        ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
-            button("BindingNative").PerformClick();
-            var native = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
-            var loadButton = Find<KryptonButton>(native, "bindingLoad");
-            Assert.True(loadButton.Visible);
-            var bounds = loadButton.RectangleToScreen(loadButton.ClientRectangle);
-            for (Control? parent = loadButton.Parent; parent != null; parent = parent.Parent)
-                bounds.Intersect(parent.RectangleToScreen(parent.ClientRectangle));
-            Assert.True(bounds.Height >= 24, $"The visible trial Load button is clipped to {bounds.Height}px.");
-            Find<KryptonTextBox>(native, "bindingInput").Text = "native 1,";
-            button("BindingKGySoft").PerformClick();
-            var candidate = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
-            Find<KryptonTextBox>(candidate, "bindingInput").Text = "  candidate  ";
-            Find<KryptonButton>(candidate, "bindingLoad").PerformClick();
-            await candidate.ViewModel.LoadCommand.ExecutionTask!;
-            Assert.Null(native.ViewModel.LoadCommand.ExecutionTask);
-            Assert.Equal("native 1,", native.ViewModel.InputText);
-            Assert.Equal("  candidate  ", candidate.ViewModel.InputText);
-            Assert.False(button("Save").Enabled);
+            using var firstPage = new PageSession("BindingNative", 1);
+            using var secondPage = new PageSession("BindingNative", 2);
+            using var first = Host(shell, firstPage, (_, _) => Task.FromResult("first"));
+            using var second = Host(shell, secondPage, (_, _) => Task.FromResult("second"));
+            Find<KryptonTextBox>(first, "bindingInput").Text = "first 1,";
+            Find<KryptonTextBox>(second, "bindingInput").Text = "  second  ";
+            Find<KryptonButton>(second, "bindingLoad").PerformClick();
+            await second.ViewModel.LoadCommand.ExecutionTask!;
+            Assert.Null(first.ViewModel.LoadCommand.ExecutionTask);
+            Assert.Equal("first 1,", first.ViewModel.InputText);
+            Assert.Equal("  second  ", second.ViewModel.InputText);
+            Assert.Equal("second", second.ViewModel.ResultText);
         });
     }
 
@@ -278,30 +259,41 @@ public sealed class BindingLifecycleTests
             var load = button("BindingRibbonLoad");
             Assert.False(load.Enabled);
             button("BindingNative").PerformClick();
-            var native = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
-            Assert.Same(native.LoadUiCommand, load.KryptonCommand);
-            button("BindingKGySoft").PerformClick();
-            var candidate = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
-            var calls = 0;
-            candidate.LoadUiCommand.Execute += (_, _) => calls++;
-            Assert.Same(candidate.LoadUiCommand, load.KryptonCommand);
-            load.PerformClick();
-            await candidate.ViewModel.LoadCommand.ExecutionTask!;
-            Assert.Equal(1, calls);
-            Assert.Null(native.ViewModel.LoadCommand.ExecutionTask);
-            button("Close").PerformClick();
-            Assert.True(candidate.IsDisposed);
-            Assert.NotSame(candidate.LoadUiCommand, load.KryptonCommand);
+            var first = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
+            Assert.Same(first.LoadUiCommand, load.KryptonCommand);
+            var loadButton = Find<KryptonButton>(first, "bindingLoad");
+            Assert.True(loadButton.Visible);
+            var bounds = loadButton.RectangleToScreen(loadButton.ClientRectangle);
+            for (Control? parent = loadButton.Parent; parent != null; parent = parent.Parent)
+                bounds.Intersect(parent.RectangleToScreen(parent.ClientRectangle));
+            Assert.True(bounds.Height >= 24, $"The visible trial Load button is clipped to {bounds.Height}px.");
+            Assert.False(button("Save").Enabled);
+
             button("Documents").PerformClick();
+            Assert.Null(load.KryptonCommand);
+            Assert.False(load.Enabled);
+            load.PerformClick();
+            Assert.Null(first.ViewModel.LoadCommand.ExecutionTask);
+
+            button("BindingNative").PerformClick();
+            Assert.Same(first, tabs.SelectedPage!.Controls[0]);
+            Assert.Same(first.LoadUiCommand, load.KryptonCommand);
+            int calls = 0;
+            first.LoadUiCommand.Execute += (_, _) => calls++;
+            load.PerformClick();
+            await first.ViewModel.LoadCommand.ExecutionTask!;
+            Assert.Equal(1, calls);
+            button("Close").PerformClick();
+            Assert.True(first.IsDisposed);
             Assert.Null(load.KryptonCommand);
             Assert.False(load.Enabled);
         });
     }
 
-    private static BindingPreviewView Host(Form shell, PageSession page, bool candidate,
+    private static BindingPreviewView Host(Form shell, PageSession page,
         Func<string, CancellationToken, Task<string>> load)
     {
-        var view = new BindingPreviewView(page, candidate ? ViewBindingMode.KGySoft : ViewBindingMode.Native, load);
+        var view = new BindingPreviewView(page, load);
         shell.Controls.Add(view);
         view.BringToFront();
         return view;

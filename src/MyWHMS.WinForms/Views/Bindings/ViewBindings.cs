@@ -1,52 +1,34 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using System.Windows.Forms;
 using System.Windows.Input;
 using Krypton.Toolkit;
-using KGyBindings = KGySoft.ComponentModel.CommandBindingsCollection;
 
 namespace MyWHMS.WinForms.Views.Bindings;
-
-internal enum ViewBindingMode { Native, KGySoft }
 
 internal sealed class ViewBindings : IDisposable
 {
     private readonly CancellationTokenSource scope;
     private readonly WinFormsDispatcher dispatcher;
-    private readonly ViewBindingMode mode;
     private readonly Action<Exception> reportError;
     // Each supported target has exactly one bound property or event.
     private readonly Dictionary<object, Action> detach = new();
     private bool disposed;
 
-    internal ViewBindings(Control owner, CancellationToken lifetime, ViewBindingMode mode, Action<Exception> reportError)
+    internal ViewBindings(Control owner, CancellationToken lifetime, Action<Exception> reportError)
     {
         if (!owner.IsHandleCreated || owner.InvokeRequired)
             throw new InvalidOperationException("View bindings require a handle on the UI thread.");
         scope = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         dispatcher = new WinFormsDispatcher(owner, scope.Token);
-        this.mode = mode;
         this.reportError = reportError;
     }
 
     internal void BindText(KryptonTextBox control, INotifyPropertyChanged source, string propertyName)
     {
         RemoveBinding(control);
-        if (mode == ViewBindingMode.KGySoft)
-        {
-            var property = StringProperty(source, propertyName);
-            var bindings = new KGyBindings();
-            try { bindings.AddTwoWayPropertyBinding(source, propertyName, control, nameof(control.Text)); }
-            catch { bindings.Dispose(); throw; }
-            detach.Add(control, OnChange(source, args =>
-            {
-                if (string.IsNullOrEmpty(args.PropertyName)) control.Text = Read(property, source);
-            }, bindings.Dispose));
-            return;
-        }
-
         StringProperty(source, propertyName);
         // Own the one-item list so removing the binding can also release its item notifications.
         var data = new BindingSource();
@@ -78,18 +60,6 @@ internal sealed class ViewBindings : IDisposable
     {
         RemoveBinding(control);
         var property = StringProperty(source, propertyName);
-        if (mode == ViewBindingMode.KGySoft)
-        {
-            var bindings = new KGyBindings();
-            try { bindings.AddPropertyBinding(source, propertyName, nameof(control.Text), control); }
-            catch { bindings.Dispose(); throw; }
-            detach.Add(control, OnChange(source, args =>
-            {
-                if (string.IsNullOrEmpty(args.PropertyName)) control.Text = Read(property, source);
-            }, bindings.Dispose));
-            return;
-        }
-
         control.Text = Read(property, source);
         detach.Add(control, OnChange(source, args =>
         {
@@ -101,26 +71,10 @@ internal sealed class ViewBindings : IDisposable
     internal ToolkitCommandBinding BindCommand(KryptonCommand source, ICommand command, Func<object?> parameter)
     {
         RemoveBinding(source);
-        var binding = new ToolkitCommandBinding(source, command, parameter, dispatcher, reportError,
-            execute => SubscribeExecute(source, execute));
+        var binding = new ToolkitCommandBinding(source, command, parameter, dispatcher, reportError);
         detach.Add(source, binding.Dispose);
         binding.Refresh();
         return binding;
-    }
-
-    private Action SubscribeExecute(KryptonCommand source, Action execute)
-    {
-        if (mode == ViewBindingMode.KGySoft)
-        {
-            var bindings = new KGyBindings();
-            try { bindings.Add(execute).AddSource(source, nameof(source.Execute)); }
-            catch { bindings.Dispose(); throw; }
-            return bindings.Dispose;
-        }
-
-        void Execute(object? sender, EventArgs e) => execute();
-        source.Execute += Execute;
-        return () => source.Execute -= Execute;
     }
 
     private Action OnChange(INotifyPropertyChanged source, Action<PropertyChangedEventArgs> update, Action? cleanup = null)

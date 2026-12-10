@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -44,16 +44,14 @@ public sealed class ViewBindingTests
         internal void Notify(string? name) => changed?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void InitialTextAndRoundTripPreserveVerbatimInput(bool candidate)
+    [Fact]
+    public void InitialTextAndRoundTripPreserveVerbatimInput()
     {
         ShellTests.RunShell((shell, _, _, _) =>
         {
             using var text = new KryptonTextBox { Text = "old control" };
             shell.Controls.Add(text);
-            using var bindings = Create(shell, candidate);
+            using var bindings = Create(shell);
             var model = new TextSource();
             bindings.BindText(text, model, nameof(model.Text));
             Assert.Equal("Đơn mua 01", text.Text);
@@ -70,16 +68,14 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void NamedAndGlobalNotificationsRefreshOnlyTheBoundView(bool candidate)
+    [Fact]
+    public void NamedAndGlobalNotificationsRefreshOnlyTheBoundView()
     {
         ShellTests.RunShell((shell, _, _, _) =>
         {
             using var label = new KryptonLabel();
             using var unrelated = new KryptonLabel { Text = "unrelated" };
-            using var bindings = Create(shell, candidate);
+            using var bindings = Create(shell);
             var model = new TextSource();
             int changes = 0;
             label.TextChanged += (_, _) => changes++;
@@ -101,17 +97,15 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void RebindingDetachesThePreviousSource(bool candidate)
+    [Fact]
+    public void RebindingDetachesThePreviousSource()
     {
         ShellTests.RunShell((shell, _, _, _) =>
         {
             using var label = new KryptonLabel();
             using var text = new KryptonTextBox();
             shell.Controls.Add(text);
-            using var bindings = Create(shell, candidate);
+            using var bindings = Create(shell);
             var old = new TextSource();
             var next = new TextSource { Value = "new" };
             bindings.BindLabel(label, old, nameof(old.Text));
@@ -126,10 +120,8 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void SharedCommandSourcesRefreshAndRecheckEligibility(bool candidate)
+    [Fact]
+    public void SharedCommandSourcesRefreshAndRecheckEligibility()
     {
         ShellTests.RunShell((shell, _, _, _) =>
         {
@@ -145,7 +137,7 @@ public sealed class ViewBindingTests
             ribbon.RibbonTabs[0].Groups.Add(group);
             ribbon.PerformLayout();
             ribbon.Update();
-            using var bindings = Create(shell, candidate);
+            using var bindings = Create(shell);
             var seen = new List<string?>();
             bool allowed = false;
             string? parameter = "A";
@@ -174,10 +166,8 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void AsyncFailureIsObservedOnceAndAllowsExplicitRetry(bool candidate)
+    [Fact]
+    public void AsyncFailureIsObservedOnceAndAllowsExplicitRetry()
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
@@ -185,7 +175,7 @@ public sealed class ViewBindingTests
             using var text = new KryptonTextBox();
             shell.Controls.Add(text);
             var errors = new List<Exception>();
-            using var bindings = Create(shell, candidate, errors.Add);
+            using var bindings = Create(shell, errors.Add);
             var model = new TextSource { Value = " 1, " };
             bindings.BindText(text, model, nameof(model.Text));
             var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -208,17 +198,15 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void WorkerNotificationAndQueuedCallbackRespectUiLifetime(bool candidate)
+    [Fact]
+    public void WorkerNotificationAndQueuedCallbackRespectUiLifetime()
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
             using var source = new KryptonCommand();
             using var button = new KryptonButton { KryptonCommand = source };
             shell.Controls.Add(button);
-            using var bindings = Create(shell, candidate);
+            using var bindings = Create(shell);
             using var lifetime = new CancellationTokenSource();
             var dispatcher = new WinFormsDispatcher(shell, lifetime.Token);
             int owner = Thread.CurrentThread.ManagedThreadId;
@@ -242,14 +230,12 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void InvalidPropertyNamesIdentifyTheSourceAndProperty(bool candidate)
+    [Fact]
+    public void InvalidPropertyNamesIdentifyTheSourceAndProperty()
     {
         ShellTests.RunShell((shell, _, _, _) =>
         {
-            using var bindings = Create(shell, candidate);
+            using var bindings = Create(shell);
             using var label = new KryptonLabel();
             using var text = new KryptonTextBox();
             var model = new TextSource();
@@ -263,7 +249,7 @@ public sealed class ViewBindingTests
         });
     }
 
-    internal static ViewBindings Create(Control owner, bool candidate, Action<Exception>? report = null) =>
-        new(owner, CancellationToken.None, candidate ? ViewBindingMode.KGySoft : ViewBindingMode.Native,
+    internal static ViewBindings Create(Control owner, Action<Exception>? report = null) =>
+        new(owner, CancellationToken.None,
             report ?? (error => throw new InvalidOperationException("Unexpected binding failure", error)));
 }
