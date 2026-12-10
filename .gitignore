@@ -1,0 +1,28 @@
+# Local IDE state and build outputs
+.vs/
+.idea/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+artifacts/
+coverage/
+
+# Local trial/configuration state and sensitive exports
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.secrets.json
+*.pfx
+*.p12
+*.key
+logs/
+local-state/
+trial-data/
+
+# Evidence manifests belong under docs/acceptance; generated raw captures do not.
+# No ignored folder is authorization for disk autosave of business drafts.

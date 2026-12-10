@@ -1,0 +1,55 @@
+﻿# MyWHMS.WinForms roadmap
+
+Date: 2026-12-10. All implementation increments below are **PLANNED / NOT_VERIFIED**. This design baseline is committed; it does not close WF-00 or any runtime gate. [Owner decisions](../decisions/OWNER_DECISIONS.md) control scope.
+
+## Delivery strategy
+
+Deliver a runnable Windows client early, then complete one purchasing/receiving flow before expanding module coverage. Each independent PR has a bounded output and an impact-based acceptance record. A large increment may be split into subincrements with explicit ownership; do not turn the table into a single all-features PR.
+
+Session recovery, dirty guards, account binding and uncertain-command handling are implemented with the features that need them. WF-05 proves the assembled first flow; it is not permission to postpone those behaviors.
+
+## Increment map
+
+| Increment | Dependencies | Concrete output | Acceptance focus | Status |
+| --- | --- | --- | --- | --- |
+| WF-00 — Foundation | Design baseline | SDK-style solution, exact compatible dependency/toolchain lock, Windows net48 x64 build/test path, deterministic configuration/bounded logging, packaged startup and Designer/Krypton/MVVM probes | WF-BASE; actual package graph, source-generator/runner and Windows proof | PLANNED / NOT_VERIFIED |
+| WF-01 — Workbench and Design System | WF-00 | Default themed shell, Ribbon/shared commands, document tabs, controlled panel docking, DPI/font/layout catalogue and resettable user preferences | WF-UI and foundational WF-EDIT; RAM-only workspace state | PLANNED / NOT_VERIFIED |
+| WF-02 — Native backend integration | WF-00; uses WF-01 for UI session surface | Typed cookie/CSRF transport, account-bound session/context, permissions/warehouse refresh, structured errors, qualified lookup/file access and exact transport fixtures | WF-API, applicable WF-REC; no backend auth replacement | PLANNED / NOT_VERIFIED |
+| WF-03 — Purchasing master data | WF-01, WF-02 | Required product/UOM/supplier/warehouse/tax/settings views according to backend permissions, list-left/detail-right editors and authorized lookups | Applicable WF-UI/WF-EDIT/WF-API/WF-BIZ; inventory scope for shared vs warehouse-specific data | PLANNED / NOT_VERIFIED |
+| WF-04A — Purchase orders | WF-03 | PO list; concurrent independent editor tabs; header plus inline line/lookup grid; save, confirm, cancel and close as permitted by backend lifecycle | WF-EDIT and PO WF-BIZ; precision, source revisions and dirty/close guards | PLANNED / NOT_VERIFIED |
+| WF-04B — Receipts and inventory inquiry | WF-04A | Receipt from eligible PO lines, server-driven quantities/value, confirmed/post/reverse/inspect flows and authorized inventory inquiry/reconciliation | Receipt WF-BIZ, WF-API/WF-REC; stable operation tuple and authoritative results | PLANNED / NOT_VERIFIED |
+| WF-05 — First-flow qualification | WF-04B | One documented purchase-to-stock walkthrough plus focused failure/recovery qualification on the deliverable | Applicable first-flow gates; distinct local/CI/UI/Owner evidence and limits | PLANNED / NOT_VERIFIED |
+| WF-06 — Distribution and Onova | Packaged output from WF-00; safe shell/session guards; first-flow trial after WF-05 | Per-user release layout, trusted-feed/update wrapper, controlled exit/restart, package/runtime validation and operator guide | WF-UPD plus impacted shared cases; local update fixture is distinct from release qualification | PLANNED / NOT_VERIFIED |
+| WF-07 — Sales and delivery | Qualified first-flow components | Customer/sales masters, sales order/reservation/fulfillment, delivery and applicable command recovery | New business contract cases plus impacted shared gates | PLANNED / NOT_VERIFIED |
+| WF-08 — Remaining warehouse workflows | Applicable existing flows | Transfers, counts, adjustments, returns and their source/dependency/scope rules | Per-workflow state, exact value, permission/scope and recovery evidence | PLANNED / NOT_VERIFIED |
+| WF-09 — Reporting, settings, administration and support | Feature dependencies recorded per subincrement | Remaining reports/export/print, company settings, accounts/roles/permissions/warehouse grants, attachments/profile/Todo and other first-party functions in the scope ledger | Completes feature/permission coverage ledger; output and session contracts proven per surface | PLANNED / NOT_VERIFIED |
+
+WF-09 is a coverage group, not a requirement to defer essential settings/administration prerequisites until the end. Any prerequisite needed for the first flow is delivered earlier and its single owning increment is recorded in [Business scope](../domain/BUSINESS_SCOPE.md). Export/print/file preview are explicit workflows; do not claim an unimplemented preview is covered by MiniExcel.
+
+## First usable milestone
+
+On a qualified Windows x64 installation:
+
+1. Start the app and sign in through MyWHMS native cookie/CSRF.
+2. See only permitted features and warehouse choices; use purchasing master data.
+3. Open two purchase orders independently, use in-cell product/UOM lookup and correct numeric entry.
+4. Save/reopen, confirm and create an eligible receipt using authoritative source lines.
+5. Post the receipt, observe authoritative status and reconcile stock/value through allowed inquiries.
+6. Recover a live editor after a session/network interruption; preserve its unsaved text in RAM and never replay an uncertain mutation blindly.
+7. Close normally with the specified prompts. Reopen to retrieve saved server documents, not to restore unsaved local drafts.
+
+Evidence must identify what was actually run, with client/backend SHA, resolved dependency/toolchain identity and exact OS build. The first-flow milestone is not full MyWHMS feature parity or production deployment acceptance.
+
+## Workbench/editor qualification before reuse
+
+WF-01 introduces representative catalogue views; WF-04A qualifies the real document editor against actual HTTP contracts. If an in-cell lookup or pinned vendor behavior fails, first evaluate composition/workarounds within the selected stack. A change in grid library, pin, editing pattern or a vendor patch is a documented scope/impact decision; do not silently move to a detached line editor or native grid to report PASS.
+
+## Integration and test cost
+
+Keep one coordinated backend trial runtime and a bounded selected dataset for a task where practical. Do not start a separate historical publish/database for every agent. Use the existing backend scenarios as references and execute affected client contracts; rerun broader backend qualification only for an identified backend/shared change or an explicit gate.
+
+## Implementation entry and future plans
+
+Start with [WF-00 detailed plan](../superpowers/plans/2026-12-10-wf-00-foundation.md). Subsequent detailed plans are written after relevant upstream qualification resolves actual APIs/toolchain constraints. Each must name planned files, concrete operations, behavior assertions, evidence paths and rollback/limitations relevant to its delta.
+
+The Owner has authorized this design/documentation commit. Future product implementation, merge, distribution and deployment follow the instruction given for that increment and [development workflow](../engineering/DEVELOPMENT_WORKFLOW.md). Do not interpret this roadmap as blanket authorization for production writes or releases.

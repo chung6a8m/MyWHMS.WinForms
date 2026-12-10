@@ -1,0 +1,44 @@
+﻿# Documentation index
+
+Read the Owner decisions first. Every runtime gate in this baseline starts **NOT_VERIFIED**; prospective paths, APIs and commands in implementation plans do not yet exist.
+
+## Decisions and design
+
+| Document | Purpose |
+| --- | --- |
+| [Owner decisions](decisions/OWNER_DECISIONS.md) | Initial requirements and OWN-WF-01 through OWN-WF-08; distinguish engineering defaults. |
+| [Consolidated client design](superpowers/specs/2026-12-10-client-design.md) | Goals, alternatives, chosen architecture, bounds and build handoff. |
+| [Client architecture](architecture/CLIENT_ARCHITECTURE.md) | Project dependencies, state ownership, lifetimes and asynchronous behavior. |
+| [Backend integration](architecture/BACKEND_INTEGRATION.md) | Current native session, wire contracts, lookup and error handling. |
+| [Business scope](domain/BUSINESS_SCOPE.md) | First purchasing flow, full eventual coverage and module mapping. |
+
+## UI and data preservation
+
+| Document | Purpose |
+| --- | --- |
+| [UI Design System](ui/UI_DESIGN_SYSTEM.md) | Font, theme, density, DPI, localization and UI states. |
+| [Control policy](ui/UI_CONTROL_POLICY.md) | Krypton-first selection, allowed native exceptions and code-review rules. |
+| [Workbench patterns](ui/WORKBENCH_PATTERNS.md) | Docking, master-detail, document tabs, inline lookup and lifecycle. |
+| [Recovery contract](engineering/RECOVERY_CONTRACT.md) | RAM-only edits, session recovery, uncertain commands and restart limits. |
+| [Distribution and updates](engineering/DISTRIBUTION_UPDATE.md) | Per-user delivery, Onova coordination, package trust and recovery qualification. |
+
+## Engineering and implementation
+
+| Document | Purpose |
+| --- | --- |
+| [Dependency policy](engineering/DEPENDENCIES.md) | Exact Owner pins, compatible candidates, toolchain selection and upgrade discipline. |
+| [Development workflow](engineering/DEVELOPMENT_WORKFLOW.md) | Implementation entry, independent PRs, review and closeout. |
+| [Testing and CI policy](engineering/TESTING_CI_POLICY.md) | Impact plans, evidence identities, Windows runtime/UI and resource limits. |
+| [Roadmap](roadmap/ROADMAP.md) | Increment outputs, dependencies, coverage and status. |
+| [Acceptance](acceptance/ACCEPTANCE.md) | Observable gates/cases; all runtime results NOT_VERIFIED. |
+| [WF-00 implementation plan](superpowers/plans/2026-12-10-wf-00-foundation.md) | First executable foundation tasks and validation interface. |
+| [Impact/evidence template](acceptance/IMPACT_EVIDENCE_TEMPLATE.md) | Candidate delta, actual execution, justified reuse and review boundaries. |
+
+## References and repository instructions
+
+- [Source provenance](references/SOURCE_PROVENANCE.md)
+- [Krypton reference manifest](references/KRYPTON_REFERENCES.md)
+- [Repository agent instructions](../AGENTS.md)
+- [Pull-request template](../.github/pull_request_template.md)
+
+No copied vendor code, executable UI samples, package lockfiles, application workflows or runtime evidence are supplied by this documentation baseline. Their creation is assigned to the relevant increments rather than represented as completed work.

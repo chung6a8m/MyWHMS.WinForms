@@ -1,0 +1,137 @@
+﻿# Acceptance contract
+
+Baseline date: 2026-12-10. All cases below are **NOT_VERIFIED**. This repository currently records design; a reviewed document or compatible NuGet target framework is not proof that the client builds, starts, renders, authenticates or completes business work.
+
+Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [roadmap](../roadmap/ROADMAP.md) and [testing policy](../engineering/TESTING_CI_POLICY.md). Case IDs identify observable requirements; they do not prescribe one test per row or require every case to run for every increment.
+
+## Gates and ownership
+
+| Gate | Owning increments | Cases | Completion evidence |
+| --- | --- | --- | --- |
+| G-FOUNDATION | WF-00 | WF-BASE-* | Exact toolchain/dependencies, Windows build, Designer/MVVM, configuration/logging, test-runner and packaged-launch evidence |
+| G-WORKBENCH | WF-01 | WF-UI-* | Actual Windows theme/DPI/layout/navigation observations and focused automated assertions |
+| G-EDITOR | WF-01, WF-03, WF-04A/B | WF-EDIT-* | Verified reusable editor first, then real master-data and document bindings |
+| G-API | WF-02 and each endpoint adapter increment | WF-API-* | Real HTTP against the declared disposable backend plus typed-contract tests |
+| G-RECOVERY | Integrated from WF-01/02; whole-flow qualification in WF-05 | WF-REC-* | Session, transport, uncertainty and RAM-only preservation scenarios |
+| G-PURCHASE-FLOW | WF-03, WF-04A, WF-04B, qualified in WF-05 | WF-BIZ-01..08 | Authorized master data -> PO -> receipt -> independently reconciled inventory |
+| G-COVERAGE | WF-07..09 | WF-BIZ-09..10 plus feature-specific cases added by those increments | Behavior/permission inventory reconciled to implemented client features |
+| G-DISTRIBUTION | WF-06 | WF-UPD-* | Per-user packaged install/update/recovery on qualified Windows x64 targets |
+
+Do not declare a whole gate PASS while an applicable case is FAIL, BLOCKED or NOT_VERIFIED. A bounded early increment can pass its explicitly named subset without closing the whole gate. NOT_APPLICABLE requires a concrete scope reason; it cannot erase an Owner requirement from the roadmap. Owner acceptance, local verification, PR CI and main CI are separate records.
+
+## Foundation
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-BASE-01 | Application targets `net48`; all five Owner Krypton packages resolve to `110.26.11.334` and MediatR to `12.5.0`; no floating/Canary/Lite substitution. | NOT_VERIFIED |
+| WF-BASE-02 | A clean restore/build uses committed exact package resolution. A changed unresolved dependency input is detected by the chosen locked-restore procedure. Record transitive dependencies and binding redirects. | NOT_VERIFIED |
+| WF-BASE-03 | Packaged x64 output starts on declared Windows 10/11 builds without relying on source directories, Visual Studio-only DLLs or development credentials. Required Framework prerequisites are documented. | NOT_VERIFIED |
+| WF-BASE-04 | Client business operations use the API boundary; no backend `net10.0` web-assembly reference or direct business-database connection is introduced. | NOT_VERIFIED |
+| WF-BASE-05 | Qualified Visual Studio/MSBuild opens the representative Krypton form in Designer and builds resources. Chosen MVVM generator syntax compiles with the pinned compiler. | NOT_VERIFIED |
+| WF-BASE-06 | The selected xunit.v3 runner discovers and executes the actual `net48` test project on Windows; a deliberate failing fixture is reported as failure and the restored fixture reports success. | NOT_VERIFIED |
+| WF-BASE-07 | Configuration precedence is deterministic; invalid server configuration produces an actionable error. Logs redact credentials/cookies/tokens/business bodies and have bounded retention outside binary files. | NOT_VERIFIED |
+| WF-BASE-08 | Evidence identifies source revision, exact toolchain/packages, architecture, OS builds and reference provenance. Package metadata or a source review is not labeled runtime verification. | NOT_VERIFIED |
+
+## Workbench and visual system
+
+The normative behavior is in [Design System](../ui/UI_DESIGN_SYSTEM.md), [control policy](../ui/UI_CONTROL_POLICY.md) and [Workbench patterns](../ui/WORKBENCH_PATTERNS.md).
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-UI-01 | Representative screens use the Krypton-first control mapping. Every native/custom exception has a concrete reason and shares applicable theme/font behavior. | NOT_VERIFIED |
+| WF-UI-02 | Default body font is the configured 14-logical-pixel equivalent (10.5pt at 96 DPI), including relevant native fallbacks; large-DPI rendering does not double-scale the font. | NOT_VERIFIED |
+| WF-UI-03 | Qualified light/dark palettes keep text and status readable in normal, selected, unfocused, disabled, error and focus states, including popup editors and native fallbacks. | NOT_VERIFIED |
+| WF-UI-04 | Representative Form/UserControl, popup, Ribbon and editor work at 100/125/150/200% on recorded Windows builds. Monitor-transition behavior is separately recorded when tested. | NOT_VERIFIED |
+| WF-UI-05 | Long Vietnamese labels, validation messages and long input forms remain usable in the TableLayoutPanel/scroll pattern at the supported minimum window size; primary actions remain reachable. | NOT_VERIFIED |
+| WF-UI-06 | Default Workbench is immediately usable; auxiliary panels dock/pin/auto-hide/float as designed. Save/reset of layout affects geometry/preferences only. | NOT_VERIFIED |
+| WF-UI-07 | Hierarchical lists use TreeView appropriately; flat read-only records use ListView Details. Search/paging handles bounded data and does not silently load every server record. | NOT_VERIFIED |
+| WF-UI-08 | Opening an existing document focuses its existing tab; multiple new drafts and different documents retain independent identities and state. | NOT_VERIFIED |
+| WF-UI-09 | Corrupt, incompatible or off-screen layout preferences recover to a visible usable default without restoring unsaved business content or deleting unrelated user files. | NOT_VERIFIED |
+| WF-UI-10 | Repeated opening/closing of tabs releases their subscriptions, cancellation scopes and disposable resources; closed views do not receive delayed UI updates. | NOT_VERIFIED |
+
+## Master/detail and document editors
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-EDIT-01 | Master-data edit state is independent of the displayed list row; unsuccessful or cancelled edits do not appear as saved list data. | NOT_VERIFIED |
+| WF-EDIT-02 | Changing selection, closing a dirty tab and normal application exit honor Save / Discard / Cancel. A failed save does not close the editor. | NOT_VERIFIED |
+| WF-EDIT-03 | Each document tab owns its header and lines. Editing, validation or saving one document does not mutate another document's UI state. | NOT_VERIFIED |
+| WF-EDIT-04 | Product/UOM lookup edits inside the grid cell; choosing a result commits the intended identity, cancelling preserves the prior value, and focus returns to the defined editing position. Receipt-source lines use their authorized parent-line selection contract. | NOT_VERIFIED |
+| WF-EDIT-05 | Tab, Shift+Tab, Enter and Esc follow the documented commit/cancel and navigation rules; validation failure and popup closure do not lose focus or silently commit an invalid value. | NOT_VERIFIED |
+| WF-EDIT-06 | Quantity/price/date input preserves exact permitted values across display and transport; partial/invalid input is reported without replacing the user's input with a rounded or zero value. | NOT_VERIFIED |
+| WF-EDIT-07 | Stable line identity survives insert, remove, sort and refresh; responses/errors apply to the intended line, not its former row index. | NOT_VERIFIED |
+| WF-EDIT-08 | A pending save prevents duplicate dispatch and incompatible edits. Late responses cannot update an editor from a different document/account/selection generation. | NOT_VERIFIED |
+| WF-EDIT-09 | Server validation and revision conflicts retain the user's unsaved input for resolution; the client does not silently overwrite server changes or discard the local editor. | NOT_VERIFIED |
+| WF-EDIT-10 | Successful save establishes the returned authoritative snapshot/revision and clean state. A stale asynchronous selection load cannot replace the newly selected record. | NOT_VERIFIED |
+
+## HTTP, session and authorization
+
+Read [backend integration](../architecture/BACKEND_INTEGRATION.md) for the exact inspected contract. These are defensive tests on a disposable authorized backend, not claims about all Serenity versions.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-API-01 | Native login obtains the expected cookie/CSRF context; protected JSON calls use the session adapter. Redirected HTML or an unexpected content type is handled as an error, not as successful JSON. | NOT_VERIFIED |
+| WF-API-02 | Session context binds to the expected account and refreshes effective permissions/readable warehouses through the current contract. Account-binding headers never substitute for authenticated identity. | NOT_VERIFIED |
+| WF-API-03 | Expired/inactive authentication is recognized; editors survive in memory and mutation dispatch is blocked until appropriate recovery. | NOT_VERIFIED |
+| WF-API-04 | A changed-account response isolates old editor content and prevents it from being submitted under the newly active identity. | NOT_VERIFIED |
+| WF-API-05 | Antiforgery rejection is distinguished from expiry and business validation. Any token renewal is bounded; a rejected or uncertain mutation is not blindly replayed. | NOT_VERIFIED |
+| WF-API-06 | Revoked functional permission or warehouse scope is reflected after recovery and enforced by the server on subsequent operations; cached UI permission does not grant access. | NOT_VERIFIED |
+| WF-API-07 | Endpoint-specific integer/decimal/date representations round-trip correctly. Test boundary precision and Vietnamese display culture without changing invariant wire data. | NOT_VERIFIED |
+| WF-API-08 | Concurrent tabs share session-refresh coordination. Passive status polling does not silently extend an idle session, and stale refresh responses cannot restore outdated context. | NOT_VERIFIED |
+| WF-API-09 | Downloads, uploads, print and report/export requests use their actual authentication, account and authorization contracts; the adapter does not treat them as anonymous URL launches. | NOT_VERIFIED |
+| WF-API-10 | Every adopted endpoint/lookup has a source-mapped typed contract. Lookup permission equivalence is proved; a broader-permission List endpoint or evaluated web script is not silently substituted for a native lookup contract. | NOT_VERIFIED |
+
+## Recovery and RAM-only boundary
+
+Read [recovery contract](../engineering/RECOVERY_CONTRACT.md). Tests must distinguish an unsent editor, a confirmed failure and an uncertain dispatched operation.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-REC-01 | Transient network failures preserve the current editor and actionable error state in memory; reconnect does not automatically submit it. | NOT_VERIFIED |
+| WF-REC-02 | Same-account re-authentication refreshes permission/scope and resumes eligible editor work; revoked scope keeps the affected content locked. | NOT_VERIFIED |
+| WF-REC-03 | A dispatched uncertain operation retains its original tuple in the live session. No blanket POST retry, new operation ID or changed input revision is generated automatically. | NOT_VERIFIED |
+| WF-REC-04 | Qualified inspection distinguishes Committed / Conflicted / Unknown. Replay occurs only when the original tuple is available and the action's inspected contract permits it. | NOT_VERIFIED |
+| WF-REC-05 | An uncertain ordinary save without durable operation identity is reconciled against server state before any further explicit save; no generic exactly-once guarantee is claimed. | NOT_VERIFIED |
+| WF-REC-06 | Normal close/update is blocked or cancelled while a mutation is in flight or unresolved. The unsaved-edit Discard choice is not used to erase uncertain-operation state. | NOT_VERIFIED |
+| WF-REC-07 | After unexpected process loss, startup does not restore disk drafts or a hidden journal and does not replay prior requests. Opening records re-reads authoritative server state; lost unsaved RAM state is an accepted limitation. | NOT_VERIFIED |
+| WF-REC-08 | Server-profile/account switches cannot reuse another context's editor state, request generation or pending command tuple. | NOT_VERIFIED |
+| WF-REC-09 | Logs, layout/preferences, updater staging and diagnostics do not serialize unsaved business bodies, credentials or cookies as a covert recovery store. | NOT_VERIFIED |
+| WF-REC-10 | Cancellation, timeout or a closed transport is not treated as proof of server rollback after dispatch. The operation remains uncertain until the contract resolves it. | NOT_VERIFIED |
+
+## Business slice and eventual coverage
+
+These are entry requirements. Each increment must add concrete fixture values and the relevant backend lifecycle assertions to its impact/acceptance plan; this table does not replace the domain contract.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-BIZ-01 | Authorized warehouse, supplier, product and UOM data needed for purchasing can be selected/maintained through the agreed master-data contract without widening permissions. | NOT_VERIFIED |
+| WF-BIZ-02 | PO creation/update round-trips header and stable lines with the actual request contract; create omits existing identity/revision and update uses its saved revision. | NOT_VERIFIED |
+| WF-BIZ-03 | PO confirm/cancel/close expose only eligible operations and preserve the backend's lifecycle/reservation/fulfillment rules, including rejection paths. | NOT_VERIFIED |
+| WF-BIZ-04 | Receipt lines originate from the selected eligible PO lines. Changing a parent protects dirty lines; arbitrary products or duplicate source-line bindings are not accepted as receipt input. | NOT_VERIFIED |
+| WF-BIZ-05 | Receipt posting and inventory inquiry reconcile quantity, UOM/conversion and server-authoritative acquisition amounts; the client does not recompute booked amounts from rounded unit costs. | NOT_VERIFIED |
+| WF-BIZ-06 | Receipt reversal follows the existing newest-effective/dependency/scope guards and exact-operation contract. Commercial-return workflows receive their own later-increment coverage. | NOT_VERIFIED |
+| WF-BIZ-07 | Read, create, edit and each business transition respect current functional and warehouse authorization, including revoked and out-of-scope fixtures. | NOT_VERIFIED |
+| WF-BIZ-08 | The first complete purchase/receipt flow has an independent expected-result fixture and authorized backend inventory/ledger reconciliation; a toast or successful HTTP status alone is insufficient. | NOT_VERIFIED |
+| WF-BIZ-09 | The full-function inventory maps every in-scope backend behavior to a client screen/action, acceptance evidence or explicit remaining roadmap increment; planned functions are not counted as implemented. | NOT_VERIFIED |
+| WF-BIZ-10 | Report/export/import/print behavior preserves authorized scope, exact numbers, dates, Vietnamese text and identifiers with leading zeros where applicable; fixture files and observed outputs are retained. | NOT_VERIFIED |
+
+## Distribution and updates
+
+Read [distribution/update contract](../engineering/DISTRIBUTION_UPDATE.md).
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| WF-UPD-01 | A standard Windows user can run the per-account packaged x64 application from its designated writable directory; user settings/logs/layout remain outside binaries. | NOT_VERIFIED |
+| WF-UPD-02 | The qualified update trust/integrity contract accepts the intended release and rejects tampered, wrong-product, wrong-architecture or incompatible packages before replacing live binaries. | NOT_VERIFIED |
+| WF-UPD-03 | Applying an update is user initiated. Cancel leaves the app usable; Save failure blocks exit; Discard applies only to unsent edits. | NOT_VERIFIED |
+| WF-UPD-04 | In-flight or uncertain mutations prevent updater launch until reconciled; the update path cannot bypass normal editor/session guards. | NOT_VERIFIED |
+| WF-UPD-05 | Cancelled/failed download or staging preserves the running version. Concurrent instances cannot start competing replacement operations, and no process is forcibly terminated. | NOT_VERIFIED |
+| WF-UPD-06 | Successful update/restart launches the intended version, preserves settings/layout and starts with the RAM-only boundary intact; lost editor state or an old mutation is not silently replayed. | NOT_VERIFIED |
+| WF-UPD-07 | An interrupted/failed update can recover the last qualified version using the tested recovery procedure, without blanket deletion of settings, logs or unrelated files. | NOT_VERIFIED |
+| WF-UPD-08 | Release evidence records package digest, version, qualified backend pairing, OS/architecture and update/recovery outcomes. Local-file trial evidence is not mislabeled qualification of a hosted release channel. | NOT_VERIFIED |
+
+## Receipt requirements
+
+Every executed or reused result records the case/gate scope, result, evidence level, candidate source SHA, actual tested SHA, backend SHA/version, exact toolchain/package inputs, Windows build/architecture/DPI, commands and arguments with secrets removed, timestamp, test output/artifact location, and limitations. A reused result additionally records its original receipt, the full delta to the candidate and why the assertion is unaffected.
+
+An Owner decision is evidence of intended behavior. Owner acceptance of an increment is a separate explicit event identifying the reviewed candidate and limitations. No acceptance is inferred from this documentation commit or from an unrelated accepted backend run.

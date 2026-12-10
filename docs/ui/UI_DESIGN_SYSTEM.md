@@ -1,0 +1,87 @@
+﻿# UI design system
+
+Status: **DESIGN / NOT_VERIFIED**. This document defines the intended UI behavior; no showcase, Designer run or Windows UI qualification is delivered by the documentation baseline.
+
+Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [control policy](UI_CONTROL_POLICY.md), [Workbench patterns](WORKBENCH_PATTERNS.md) and [Krypton reference provenance](../references/KRYPTON_REFERENCES.md). Requirements BASE-03 through BASE-07 and OWN-WF-02/04 apply throughout.
+
+## Design objective
+
+Provide a compact desktop workspace for sustained warehouse data entry: readable Vietnamese text, predictable keyboard movement, clear document state and visible errors without losing entered values. Native backend permissions and state transitions determine available actions. The UI displays those decisions and refreshes them through the session/API services.
+
+The design units are a thin application form, feature UserControls, standard field layouts, read-only lists, a document-line editor and shared command/validation presenters. Do not create a new generic UI framework before a feature needs it. Future examples and classes named here are **planned implementation artifacts**, not existing library APIs.
+
+## Typography and spacing
+
+| Token | Initial engineering default | Rule |
+| --- | --- | --- |
+| Body font | Segoe UI, 10.5pt, regular | Equivalent to 14 logical pixels at 96 DPI: `14 * 72 / 96 = 10.5`. Never interpret the Owner's 14px requirement as 14pt. |
+| Emphasis | Body size, bold | Use for important labels and totals; do not create local font families per screen. |
+| Section heading | Shared named heading style | Choose and record its size in the qualified showcase; avoid unrelated overrides in feature Designers. |
+| Small spacing | 4 logical units | Related controls and compact gaps. |
+| Standard spacing | 8 logical units | Field/group separation. |
+| Section spacing | 12 or 16 logical units | Separation between independent input sections. |
+| Input height | Control preferred height with sufficient padding | Let the font and current DPI determine the required height; do not force every input to a fixed physical-pixel height. |
+
+Spacing and heading choices are engineering defaults and can be refined through the showcase. Record changes and verify affected layouts. Body text must remain at the Owner's default scale unless an intentional named style applies.
+
+Apply the default font through the shared Krypton theme/font mechanism and the application view defaults for native fallback controls. Setting only the top-level Form.Font is not a qualification of all Krypton rendering paths. Check menus, Ribbon, tabs, popup editors, headers, list rows, grid editors and error messages.
+
+## Theme ownership
+
+One application-level theme service owns the Krypton manager and the selected palette. Feature views consume it; they do not create competing global theme managers. The inspected source exposes instance properties for global palette selection and base font, but the implementation must compile against the exact pinned package before treating an example as authoritative.
+
+Qualify a light and a dark built-in palette available in the approved package set. Record the actual palette identifiers in WF-01. Do not import an additional theme/utility package merely because a current online demo uses it. Default palette selection is an engineering choice; additional theme families and automatic OS-theme tracking are not prerequisites for the first purchasing flow.
+
+Define shared semantic styles for ordinary content, read-only data, disabled actions, validation errors, warnings, selected rows, keyboard focus and document status. Feature code refers to these meanings rather than hard-coded RGB values. Error and status messages include text or an icon; color alone must not carry the meaning.
+
+For every used palette, check normal, focused, selected, selected-without-focus, disabled, read-only and invalid states. Native fallback controls require an explicit theme adapter or a documented rendering limitation. Do not mark a theme as qualified based only on the shell's background color.
+
+## DPI and Designer convention
+
+- The executable targets `net48`, with .NET Framework high-DPI opt-in configured at application level. Use the Framework app.config/manifest compatibility pattern and initialize visual styles before constructing controls.
+- All application Forms and UserControls use `AutoScaleMode.Dpi`; establish one 96-DPI design convention and review generated Designer changes for accidental scaling-mode changes.
+- Do not copy `ApplicationConfiguration.Initialize` or `Application.SetHighDpiMode` bootstrap examples from modern .NET into the `net48` application.
+- Do not multiply fonts, child bounds or margins repeatedly during DPI events when framework/control scaling already owns them. DPI-specific image handling must use the current monitor DPI and be repeatable when moving back and forth.
+- Maintain a thin `AppForm` based on `KryptonForm` and a thin project-owned `AppUserControl` based on WinForms UserControl. Place feature content on themed containers. No `KryptonUserControl` type is assumed to exist.
+- Keep visual inheritance shallow. Complex TableLayoutPanel trees should live in the concrete feature view or a composed layout component, rather than a base form whose inherited layout cannot be edited conveniently in Designer.
+
+Microsoft documents Framework high-DPI opt-in and warns about conflicting manifest settings: [High DPI support](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/high-dpi-support-in-windows-forms). Its TableLayoutPanel guidance also describes nesting and Designer visual-inheritance limitations: [TableLayoutPanel practices](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/best-practices-for-the-tablelayoutpanel-control).
+
+## Input layout pattern
+
+Use a themed content surface containing a scroll host and a TableLayoutPanel-derived input layout. Prefer `KryptonTableLayoutPanel` when its background behavior fits. Native TableLayoutPanel is an allowed, documented exception for a transparent layout over a themed surface; see [control policy](UI_CONTROL_POLICY.md).
+
+The standard vertical form arrangement is:
+
+| Region | Layout responsibility |
+| --- | --- |
+| Caption/status | Compact shared heading, record/document identity and current state. |
+| Input scroll host | Fills the available input region and provides scrolling when content exceeds it. |
+| Input table | Auto-sized rows, labels sized for localized text, editor columns that grow with available width. A top-docked auto-sized table is an initial pattern to qualify. |
+| Validation summary | Visible text with links/focus to invalid fields; wraps rather than overlapping the next field. |
+| Action region | Save/cancel or contextual commands remain reachable without scrolling through all input fields. |
+
+Do not create a separate scroll container for every small group. Avoid deeply nested tables, fixed label widths sized only for English, and absolute row heights that clip wrapped errors. A document grid occupies its allocated content region; the requirement to use TableLayoutPanel for field layout does not mean rendering each grid row as a table of controls.
+
+At a narrow window size, reduce optional whitespace and allow the intended scroll behavior. Do not shrink the body font, hide required fields, or place the Save action outside the reachable client area. Record a practical minimum window size from the qualified showcase instead of claiming arbitrary responsiveness.
+
+## Text, validation and focus
+
+User-facing business text starts in Vietnamese and uses localization resources. Code identifiers remain English. Provide meaningful captions and accessible names for icon-only actions. The permission/state reason for a disabled business command should be available where it helps the user act.
+
+Validation has a field message and, when several fields are invalid, a concise summary. A failed save preserves values, selection and the relevant error. Focus the first actionable invalid field without moving the user into an unrelated tab. Server messages are mapped to safe user-facing errors; raw stack traces and complete request/response payloads are not UI content or log diagnostics.
+
+Loading indicators are local to the affected list/editor. One saving document must not freeze unrelated open documents. Ignore a stale read/lookup result if selection, input text, account context or view lifetime has changed.
+
+## Qualification and evidence
+
+[Acceptance](../acceptance/ACCEPTANCE.md) owns the assertions and result status. This design maps to:
+
+- **WF-UI-01..05:** Krypton-first exceptions, body font, theme states, DPI and scrollable localized input layouts.
+- **WF-UI-06..09:** default docking/layout preferences, appropriate TreeView/ListView usage, tab identity and safe layout restoration.
+- **WF-UI-10:** repeated tab lifetimes and resource disposal.
+- **WF-EDIT-01..10:** master/detail isolation, close guards, document-line editing, keyboard behavior, validation and asynchronous result ownership.
+
+Collect native Windows evidence at 100%, 125%, 150% and 200% for representative surfaces. Record exact OS build, monitor scale, package versions and tested SHA. Mixed-monitor movement, IME and other unavailable device scenarios retain their stated verification limits; they are not inferred from screenshots or Linux builds. Package metadata compatibility, build success, Designer success and interactive UI results remain separate claims.
+
+The WF-01 showcase should exercise a master/detail page, a document header with editable lines, a long scrollable form, lookup popup, error state and docked/auto-hidden/floating auxiliary panel. These examples become the starting point for later feature work after qualification.
