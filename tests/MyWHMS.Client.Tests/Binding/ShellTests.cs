@@ -52,6 +52,126 @@ public sealed class ShellTests
     [Fact]
     public void InteractiveStartupOpensAWorkbenchWithActionsAndNavigation()
     {
+        RunShell((shell, root, tabs, Button) =>
+        {
+            var list = tabs.SelectedPage!;
+            var open = Assert.IsType<KryptonButton>(Assert.Single(list.Controls.Find("openRecord", true)));
+            Assert.True(open.Enabled);
+            var footer = shell.Controls.Find("shellStatus", true).Single();
+            Assert.True(open.PointToScreen(new System.Drawing.Point(0, open.Height)).Y <= footer.PointToScreen(System.Drawing.Point.Empty).Y,
+                $"Open action extends behind footer: {open.RectangleToScreen(open.ClientRectangle)}, {footer.RectangleToScreen(footer.ClientRectangle)}");
+            open.PerformClick();
+            Assert.Equal(2, tabs.Pages.Count);
+            var first = tabs.SelectedPage!;
+            var title = Assert.Single(first.Controls.Find("documentTitle", true));
+            var original = title.Text;
+            title.Text = "unsaved-unique-marker";
+            Assert.True(Button("Save").Enabled);
+            Button("Documents").PerformClick();
+            Assert.Same(list, tabs.SelectedPage);
+            Assert.False(Button("Save").Enabled);
+            open.PerformClick();
+            Assert.Same(first, tabs.SelectedPage);
+            Assert.Equal("unsaved-unique-marker", title.Text);
+            Button("Dark").PerformClick();
+            Assert.Equal(PaletteMode.SparkleBlue, KryptonManager.CurrentGlobalPaletteMode);
+            Button("LayoutSave").PerformClick();
+            Assert.DoesNotContain(title.Text, File.ReadAllText(Path.Combine(root, "catalogue.layout.json")));
+            Button("Reset").PerformClick();
+            Assert.Equal("unsaved-unique-marker", title.Text);
+            Assert.Single(shell.Controls.Find("navigationTree", true));
+            title.Text = original;
+            Assert.False(Button("Save").Enabled);
+            for (int i = 0; i < 3; i++)
+            {
+                Button("New").PerformClick();
+                var draft = tabs.SelectedPage!;
+                Assert.NotSame(first, draft);
+                Button("Close").PerformClick();
+                Assert.True(draft.IsDisposed);
+            }
+            Button("Master").PerformClick();
+            var field = Assert.Single(tabs.SelectedPage!.Controls.Find("masterField0", true));
+            Assert.True(field.Visible && shell.RectangleToScreen(shell.ClientRectangle).Contains(field.RectangleToScreen(field.ClientRectangle)),
+                $"Editor not visible: {field.RectangleToScreen(field.ClientRectangle)} in {shell.Bounds}");
+            var master = (MasterView)tabs.SelectedPage.Controls[0];
+            var search = Assert.Single(master.Controls.Find("search", true));
+            var masterList = (KryptonListView)Assert.Single(master.Controls.Find("records", true));
+            search.Text = "3";
+            Assert.Single(masterList.Items.Cast<ListViewItem>());
+            search.Text = "";
+            Assert.Equal(1, Assert.Single(masterList.SelectedItems.Cast<ListViewItem>()).Tag);
+            field.Text = " ";
+            Button("Save").PerformClick();
+            master.Controls.Find("masterField1", true).Single().Text = "A";
+            Assert.Equal(T("MasterError"), master.Controls.Find("masterFeedback", true).Single().Text);
+            field.Text = "Kho mẫu";
+            search.Text = "3";
+            using (var cancel = new System.Windows.Forms.Timer { Interval = 20 })
+            {
+                cancel.Tick += (_, _) =>
+                {
+                    if (Application.OpenForms.OfType<CloseDialog>().FirstOrDefault() is not { } prompt) return;
+                    cancel.Stop();
+                    prompt.DialogResult = DialogResult.Cancel;
+                };
+                cancel.Start();
+                masterList.Items[0].Selected = true;
+                Application.DoEvents();
+                Assert.False(cancel.Enabled);
+            }
+            Assert.Equal("Kho mẫu", field.Text);
+            Assert.Equal(1, Assert.Single(masterList.SelectedItems.Cast<ListViewItem>()).Tag);
+            Assert.Equal("3", search.Text);
+            search.Text = "";
+            Assert.True(Button("Save").Enabled);
+            Button("Save").PerformClick();
+            Assert.False(Button("Save").Enabled);
+            Assert.Equal(3, tabs.Pages.Count);
+            Assert.Equal("Kho mẫu", masterList.Items[0].SubItems[1].Text);
+            var date = first.Controls.Find("documentDate", true).Single();
+            var originalDate = date.Text;
+            date.Text = "31/02/2026";
+            Button("Documents").PerformClick();
+            using (var answer = new System.Windows.Forms.Timer { Interval = 20 })
+            {
+                answer.Tick += (_, _) =>
+                {
+                    if (Application.OpenForms.OfType<CloseDialog>().FirstOrDefault() is not { } prompt) return;
+                    answer.Stop();
+                    prompt.DialogResult = DialogResult.Yes;
+                };
+                answer.Start();
+                shell.Close();
+            }
+            Assert.False(shell.IsDisposed);
+            Assert.Same(first, tabs.SelectedPage);
+            Assert.True(date.ContainsFocus);
+            title.Text = "Kho";
+            var feedback = first.Controls.Find("validation", true).Single();
+            Assert.Contains(MyWHMS.WinForms.ViewModels.DocumentSample.Text("DateError"), feedback.Text);
+            title.Text = "";
+            Assert.Contains(MyWHMS.WinForms.ViewModels.DocumentSample.Text("TitleError"), feedback.Text);
+            Assert.Contains("2", feedback.Text);
+            title.Text = original;
+            date.Text = originalDate;
+            Button("Documents").PerformClick();
+            Button("Close").PerformClick();
+            Button("Documents").PerformClick();
+            Assert.NotSame(list, tabs.SelectedPage);
+            Assert.True(list.IsDisposed);
+            var grid = (DocumentGrid)first.Controls.Find("documentLines", true).Single();
+            var fonts = new[] { shell.Font, ((KryptonForm)shell).Font, ((KryptonTextBox)field).TextBox.Font,
+                masterList.ListView.Font, grid.DefaultCellStyle.Font, grid.Font };
+            Assert.True(fonts.All(f => f?.SizeInPoints == 10.5F),
+                string.Join(", ", fonts.Select(f => f == null ? "null" : f.Name + " " + f.SizeInPoints)));
+            Assert.DoesNotContain(tabs.Pages.Cast<KryptonPage>(), p => p.Text.EndsWith("*", StringComparison.Ordinal));
+            CheckPanelModes(shell);
+        });
+    }
+
+    internal static void RunShell(Action<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>> inspect)
+    {
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -64,7 +184,7 @@ public sealed class ShellTests
                 void Inspect(object? sender, EventArgs e)
                 {
                     Application.Idle -= Inspect;
-                    var shell = Application.OpenForms.Cast<Form>().First();
+                    var shell = Application.OpenForms.OfType<ShellForm>().Single();
                     try
                     {
                         var ribbon = Assert.Single(shell.Controls.OfType<KryptonRibbon>());
@@ -74,119 +194,7 @@ public sealed class ShellTests
                             .Cast<KryptonRibbonGroup>().SelectMany(g => g.Items.Cast<KryptonRibbonGroupTriple>())
                             .SelectMany(g => g.Items!.Cast<KryptonRibbonGroupButton>()).Single(b => b.TextLine1 == T(key));
 
-                        var list = tabs.SelectedPage!;
-                        var open = Assert.IsType<KryptonButton>(Assert.Single(list.Controls.Find("openRecord", true)));
-                        Assert.True(open.Enabled);
-                        var footer = shell.Controls.Find("shellStatus", true).Single();
-                        Assert.True(open.PointToScreen(new System.Drawing.Point(0, open.Height)).Y <= footer.PointToScreen(System.Drawing.Point.Empty).Y,
-                            $"Open action extends behind footer: {open.RectangleToScreen(open.ClientRectangle)}, {footer.RectangleToScreen(footer.ClientRectangle)}");
-                        open.PerformClick();
-                        Assert.Equal(2, tabs.Pages.Count);
-                        var first = tabs.SelectedPage!;
-                        var title = Assert.Single(first.Controls.Find("documentTitle", true));
-                        var original = title.Text;
-                        title.Text = "unsaved-unique-marker";
-                        Assert.True(Button("Save").Enabled);
-                        Button("Documents").PerformClick();
-                        Assert.Same(list, tabs.SelectedPage);
-                        Assert.False(Button("Save").Enabled);
-                        open.PerformClick();
-                        Assert.Same(first, tabs.SelectedPage);
-                        Assert.Equal("unsaved-unique-marker", title.Text);
-                        Button("Dark").PerformClick();
-                        Assert.Equal(PaletteMode.SparkleBlue, KryptonManager.CurrentGlobalPaletteMode);
-                        Button("LayoutSave").PerformClick();
-                        Assert.DoesNotContain(title.Text, File.ReadAllText(Path.Combine(root, "catalogue.layout.json")));
-                        Button("Reset").PerformClick();
-                        Assert.Equal("unsaved-unique-marker", title.Text);
-                        Assert.Single(shell.Controls.Find("navigationTree", true));
-                        title.Text = original;
-                        Assert.False(Button("Save").Enabled);
-                        for (int i = 0; i < 3; i++)
-                        {
-                            Button("New").PerformClick();
-                            var draft = tabs.SelectedPage!;
-                            Assert.NotSame(first, draft);
-                            Button("Close").PerformClick();
-                            Assert.True(draft.IsDisposed);
-                        }
-                        Button("Master").PerformClick();
-                        var field = Assert.Single(tabs.SelectedPage!.Controls.Find("masterField0", true));
-                        Assert.True(field.Visible && shell.RectangleToScreen(shell.ClientRectangle).Contains(field.RectangleToScreen(field.ClientRectangle)),
-                            $"Editor not visible: {field.RectangleToScreen(field.ClientRectangle)} in {shell.Bounds}");
-                        var master = (MasterView)tabs.SelectedPage.Controls[0];
-                        var search = Assert.Single(master.Controls.Find("search", true));
-                        var masterList = (KryptonListView)Assert.Single(master.Controls.Find("records", true));
-                        search.Text = "3";
-                        Assert.Single(masterList.Items.Cast<ListViewItem>());
-                        search.Text = "";
-                        Assert.Equal(1, Assert.Single(masterList.SelectedItems.Cast<ListViewItem>()).Tag);
-                        field.Text = " ";
-                        Button("Save").PerformClick();
-                        master.Controls.Find("masterField1", true).Single().Text = "A";
-                        Assert.Equal(T("MasterError"), master.Controls.Find("masterFeedback", true).Single().Text);
-                        field.Text = "Kho mẫu";
-                        search.Text = "3";
-                        using (var cancel = new System.Windows.Forms.Timer { Interval = 20 })
-                        {
-                            cancel.Tick += (_, _) =>
-                            {
-                                if (Application.OpenForms.OfType<CloseDialog>().FirstOrDefault() is not { } prompt) return;
-                                cancel.Stop();
-                                prompt.DialogResult = DialogResult.Cancel;
-                            };
-                            cancel.Start();
-                            masterList.Items[0].Selected = true;
-                            Application.DoEvents();
-                            Assert.False(cancel.Enabled);
-                        }
-                        Assert.Equal("Kho mẫu", field.Text);
-                        Assert.Equal(1, Assert.Single(masterList.SelectedItems.Cast<ListViewItem>()).Tag);
-                        Assert.Equal("3", search.Text);
-                        search.Text = "";
-                        Assert.True(Button("Save").Enabled);
-                        Button("Save").PerformClick();
-                        Assert.False(Button("Save").Enabled);
-                        Assert.Equal(3, tabs.Pages.Count);
-                        Assert.Equal("Kho mẫu", masterList.Items[0].SubItems[1].Text);
-                        var date = first.Controls.Find("documentDate", true).Single();
-                        var originalDate = date.Text;
-                        date.Text = "31/02/2026";
-                        Button("Documents").PerformClick();
-                        using (var answer = new System.Windows.Forms.Timer { Interval = 20 })
-                        {
-                            answer.Tick += (_, _) =>
-                            {
-                                if (Application.OpenForms.OfType<CloseDialog>().FirstOrDefault() is not { } prompt) return;
-                                answer.Stop();
-                                prompt.DialogResult = DialogResult.Yes;
-                            };
-                            answer.Start();
-                            shell.Close();
-                        }
-                        Assert.False(shell.IsDisposed);
-                        Assert.Same(first, tabs.SelectedPage);
-                        Assert.True(date.ContainsFocus);
-                        title.Text = "Kho";
-                        var feedback = first.Controls.Find("validation", true).Single();
-                        Assert.Contains(MyWHMS.WinForms.ViewModels.DocumentSample.Text("DateError"), feedback.Text);
-                        title.Text = "";
-                        Assert.Contains(MyWHMS.WinForms.ViewModels.DocumentSample.Text("TitleError"), feedback.Text);
-                        Assert.Contains("2", feedback.Text);
-                        title.Text = original;
-                        date.Text = originalDate;
-                        Button("Documents").PerformClick();
-                        Button("Close").PerformClick();
-                        Button("Documents").PerformClick();
-                        Assert.NotSame(list, tabs.SelectedPage);
-                        Assert.True(list.IsDisposed);
-                        var grid = (DocumentGrid)first.Controls.Find("documentLines", true).Single();
-                        var fonts = new[] { shell.Font, ((KryptonForm)shell).Font, ((KryptonTextBox)field).TextBox.Font,
-                            masterList.ListView.Font, grid.DefaultCellStyle.Font, grid.Font };
-                        Assert.True(fonts.All(f => f?.SizeInPoints == 10.5F),
-                            string.Join(", ", fonts.Select(f => f == null ? "null" : f.Name + " " + f.SizeInPoints)));
-                        Assert.DoesNotContain(tabs.Pages.Cast<KryptonPage>(), p => p.Text.EndsWith("*", StringComparison.Ordinal));
-                        CheckPanelModes(shell);
+                        inspect(shell, root, tabs, Button);
                     }
                     catch (Exception ex) { failure = ex; }
                     finally { if (failure != null) { shell.Dispose(); Application.ExitThread(); } else shell.Close(); }
@@ -204,6 +212,6 @@ public sealed class ShellTests
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "Workbench did not close.");
-        Assert.Null(failure);
+        if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }
