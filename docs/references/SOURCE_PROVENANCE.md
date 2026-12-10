@@ -1,4 +1,4 @@
-﻿# Source provenance
+# Source provenance
 
 Inspection date: 2026-12-10. This ledger records read-only source/metadata observations used for design. It does not assert executed client tests.
 
@@ -33,6 +33,8 @@ All links below are frozen to the inspected commit:
 The endpoint/module-specific source mapping is maintained in [Backend integration](../architecture/BACKEND_INTEGRATION.md) and [Business scope](../domain/BUSINESS_SCOPE.md).
 
 ## UI and package references
+
+WF-01A uses the published KGySoft.CoreLibraries 10.5.1 APIs. Tag `v10.5.1` resolves to `b156e3056ae0e90b936ec9160f61adf50f7c03aa`. [Pinned command API](https://github.com/koszeggy/KGySoft.CoreLibraries/blob/b156e3056ae0e90b936ec9160f61adf50f7c03aa/KGySoft.CoreLibraries/ComponentModel/_Command/CommandBindingsCollection.cs).
 
 [Krypton reference manifest](KRYPTON_REFERENCES.md) records the supplied Standard/Online-Help/TEST/Extended/Demos sources, mismatches and qualification rules. [Dependency policy](../engineering/DEPENDENCIES.md) records package metadata URLs and compatibility constraints.
 

@@ -1,4 +1,4 @@
-﻿MyWHMS.WinForms third-party dependency notices
+MyWHMS.WinForms third-party dependency notices
 
 Versions and authors are reproduced from NuGet package metadata. Runtime libraries remain separately licensed.
 
@@ -411,3 +411,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+KGySoft.CoreLibraries 10.5.1 - KGy SOFT License, Version 1.0
+https://www.nuget.org/packages/KGySoft.CoreLibraries/10.5.1/License

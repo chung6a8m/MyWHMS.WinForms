@@ -23,6 +23,12 @@
           "System.Threading.Tasks.Extensions": "4.5.4"
         }
       },
+      "KGySoft.CoreLibraries": {
+        "type": "Direct",
+        "requested": "[10.5.1, 10.5.1]",
+        "resolved": "10.5.1",
+        "contentHash": "zrE7ObqXU8oqWE0bjmw4SH9HrKPSsO5JQTc2Tf3dw00/lkgPdJrxKdB66fODq+FJcErS4uiDe6fL/4GtZSoWSg=="
+      },
       "Krypton.Docking": {
         "type": "Direct",
         "requested": "[110.26.11.334, 110.26.11.334]",
