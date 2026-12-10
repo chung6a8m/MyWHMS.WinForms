@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -200,6 +200,17 @@ public sealed class ShellTests
         pending.SetResult(true);
     }
 
+    [Fact]
+    public void ClosingShellBeforeAwaitedInspectionCompletesFailsTheHarness()
+    {
+        var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.Throws<InvalidOperationException>(() => RunShellAsync(async (form, _, _, _) =>
+        {
+            form.Close();
+            await pending.Task;
+        }));
+    }
+
     internal static void RunShell(Action<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>> inspect) =>
         RunShellAsync((form, root, tabs, button) =>
         {
@@ -232,11 +243,21 @@ public sealed class ShellTests
                     timer.Stop();
                     Application.Idle -= Inspect;
                     failure = error;
-                    if (error == null) fixture!.Close();
-                    else
+                    if (failure == null)
                     {
-                        (fixture ?? Application.OpenForms.OfType<ShellForm>().SingleOrDefault())?.Dispose();
-                        Application.ExitThread();
+                        try
+                        {
+                            fixture!.Close();
+                            if (!fixture.IsDisposed)
+                                throw new InvalidOperationException("Workbench did not close after inspection.");
+                        }
+                        catch (Exception closeError) { failure = closeError; }
+                    }
+
+                    if (failure != null)
+                    {
+                        try { (fixture ?? Application.OpenForms.OfType<ShellForm>().SingleOrDefault())?.Dispose(); }
+                        finally { Application.ExitThread(); }
                     }
                 }
 
@@ -268,8 +289,18 @@ public sealed class ShellTests
                 timer.Tick += (_, _) => Finish(new TimeoutException($"Workbench inspection exceeded {bound}."));
                 Application.Idle += Inspect;
                 timer.Start();
-                try { client.Run(); }
-                finally { Application.Idle -= Inspect; }
+                try
+                {
+                    client.Run();
+                    if (!finished)
+                        throw new InvalidOperationException("Workbench exited before the inspection task completed.");
+                }
+                finally
+                {
+                    finished = true;
+                    timer.Stop();
+                    Application.Idle -= Inspect;
+                }
             }
             catch (Exception ex) { failure ??= ex; }
             finally
