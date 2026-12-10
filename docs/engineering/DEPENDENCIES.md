@@ -1,6 +1,6 @@
 ﻿# Dependency and toolchain policy
 
-Status: metadata/source research only; combined restore/build/Designer/runtime/runner qualification is **NOT_VERIFIED**. Read [Owner decisions](../decisions/OWNER_DECISIONS.md) before choosing a version.
+Status: the WF-00 implementation selects the exact candidates below and commits actual central versions/lockfiles. See [toolchain](WF-00-TOOLCHAIN.md) and [evidence](../acceptance/evidence/WF-00.md) for combined restore/build/runtime/runner results and remaining Designer qualification. Read [Owner decisions](../decisions/OWNER_DECISIONS.md) before choosing a version.
 
 ## Owner-pinned packages
 
@@ -54,6 +54,6 @@ Do not add `Extended.Ultimate`, a vendor fork, a second UI framework, an embedde
 
 Upgrade in a scoped change: describe motivation and API/asset/license delta; update the full affected pin/lock graph; verify selected runtime, Designer, theme/DPI, editor and packaging cases; retain actual source/tested SHA identities. An upstream `gold` or `master` branch tip is not an exact NuGet source mapping unless independently established. [Krypton references](../references/KRYPTON_REFERENCES.md).
 
-## Deliverables still pending
+## WF-00 implementation record
 
-No `Directory.Packages.props`, lockfiles, executable projects or selected-toolchain `global.json` are created by this design commit. WF-00 creates and qualifies them. The input research is not a reason to mark WF-00 or dependency acceptance as PASS.
+WF-00 now includes Directory.Packages.props, both generated lockfiles, the executable/test projects and exact SDK 10.0.116 global.json. xunit.v3.mtp-off 4.0.4 deliberately chooses the native xUnit v3 executable runner rather than the generic package's MTP-v2 default. Additional selected providers, sink and resource/JSON references are recorded in the toolchain document. Package attribution is in [dependency notices](../references/DEPENDENCY_NOTICES.md). Actual execution and Designer status remain separate.

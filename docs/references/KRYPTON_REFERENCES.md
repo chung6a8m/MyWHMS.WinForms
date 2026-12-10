@@ -62,3 +62,9 @@ The [demo README](https://github.com/Krypton-Suite/Standard-Toolkit-Demos/blob/m
 | Evidence | Tested source SHA, commands/results, screenshots or recorded interaction evidence, limitations and affected acceptance cases. |
 
 Start with a small reproducible application example rather than a full vendor build. The example becomes authoritative for Codex only after the relevant checks pass. Keep metadata compatibility, source inspection, local Windows execution and Owner acceptance as distinct evidence levels.
+
+## WF-00 package-specific follow-up
+
+The restored 110.26.11.334 nuspecs for Toolkit, Navigator, Ribbon and Workspace name source commit `0a92d7e9db4ee43a97b0321462f4c109c60f6cc7`. Their packaged net48 XML confirms the adopted KryptonManager instance properties and control APIs. Docking instead names `build2026-11-30T08:12:14:737Z`, not a valid Git SHA; its exact source mapping remains unproven. This supersedes the older gold-tip assumption only for the four mapped package metadata entries. The NuGet content hashes remain the actual package identity.
+
+See [toolchain](../engineering/WF-00-TOOLCHAIN.md), [notices](DEPENDENCY_NOTICES.md) and [evidence](../acceptance/evidence/WF-00.md). Binary metadata/compilation and Designer/interactive rendering are distinct qualification scopes. No vendor patch or source implementation is imported.

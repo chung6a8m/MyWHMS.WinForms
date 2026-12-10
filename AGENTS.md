@@ -1,6 +1,6 @@
 ﻿# MyWHMS.WinForms agent instructions
 
-Read [docs/INDEX.md](docs/INDEX.md), [Owner decisions](docs/decisions/OWNER_DECISIONS.md), the [client design](docs/superpowers/specs/2026-12-10-client-design.md), [roadmap](docs/roadmap/ROADMAP.md), [acceptance](docs/acceptance/ACCEPTANCE.md), and the relevant feature contracts before work. Owner instructions control scope. This baseline contains documentation only; application projects, scripts, CI and runtime evidence are PLANNED, not present.
+Read [docs/INDEX.md](docs/INDEX.md), [Owner decisions](docs/decisions/OWNER_DECISIONS.md), the [client design](docs/superpowers/specs/2026-12-10-client-design.md), [roadmap](docs/roadmap/ROADMAP.md), [acceptance](docs/acceptance/ACCEPTANCE.md), and the relevant feature contracts before work. Owner instructions control scope. WF-00 introduces the foundation executable, scripts and Windows CI. Read [WF-00 evidence](docs/acceptance/evidence/WF-00.md) and the [toolchain record](docs/engineering/WF-00-TOOLCHAIN.md) for current execution identities and limits; later feature increments remain planned.
 
 ## Binding product choices
 

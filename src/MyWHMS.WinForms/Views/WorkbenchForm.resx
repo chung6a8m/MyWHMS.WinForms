@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="$this.Text" xml:space="preserve">
+    <value>MyWHMS — Mẫu giao diện</value>
+  </data>
+  <data name="previewPage.Text" xml:space="preserve">
+    <value>Mẫu điều khiển</value>
+  </data>
+  <data name="informationPage.Text" xml:space="preserve">
+    <value>Thông tin</value>
+  </data>
+  <data name="UnconfiguredStatus" xml:space="preserve">
+    <value>Chưa cấu hình máy chủ. Bạn vẫn có thể thử các điều khiển bên dưới.</value>
+  </data>
+  <data name="ConfiguredStatus" xml:space="preserve">
+    <value>Đã có cấu hình máy chủ. Mẫu giao diện này không kết nối hoặc gửi dữ liệu.</value>
+  </data>
+  <data name="sampleTextLabel.Text" xml:space="preserve">
+    <value>&amp;Văn bản mẫu</value>
+  </data>
+  <data name="sampleTextLabel.AccessibleName" xml:space="preserve">
+    <value>Văn bản mẫu</value>
+  </data>
+  <data name="quantityLabel.Text" xml:space="preserve">
+    <value>&amp;Số mẫu</value>
+  </data>
+  <data name="quantityLabel.AccessibleName" xml:space="preserve">
+    <value>Số mẫu</value>
+  </data>
+  <data name="selectionLabel.Text" xml:space="preserve">
+    <value>&amp;Lựa chọn mẫu</value>
+  </data>
+  <data name="selectionLabel.AccessibleName" xml:space="preserve">
+    <value>Lựa chọn mẫu</value>
+  </data>
+  <data name="dateLabel.Text" xml:space="preserve">
+    <value>&amp;Ngày mẫu</value>
+  </data>
+  <data name="dateLabel.AccessibleName" xml:space="preserve">
+    <value>Ngày mẫu</value>
+  </data>
+  <data name="Selection.First" xml:space="preserve">
+    <value>Lựa chọn thứ nhất</value>
+  </data>
+  <data name="Selection.Second" xml:space="preserve">
+    <value>Lựa chọn thứ hai</value>
+  </data>
+  <data name="sampleHelp.Text" xml:space="preserve">
+    <value>Nhập văn bản rồi chọn “Xóa văn bản mẫu” để thử thao tác. Các giá trị trên trang chỉ dùng làm mẫu và không được lưu.</value>
+  </data>
+  <data name="controlColumn.Text" xml:space="preserve">
+    <value>Điều khiển</value>
+  </data>
+  <data name="purposeColumn.Text" xml:space="preserve">
+    <value>Cách thử</value>
+  </data>
+  <data name="sampleList.AccessibleName" xml:space="preserve">
+    <value>Danh sách điều khiển mẫu, chỉ đọc</value>
+  </data>
+  <data name="List.Text" xml:space="preserve">
+    <value>Văn bản</value>
+  </data>
+  <data name="List.TextPurpose" xml:space="preserve">
+    <value>Nhập chữ tiếng Việt và thử nút xóa</value>
+  </data>
+  <data name="List.Number" xml:space="preserve">
+    <value>Số thập phân</value>
+  </data>
+  <data name="List.NumberPurpose" xml:space="preserve">
+    <value>Dùng phím mũi tên hoặc nhập số mẫu</value>
+  </data>
+  <data name="List.Selection" xml:space="preserve">
+    <value>Lựa chọn</value>
+  </data>
+  <data name="List.SelectionPurpose" xml:space="preserve">
+    <value>Dùng bàn phím để chọn một mục mẫu</value>
+  </data>
+  <data name="resetButton.Text" xml:space="preserve">
+    <value>&amp;Xóa văn bản mẫu</value>
+  </data>
+  <data name="informationText.Text" xml:space="preserve">
+    <value>Đây là mẫu giao diện của MyWHMS.
+
+Bạn có thể thử nhập liệu, chuyển trang và chọn các dòng chỉ đọc. Trang này chưa thực hiện đăng nhập hoặc nghiệp vụ kho. Dữ liệu mẫu chỉ tồn tại trong cửa sổ đang mở.</value>
+  </data>
+  <data name="InvalidArguments" xml:space="preserve">
+    <value>Tham số khởi động không hợp lệ. Dùng: MyWHMS.WinForms.exe --probe-output &lt;đường-dẫn-tệp&gt;.</value>
+  </data>
+  <data name="ProbeFailure" xml:space="preserve">
+    <value>Không thể hoàn tất kiểm tra ứng dụng. Kiểm tra các tệp phụ thuộc và quyền ghi tệp báo cáo.</value>
+  </data>
+  <data name="StartupFailure" xml:space="preserve">
+    <value>Không thể khởi động ứng dụng. Kiểm tra các tệp cài đặt, cấu hình và quyền ghi thư mục dữ liệu người dùng.</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>MyWHMS — Không thể khởi động</value>
+  </data>
+  <data name="ConfigurationInvalidJson" xml:space="preserve">
+    <value>Không thể đọc cấu hình trong {0}. Sửa cú pháp JSON, kiểm tra mục {1}, rồi mở lại ứng dụng.</value>
+  </data>
+  <data name="ConfigurationInvalidEndpoint" xml:space="preserve">
+    <value>Địa chỉ máy chủ tại mục {1} trong {0} không hợp lệ. Nhập địa chỉ HTTP hoặc HTTPS đầy đủ, không chứa tên đăng nhập, mật khẩu, chuỗi truy vấn (?) hoặc đoạn neo (#); hoặc bỏ mục này để thử giao diện khi chưa cấu hình.</value>
+  </data>
+  <data name="ConfigurationTooLarge" xml:space="preserve">
+    <value>Tệp {0} vượt giới hạn 64 KiB của cấu hình. Chỉ giữ các thiết lập cần thiết, kiểm tra mục {1}, rồi mở lại ứng dụng.</value>
+  </data>
+  <data name="ConfigurationUnreadable" xml:space="preserve">
+    <value>Không thể đọc tệp {0}. Kiểm tra quyền đọc và mục cấu hình {1}, rồi mở lại ứng dụng.</value>
+  </data>
+</root>

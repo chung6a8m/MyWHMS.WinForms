@@ -1,0 +1,90 @@
+﻿using System;
+using System.Windows.Forms;
+using Microsoft.Extensions.DependencyInjection;
+using MyWHMS.WinForms.ViewModels;
+using MyWHMS.WinForms.Views;
+
+namespace MyWHMS.WinForms.Bootstrap;
+
+public sealed class ClientBootstrapper : IDisposable
+{
+    private readonly ClientLogging logging;
+    private readonly ClientTheme theme;
+    private readonly ServiceProvider services;
+    private bool disposed;
+
+    public ClientBootstrapper(string installationDirectory, string userDataDirectory)
+    {
+        logging = ClientLogging.Create(installationDirectory, userDataDirectory);
+        try
+        {
+            var configuration = ClientConfiguration.Load(installationDirectory, userDataDirectory);
+            theme = new ClientTheme();
+
+            var registrations = new ServiceCollection();
+            registrations.AddSingleton(configuration);
+            registrations.AddSingleton<FoundationPreviewViewModel>();
+            registrations.AddSingleton<WorkbenchForm>();
+            services = registrations.BuildServiceProvider();
+        }
+        catch (ClientConfigurationException)
+        {
+            logging.Write(ClientLogEvent.ConfigurationRejected, ClientLogCode.InvalidConfiguration);
+            theme?.Dispose();
+            logging.Dispose();
+            throw;
+        }
+        catch (Exception)
+        {
+            logging.Write(ClientLogEvent.StartupFailure, ClientLogCode.UnexpectedFailure);
+            theme?.Dispose();
+            logging.Dispose();
+            throw;
+        }
+    }
+
+    public void Run()
+    {
+        if (disposed)
+        {
+            throw new ObjectDisposedException(nameof(ClientBootstrapper));
+        }
+
+        try
+        {
+            logging.Write(ClientLogEvent.Startup);
+            Application.Run(services.GetRequiredService<WorkbenchForm>());
+        }
+        catch (Exception)
+        {
+            logging.Write(ClientLogEvent.StartupFailure, ClientLogCode.UnexpectedFailure);
+            throw;
+        }
+    }
+
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+        try
+        {
+            services.Dispose();
+        }
+        finally
+        {
+            try
+            {
+                theme.Dispose();
+                logging.Write(ClientLogEvent.Shutdown);
+            }
+            finally
+            {
+                logging.Dispose();
+            }
+        }
+    }
+}
