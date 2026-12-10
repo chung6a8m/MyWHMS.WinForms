@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "scope": "WF-00 Windows Server native noninteractive qualification; desktop/Designer/DPI remain separate",
+  "repository": "chung6a8m/MyWHMS.WinForms",
+  "pullRequest": 1,
+  "runId": 48556096293,
+  "runAttempt": 1,
+  "runUrl": "https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48556096293",
+  "testedSha": "41479f14f1abeef9668de976fbef43cebaa88e5e",
+  "worktreeDirty": false,
+  "buildId": "802c876773224e5ba7b9a222e969059b",
+  "inputsSha256": "a80ba4b73686f921c62e9d68c8500bde98cf44ee5a9ca4fd6a705b278b1db5d7",
+  "sourceInputFileCount": 38,
+  "sourceInputsMatchedCurrentImplementation": true,
+  "toolchain": {
+    "sdk": "10.0.116",
+    "msbuild": "18.0.38.57010",
+    "compiler": "5.0.0-2.26569.110 (70751fcf)",
+    "powerShell": "7.6.10",
+    "os": "Microsoft Windows 10.0.20348",
+    "frameworkRelease": 533509,
+    "visualStudio": [
+      {
+        "displayName": "Visual Studio Enterprise 2022",
+        "installationVersion": "17.14.37906.3"
+      }
+    ],
+    "runnerImage": "win22",
+    "runnerImageVersion": "20261129.381.1"
+  },
+  "hostProductFromRunnerLog": "Microsoft Windows Server 2022",
+  "nativeRunnerEnvironment": "64-bit (x64) .NET Framework 4.8.9363.0",
+  "launchOsFieldMeaning": "Environment.OSVersion compatibility string NT 6.2.9200.0; not a second tested OS",
+  "appSha256": "692a975ac4d057c24ca47405ad4d574f7394d4273901232ec16ae49a04ff496a",
+  "testSha256": "6f98d2378efc11f9183bc92e632c1456a9fa7e07d886eaf64ed86ad31d486aac",
+  "testBinaryAvailability": "Hash verified by CI preflight; test binary is not duplicated in the uploaded artifact",
+  "package": {
+    "directory": "D:\\a\\MyWHMS.WinForms\\MyWHMS.WinForms\\artifacts\\WF-00\\package with spaces",
+    "buildId": "802c876773224e5ba7b9a222e969059b",
+    "sourceSha": "41479f14f1abeef9668de976fbef43cebaa88e5e",
+    "outputMode": "fresh-package",
+    "inputsSha256": "a80ba4b73686f921c62e9d68c8500bde98cf44ee5a9ca4fd6a705b278b1db5d7",
+    "appSha256": "692a975ac4d057c24ca47405ad4d574f7394d4273901232ec16ae49a04ff496a",
+    "filesSha256": "b6e16c666184bcfb5dd906cfc9308e28ef07df2b49d4961507ada35babe24fc2",
+    "manifestSha256": "692be24478ce9b931348432969b5106e7e7ff02b3a4b727b245578d76843228e"
+  },
+  "locks": [
+    {
+      "path": "src/MyWHMS.WinForms/packages.lock.json",
+      "sha256": "8ed420c9fb49e5c6a920144f70a1edfb9ed661948aeb7bdb2b3b84aa5a93cbc6"
+    },
+    {
+      "path": "tests/MyWHMS.Client.Tests/packages.lock.json",
+      "sha256": "30610ad3f9f6a31564266d9586795eb6d5617bcaed86888c29038b1c57867dae"
+    }
+  ],
+  "unit": {
+    "invocationId": "ea68d6886fa544bfbe736d6d46b5c93e",
+    "total": 59,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "notRun": 0,
+    "runnerExitCode": 0,
+    "result": "PASS"
+  },
+  "packageProbe": {
+    "invocationId": "b2cb79ec41034394abcd06aac2bedc49",
+    "total": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "notRun": 0,
+    "runnerExitCode": 0,
+    "result": "PASS"
+  },
+  "runnerControl": {
+    "schemaVersion": 1,
+    "invocationId": "787046c2e05e4fc4ae5e6473e98a2bd8",
+    "startedUtc": "2026-12-10T13:27:05.2337717Z",
+    "utc": "2026-12-10T13:27:08.8891381Z",
+    "sourceSha": "41479f14f1abeef9668de976fbef43cebaa88e5e",
+    "buildId": "802c876773224e5ba7b9a222e969059b",
+    "inputsSha256": "a80ba4b73686f921c62e9d68c8500bde98cf44ee5a9ca4fd6a705b278b1db5d7",
+    "testSha256": "6f98d2378efc11f9183bc92e632c1456a9fa7e07d886eaf64ed86ad31d486aac",
+    "configuration": "Release",
+    "negativeFixture": "FAIL_EXPECTED",
+    "restoredFixture": "PASS",
+    "zeroTests": "REJECTED",
+    "result": "PASS",
+    "failureStage": null,
+    "resultsDirectory": "D:\\a\\MyWHMS.WinForms\\MyWHMS.WinForms\\artifacts\\WF-00\\runner-contract\\runs\\787046c2e05e4fc4ae5e6473e98a2bd8",
+    "controls": {
+      "negative": {
+        "invocationId": "1e7d7306-06e3-4c76-a6ee-9db161cac328",
+        "directory": "D:\\a\\MyWHMS.WinForms\\MyWHMS.WinForms\\artifacts\\WF-00\\runner-contract\\runs\\787046c2e05e4fc4ae5e6473e98a2bd8\\negative"
+      },
+      "restored": {
+        "invocationId": "059cc5f4-b305-4ef5-9e87-11e3860ce95b",
+        "directory": "D:\\a\\MyWHMS.WinForms\\MyWHMS.WinForms\\artifacts\\WF-00\\runner-contract\\runs\\787046c2e05e4fc4ae5e6473e98a2bd8\\restored"
+      },
+      "zero-tests": {
+        "invocationId": "cc43ae53-5ab6-4a30-afcc-a7a5f6b4bf77",
+        "directory": "D:\\a\\MyWHMS.WinForms\\MyWHMS.WinForms\\artifacts\\WF-00\\runner-contract\\runs\\787046c2e05e4fc4ae5e6473e98a2bd8\\zero-tests"
+      }
+    }
+  },
+  "jobs": [
+    {
+      "id": 149185608987,
+      "name": "Windows net48 foundation",
+      "conclusion": "success"
+    },
+    {
+      "id": 149186836917,
+      "name": "validate",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 16410812261,
+    "name": "WF-00-41479f14f1abeef9668de976fbef43cebaa88e5e-1",
+    "bytes": 7935806,
+    "sha256": "ab9d7d5c319d75a90885fd20668056175425b00de5f9b10a07df2f5f83dc797b",
+    "expiresAt": "2026-12-24T13:27:11Z",
+    "entryCount": 104,
+    "downloadedArchiveDigestMatched": true
+  },
+  "rawRoot": "artifacts/WF-00/ci/run-48556096293",
+  "rawFiles": [
+    {
+      "path": "artifact/artifacts/WF-00/locked-restore/locked-restore-receipt.json",
+      "bytes": 299,
+      "sha256": "7ef21747b15af77b21b3e9740bcc5b12c70f3230fe4f960b501eda3f6552ce93"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/locked-restore/negative-console.txt",
+      "bytes": 2080,
+      "sha256": "86a853f6bc24856958bd3423c0f0d6656538eaf42ece82bb911654b489f6352f"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package with spaces/mywhms-package.json",
+      "bytes": 9629,
+      "sha256": "692be24478ce9b931348432969b5106e7e7ff02b3a4b727b245578d76843228e"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/console.txt",
+      "bytes": 542,
+      "sha256": "220e212e235dcb6ce4c8e3277c581ad968630d980fe9ce2d71b6812678c23367"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/blank-output-2f4004a4b06547c984607fca682d643f/launch.json",
+      "bytes": 920,
+      "sha256": "f8b57c5c5eb1f19d8e91ae1301d1d2621e2239d50175ae96162fbefc679816cd"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/blank-output-2f4004a4b06547c984607fca682d643f/stderr.txt",
+      "bytes": 118,
+      "sha256": "9b9af20d898b5790621eccb46130000d476f3121885d2629d73a1b49fd51a0b3"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/blank-output-2f4004a4b06547c984607fca682d643f/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/duplicate-option-5de7fe949141429d978d665824c73dae/launch.json",
+      "bytes": 924,
+      "sha256": "ba65ca04821a2ffbf0e9184ca87ae1f025d320e5bcc209ee673a6070399a1f1e"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/duplicate-option-5de7fe949141429d978d665824c73dae/stderr.txt",
+      "bytes": 118,
+      "sha256": "9b9af20d898b5790621eccb46130000d476f3121885d2629d73a1b49fd51a0b3"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/duplicate-option-5de7fe949141429d978d665824c73dae/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-dependency-6b4ffdd0c2c24dd681526b62f2c0936f/launch.json",
+      "bytes": 1039,
+      "sha256": "b51f16b02c0ca5bc5c67b1ce7394261079f746d36fabc6fe2e04cc974fcc33fc"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-dependency-6b4ffdd0c2c24dd681526b62f2c0936f/removed-dependency.txt",
+      "bytes": 99,
+      "sha256": "23f6a29564b15a451bbaf553256543f89fdc7b0c83cd66cd99d6fd1960be1fcb"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-dependency-6b4ffdd0c2c24dd681526b62f2c0936f/stderr.txt",
+      "bytes": 118,
+      "sha256": "45c817dcd8160eb000ad43616db3d0cb23e9b17c6d28f86ecf00c6c459e9856c"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-dependency-6b4ffdd0c2c24dd681526b62f2c0936f/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-output-be7ee93163564141972f9330acc4fb7d/launch.json",
+      "bytes": 922,
+      "sha256": "0871a67e3577813314956796af6a9aa63e30c55a0e0b0307c6203e3b5b9e81a4"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-output-be7ee93163564141972f9330acc4fb7d/stderr.txt",
+      "bytes": 118,
+      "sha256": "9b9af20d898b5790621eccb46130000d476f3121885d2629d73a1b49fd51a0b3"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/missing-output-be7ee93163564141972f9330acc4fb7d/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/spaces-and-privacy-22aac06834ae47688d629c0c3d6de55a/launch.json",
+      "bytes": 1039,
+      "sha256": "af3f6a9568617c893ef39fcd79de69e9e062841cb20db702fdb3b09758266488"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/spaces-and-privacy-22aac06834ae47688d629c0c3d6de55a/probe report.txt",
+      "bytes": 8949,
+      "sha256": "ff9a7e7bd1a1dc8457491c2fbffec378201d402ec283a19569f3ab8a9efcebc2"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/spaces-and-privacy-22aac06834ae47688d629c0c3d6de55a/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/spaces-and-privacy-22aac06834ae47688d629c0c3d6de55a/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/staged-success-b3aee4d92f1e4dd3acd9953baf345e09/launch.json",
+      "bytes": 920,
+      "sha256": "cafe6d4a5a231e7dc279677e6e71108a1135f6eadd0b451906bef3cb3bbcfe10"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/staged-success-b3aee4d92f1e4dd3acd9953baf345e09/probe report.txt",
+      "bytes": 6660,
+      "sha256": "497dcb00419cd7f3284622b4748298b07fbab2e955e77647faa1e3c4987cc8a2"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/staged-success-b3aee4d92f1e4dd3acd9953baf345e09/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/staged-success-b3aee4d92f1e4dd3acd9953baf345e09/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/unknown-option-90cf0b270f864ccca57e3e8fced0f268/launch.json",
+      "bytes": 922,
+      "sha256": "0a5bf812084c3406673dcb04182b3899a04bb560517a1f439c19c6009ddffa4a"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/unknown-option-90cf0b270f864ccca57e3e8fced0f268/stderr.txt",
+      "bytes": 118,
+      "sha256": "9b9af20d898b5790621eccb46130000d476f3121885d2629d73a1b49fd51a0b3"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/probes/unknown-option-90cf0b270f864ccca57e3e8fced0f268/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/test-receipt.json",
+      "bytes": 2590,
+      "sha256": "0fce4e2c9aa54cc2fced4f101e2b75f181e608893ade56f52b900e2a3d4ba24e"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/runs/b2cb79ec41034394abcd06aac2bedc49/tests.xml",
+      "bytes": 6138,
+      "sha256": "d007e69eb5ed6c71a1c5bec9a88561ec00da275c4f9545c79c40f64e30332d76"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/package-probe/test-receipt.json",
+      "bytes": 2590,
+      "sha256": "0fce4e2c9aa54cc2fced4f101e2b75f181e608893ade56f52b900e2a3d4ba24e"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runner-contract.json",
+      "bytes": 1508,
+      "sha256": "49ee16c972c1548861c263f9817bf03926f80387c9624b3484687d0fa4801d72"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/negative/runs/1e7d730606e34c76a6ee9db161cac328/console.txt",
+      "bytes": 1104,
+      "sha256": "72675453214d573630f33c72d5547b163c6e6763dd6db1f0b0fbfa155dbf23ab"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/negative/runs/1e7d730606e34c76a6ee9db161cac328/test-receipt.json",
+      "bytes": 2113,
+      "sha256": "03710ca42dd6f478201ce119bc4dbd153e13835a6986d3b148be33e1e257726c"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/negative/runs/1e7d730606e34c76a6ee9db161cac328/tests.xml",
+      "bytes": 2346,
+      "sha256": "c1d53b4791d38f0c7139a67df2511cb033eb97b7c619305f7906610b13f396d8"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/negative/test-receipt.json",
+      "bytes": 2113,
+      "sha256": "03710ca42dd6f478201ce119bc4dbd153e13835a6986d3b148be33e1e257726c"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/restored/runs/059cc5f4b3054ef59e8711e3860ce95b/console.txt",
+      "bytes": 542,
+      "sha256": "8b41a3dfba183c43139fae527fdb559485ee1bc484b0f5b5fe2aa7ee21b2551b"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/restored/runs/059cc5f4b3054ef59e8711e3860ce95b/test-receipt.json",
+      "bytes": 2103,
+      "sha256": "154009d5bb95d4d09239b195c6549846b8326cf0b9c34ab3193dec84a11de290"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/restored/runs/059cc5f4b3054ef59e8711e3860ce95b/tests.xml",
+      "bytes": 1858,
+      "sha256": "f8640f34b90f94d263c9d3f5c027832153c5cec24ca9d34d76d16ec360dc9af3"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/restored/test-receipt.json",
+      "bytes": 2103,
+      "sha256": "154009d5bb95d4d09239b195c6549846b8326cf0b9c34ab3193dec84a11de290"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/runner-contract.json",
+      "bytes": 1508,
+      "sha256": "49ee16c972c1548861c263f9817bf03926f80387c9624b3484687d0fa4801d72"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/zero-tests/runs/cc43ae535ab64a30afcca7a5f6b4bf77/console.txt",
+      "bytes": 482,
+      "sha256": "78e8b31126472d3675fab63ffad6dd80d3b3a221fa94f9ef24a95a69068c4d4f"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/zero-tests/runs/cc43ae535ab64a30afcca7a5f6b4bf77/test-receipt.json",
+      "bytes": 2150,
+      "sha256": "d7c19d83b6e1dce4dea280a629e666870af8d0e891e0552dcb1b55ec095ec4c6"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/zero-tests/runs/cc43ae535ab64a30afcca7a5f6b4bf77/tests.xml",
+      "bytes": 913,
+      "sha256": "6b31a7f8916572bea3a8c565bde12645fc5f7820859d30f62c5dc012e553ee28"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/runner-contract/runs/787046c2e05e4fc4ae5e6473e98a2bd8/zero-tests/test-receipt.json",
+      "bytes": 2150,
+      "sha256": "d7c19d83b6e1dce4dea280a629e666870af8d0e891e0552dcb1b55ec095ec4c6"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/unit/runs/ea68d6886fa544bfbe736d6d46b5c93e/console.txt",
+      "bytes": 543,
+      "sha256": "d0be1c1f95d291cca2cd09730be8ffafdbec80c84bb156daef6ad56e93763ceb"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/unit/runs/ea68d6886fa544bfbe736d6d46b5c93e/test-receipt.json",
+      "bytes": 1952,
+      "sha256": "4a10a8c06e5420233df8b29284591af363d6e4413d685b175426c670bb983272"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/unit/runs/ea68d6886fa544bfbe736d6d46b5c93e/tests.xml",
+      "bytes": 39174,
+      "sha256": "6ff3b8fc9a6ec538438f471e0b0760bcc07847a3e54f36c0fafaa5db9f18f12c"
+    },
+    {
+      "path": "artifact/artifacts/WF-00/unit/test-receipt.json",
+      "bytes": 1952,
+      "sha256": "4a10a8c06e5420233df8b29284591af363d6e4413d685b175426c670bb983272"
+    },
+    {
+      "path": "artifact/artifacts/build/Release/application.binding.config",
+      "bytes": 3836,
+      "sha256": "7f0bc17b81f2c963c679a6d8a703b1c0cb54b4f2470c626d71d6a8a0d10ceb6e"
+    },
+    {
+      "path": "artifact/artifacts/build/Release/build-receipt.json",
+      "bytes": 18696,
+      "sha256": "6bcc47c8eb1f78774b2c5fd3aaa7af95baf2d357302c89752247dc4f02921be4"
+    },
+    {
+      "path": "artifact/src/MyWHMS.WinForms/packages.lock.json",
+      "bytes": 17789,
+      "sha256": "8ed420c9fb49e5c6a920144f70a1edfb9ed661948aeb7bdb2b3b84aa5a93cbc6"
+    },
+    {
+      "path": "artifact/tests/MyWHMS.Client.Tests/packages.lock.json",
+      "bytes": 24723,
+      "sha256": "30610ad3f9f6a31564266d9586795eb6d5617bcaed86888c29038b1c57867dae"
+    },
+    {
+      "path": "windows-job.log",
+      "bytes": 36901,
+      "sha256": "f04cc45376a6f5e169cb2f14ac3898bf9cfb8adc048fc89ba8da59f56ac3ca21"
+    },
+    {
+      "path": "github-metadata.json",
+      "bytes": 4944,
+      "sha256": "0a0598cf5dc595e2356335320a282125264b565df7257d9f0af382290c43b926"
+    }
+  ],
+  "nativeQualification": "PASS",
+  "windowsDesktopDesignerDpi": "NOT_VERIFIED",
+  "ownerAcceptance": "NOT_GIVEN",
+  "mergeAuthorization": "NOT_GIVEN",
+  "gateFoundation": "OPEN"
+}

@@ -1,6 +1,6 @@
 ﻿# MyWHMS.WinForms roadmap
 
-Updated: 2026-12-10. WF-00 is implemented locally with passing cross-build/portable checks; public PR publication is blocked and Windows qualification remains pending; [actual evidence](../acceptance/evidence/WF-00.md) records execution and remaining qualification. Other increments remain **PLANNED / NOT_VERIFIED**. G-FOUNDATION remains open until its applicable desktop/Designer observations are available. [Owner decisions](../decisions/OWNER_DECISIONS.md) control scope.
+Updated: 2026-12-10. WF-00 is published in PR #1 with passing native Windows CI; target-desktop/Designer/DPI qualification remains pending; [actual evidence](../acceptance/evidence/WF-00.md) records execution and remaining qualification. Other increments remain **PLANNED / NOT_VERIFIED**. G-FOUNDATION remains open until its applicable desktop/Designer observations are available. [Owner decisions](../decisions/OWNER_DECISIONS.md) control scope.
 
 ## Delivery strategy
 
@@ -12,7 +12,7 @@ Session recovery, dirty guards, account binding and uncertain-command handling a
 
 | Increment | Dependencies | Concrete output | Acceptance focus | Status |
 | --- | --- | --- | --- | --- |
-| WF-00 — Foundation | Design baseline | SDK-style solution, exact compatible dependency/toolchain lock, Windows net48 x64 build/test path, deterministic configuration/bounded logging, packaged startup and Designer/Krypton/MVVM probes | WF-BASE; actual package graph, source-generator/runner and Windows proof | IMPLEMENTED LOCALLY / public push BLOCKED / Windows NOT_VERIFIED; [WF-00 evidence](../acceptance/evidence/WF-00.md) |
+| WF-00 — Foundation | Design baseline | SDK-style solution, exact compatible dependency/toolchain lock, Windows net48 x64 build/test path, deterministic configuration/bounded logging, packaged startup and Designer/Krypton/MVVM probes | WF-BASE; actual package graph, source-generator/runner and Windows proof | IMPLEMENTED / Windows CI PASS / desktop-Designer NOT_VERIFIED; [WF-00 evidence](../acceptance/evidence/WF-00.md) |
 | WF-01 — Workbench and Design System | WF-00 | Default themed shell, Ribbon/shared commands, document tabs, controlled panel docking, DPI/font/layout catalogue and resettable user preferences | WF-UI and foundational WF-EDIT; RAM-only workspace state | PLANNED / NOT_VERIFIED |
 | WF-02 — Native backend integration | WF-00; uses WF-01 for UI session surface | Typed cookie/CSRF transport, account-bound session/context, permissions/warehouse refresh, structured errors, qualified lookup/file access and exact transport fixtures | WF-API, applicable WF-REC; no backend auth replacement | PLANNED / NOT_VERIFIED |
 | WF-03 — Purchasing master data | WF-01, WF-02 | Required product/UOM/supplier/warehouse/tax/settings views according to backend permissions, list-left/detail-right editors and authorized lookups | Applicable WF-UI/WF-EDIT/WF-API/WF-BIZ; inventory scope for shared vs warehouse-specific data | PLANNED / NOT_VERIFIED |

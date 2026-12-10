@@ -12,9 +12,9 @@
 
 ## Execution status — 2026-12-10
 
-Implementation for Tasks 1–5 is committed locally through `ca614ef813e9d584007f2b7a1189c621228f1903`. The exact clean-commit Linux cross-build, package/inventory controls and review dispositions are in [WF-00 evidence](../../acceptance/evidence/WF-00.md). The Windows runner, native tests, Designer and target-desktop observations remain NOT_VERIFIED. Public push/PR is blocked by automatic approval review pending explicit public-publication authorization; G-FOUNDATION is open.
+Implementation for Tasks 1–5 is committed locally through `ca614ef813e9d584007f2b7a1189c621228f1903`. The exact clean-commit Linux cross-build, package/inventory controls and review dispositions are in [WF-00 evidence](../../acceptance/evidence/WF-00.md). PR #1 is now published, the host-dependent restore defect is corrected, and [Windows CI](../../acceptance/evidence/WF-00-CI.md) passes native Unit, PackageProbe and runner controls at `41479f14f1abeef9668de976fbef43cebaa88e5e`. Designer and target-desktop observations remain NOT_VERIFIED; G-FOUNDATION is open.
 
-Checked steps below are complete only in their stated scope. Compound steps requiring unavailable Windows execution remain unchecked even when their implementation is present. The pre-implementation Windows RED run was not possible and is recorded as a historical limitation, not a pending claim that can be reconstructed later.
+Checked steps below are complete only in their stated scope. Compound steps requiring outstanding interactive Windows/Designer observations remain unchecked even when their implementation is present. The pre-implementation Windows RED run was not possible and is recorded as a historical limitation, not a pending claim that can be reconstructed later.
 
 ## Global Constraints
 
@@ -80,7 +80,7 @@ Checked steps below are complete only in their stated scope. Compound steps requ
 - Build/test wrappers return a nonzero exit code on restore, build, discovery or execution failure. `Unit` excludes packaging/UI cases; `PackageProbe` requires the explicitly staged disposable package path.
 
 - [ ] Inspect installed Windows/Visual Studio/MSBuild/SDK/Developer Pack and candidate package metadata. Choose one concrete compatible toolchain/runner and record exact inputs in `WF-00-TOOLCHAIN.md`; no guessed backend SDK inheritance.
-- [ ] Create the executable/test projects with the exact Owner pins and qualified non-Owner patches. Keep Foundation references purposeful: required suite assets must be packaged/probed; feature code is deferred.
+- [x] Create the executable/test projects with the exact Owner pins and qualified non-Owner patches. Keep Foundation references purposeful: required suite assets must be packaged/probed; feature code is deferred.
 - [ ] Select the documented xUnit v3 runner mode and the matching VS/CLI integration. Add the minimal argument behavior test described in Task 2 as an initially failing test; run it with the wrapper and record discovered count plus nonzero result.
 - [x] Generate the actual lockfiles, then implement locked restore and build through `Build-Client.ps1`. Build redirects and copy required resources/dependencies to the output. Do not hand-edit a lockfile to suppress a resolution conflict.
 - [x] Run `pwsh -File scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore`; expect exit 0 and an actual net48 x64 executable. Repeat locked restore without dependency changes; unexpected graph changes fail.
@@ -103,7 +103,7 @@ Checked steps below are complete only in their stated scope. Compound steps requ
 - [x] Implement the narrow parser/probe and startup dispatch. Configure the .NET Framework DPI pattern, call visual-style initialization before creating controls, and use a manager instance for palette/base-font ownership according to the pinned API.
 - [x] Add the representative generated ViewModel and one behavior test that subscribes through `INotifyPropertyChanged`, edits `SampleText`, executes `ResetSampleTextCommand` through `ICommand`, and observes the reset notification/value. Build must resolve the generated members using the selected compiler; a package reference alone does not satisfy WF-BASE-05.
 - [x] Create a minimal representative KryptonForm with an input TableLayoutPanel pattern, standard text/numeric/selection controls, a themed read-only list and navigation surface. This verifies real assets; the full reusable catalogue/docking/editor behavior belongs to WF-01.
-- [ ] Run `pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF-00/unit`; expect discovered tests and all specified assertions passing.
+- [x] Run `pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF-00/unit`; expect discovered tests and all specified assertions passing.
 - [ ] Run the executable interactively on a qualified Windows desktop; record startup/close, selected palette, body font, 100% and one available higher-DPI display condition. Open/save/reopen the representative view in the intended Visual Studio Designer and record whether it remains usable. Do not claim the entire 100/125/150/200 or mixed-monitor matrix from this limited check.
 - [x] Commit startup and representative view with the qualified API observations; record any unavailable interactive step as NOT_VERIFIED with its concrete boundary.
 
@@ -121,7 +121,7 @@ Checked steps below are complete only in their stated scope. Compound steps requ
 - [x] Add log-sink cases using a small test rotation threshold: assert that files are outside the supplied binary directory, older files are removed within the configured count/bound, and credential/cookie/token/business-body sentinels never appear in emitted logs. Use representative safe application events and actual serialized output.
 - [ ] Run the newly specified cases before implementation and retain meaningful failing evidence; implement the typed configuration boundary, startup handling and allowlisted rolling logger.
 - [ ] Wire composition/disposal and run the Unit suite. Launch the built executable against disposable valid, missing and malformed per-user configuration fixtures; record clear startup outcomes without backend access. Task 4 then verifies the staged package. The package probe remains independent of user configuration and uses only its explicit report output path.
-- [ ] Record actual effective configuration order, data/log locations, sink version, rotation settings and observed privacy/retention results against WF-BASE-07. Commit this behavior without adding user state to the repository or installation package.
+- [x] Record actual effective configuration order, data/log locations, sink version, rotation settings and observed privacy/retention results against WF-BASE-07. Commit this behavior without adding user state to the repository or installation package.
 
 ## Task 4: Packaged output and a meaningful negative control
 
@@ -135,7 +135,7 @@ Checked steps below are complete only in their stated scope. Compound steps requ
 - [ ] Add failing packaging assertions: coherent stage starts/probes; missing required dependency fails; package excludes secrets/user-state files; actual process is x64 and target remains net48.
 - [x] Implement staging and probe invocation with timeout, stdout/stderr/exit capture and no secret/environment dump. Clean only the known disposable clone after preserving needed evidence; never run broad disk cleanup.
 - [x] Run `pwsh -File scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore -PackageDirectory artifacts/WF-00/package`.
-- [ ] Run `pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF-00/package -ResultsDirectory artifacts/WF-00/package-probe`; expect a successful original package and an explicitly failed negative-control launch, interpreted as a passing detection assertion.
+- [x] Run `pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF-00/package -ResultsDirectory artifacts/WF-00/package-probe`; expect a successful original package and an explicitly failed negative-control launch, interpreted as a passing detection assertion.
 - [ ] Launch the staged package on the intended Windows desktop outside Visual Studio and verify resource/UI startup. Capture actual identities; do not count diagnostics-only startup as UI verification.
 - [x] Commit the staging/probe behavior and record actual dependency/resource findings.
 
@@ -147,14 +147,14 @@ Checked steps below are complete only in their stated scope. Compound steps requ
 - CI calls the same `Build-Client.ps1` and `Test-Client.ps1` entry points with the selected toolchain.
 - Evidence records candidate SHA, each tested SHA, dependency lock and OS/runner identity, actual commands and report paths. CI Windows Server execution is not labelled Windows 10/11 interactive UI evidence.
 
-- [ ] Add an available Windows runner/toolchain combination that reproduces the locked build and selected noninteractive tests. Pin/review the action versions; record the image/toolset actually used rather than inferring parity from a runner label.
-- [ ] Run build, Unit and PackageProbe once on the candidate where the environment permits; upload bounded reports and an artifact manifest. Let real failures propagate; no success-only fallback or zero-test PASS.
+- [x] Add an available Windows runner/toolchain combination that reproduces the locked build and selected noninteractive tests. Pin/review the action versions; record the image/toolset actually used rather than inferring parity from a runner label.
+- [x] Run build, Unit and PackageProbe once on the candidate where the environment permits; upload bounded reports and an artifact manifest. Let real failures propagate; no success-only fallback or zero-test PASS.
 - [x] Review the final delta and affected evidence. Reuse earlier receipts only with their original tested SHA and a bounded full-delta justification; inspect dependency, resource, source-generator and harness effects.
 - [x] Populate `docs/acceptance/evidence/WF-00.md` against WF-BASE cases with actual facts. Keep Designer/interactive Windows, CI and Owner acceptance distinct. Do not set gates PASS solely because this plan was followed or source compiled.
-- [ ] Update docs/status and commit. Open the independent WF-00 PR with the implemented output, tested identities, remaining limits and next WF-01 scope; merge only with applicable authorization/checks.
+- [x] Update docs/status and commit. Open the independent WF-00 PR with the implemented output, tested identities, remaining limits and next WF-01 scope; merge only with applicable authorization/checks.
 
 ## Plan self-review and execution boundary
 
 The five tasks cover dependency/toolchain selection, executable/runner behavior, target-correct UI/Designer/MVVM probing, configuration/logging, staged-package failure detection and reproducible CI/evidence. Every Review Focus item has an owning task/assertion. Task 2's argument test can bootstrap Task 1's discovery demonstration; implement its assertions once, not twice.
 
-The original plan-only baseline has now been implemented locally in WF-00. The execution status above and the linked evidence record identify actual commands, results and source revisions. Windows runtime, Designer/desktop and CI qualification remain outstanding; a later documentation commit does not turn those missing observations into PASS.
+The original plan-only baseline has now been implemented locally in WF-00. The execution status above and the linked evidence record identify actual commands, results and source revisions. Native Windows CI qualification is recorded; Designer/desktop observations remain outstanding; a later documentation commit does not turn those missing observations into PASS.

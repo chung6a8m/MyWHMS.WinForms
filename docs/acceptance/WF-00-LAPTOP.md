@@ -4,9 +4,9 @@ This procedure completes the platform observations that noninteractive Windows S
 
 ## Preparation
 
-Use the WF-00 PR commit recorded in [evidence](evidence/WF-00.md). On the Windows 10/11 x64 laptop install the exact SDK from global.json, Visual Studio 2022 17.14 with .NET desktop development / .NET Framework 4.8 Developer Pack, and PowerShell 7.2+. Record Windows edition/build, VS full version, SDK/compiler, Framework release, monitor scale and palette. No backend or credentials are needed.
+Use [PR #1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/1) and the exact source/package identity in [Windows CI evidence](evidence/WF-00-CI.md). For the staged UI trial, Windows 10/11 x64 and .NET Framework 4.8 are the runtime prerequisites. For source/Designer checks, use the current PR HEAD (recording its docs-only delta from the tested code) or the exact CI source, the SDK from global.json, Visual Studio 2022 17.14 with .NET desktop development / .NET Framework 4.8 Developer Pack, and PowerShell 7.2+. Record Windows edition/build, VS full version, SDK/compiler, Framework release, monitor scale and palette. No backend or credentials are needed.
 
-Run the documented [build/test commands](../engineering/WF-00-TOOLCHAIN.md#build-and-tests). Use a new package stage such as `artifacts/WF-00/laptop-package` to avoid overwriting any prior evidence. Retain build/test/package manifests and capture the actual source SHA with `git rev-parse HEAD`. A dirty checkout must describe its delta and must not be presented as a clean commit.
+Prefer the unchanged CI trial package for staged UI/DPI observations, keeping its original package manifest and tested source SHA. This reuses the already passing native suites; it does not require a full Unit/PackageProbe/runner rerun for unchanged inputs. For a fresh source build or a concrete issue, use the affected [build/test commands](../engineering/WF-00-TOOLCHAIN.md#build-and-tests) and a new stage such as `artifacts/WF-00/laptop-package`. Retain manifests and capture `git rev-parse HEAD`. A dirty checkout must describe its delta. Designer save/reopen still requires the source checkout and its actual build; record that identity separately from a reused CI package.
 
 ## Native desktop observations
 
