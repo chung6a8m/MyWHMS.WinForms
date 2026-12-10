@@ -16,7 +16,7 @@ Use the plan's Build-Client and Test-Client commands under `artifacts/WF01A` wit
 
 ## Execution
 
-WF-BIND-01..10 are NOT_VERIFIED pending execution.
+Qualification ran on the identities below. The retained configuration passed locally. CI and Owner disposition are tracked on the implementation PR.
 
 ### Package qualification
 
@@ -30,3 +30,54 @@ WF-BIND-01..10 are NOT_VERIFIED pending execution.
 
 - Red compile failed on the missing View binding contract. The initial runtime fixtures uncovered two Ribbon assumptions: the item stores its own Enabled value, while its renderer reads the attached command, and PerformClick requires a hosted Ribbon item. The tests now use an item in the real shell Ribbon and check its attached command and actual dispatch.
 - Build `372f81f110554b13b04f240d81ce4e71` at `f330db34c8a5fd3142cb1ba1bc7a51adc560ca30` with dirty inputs. Focused binding 12/12 and ShellTests 3/3, including the awaited exception and live-fixture timeout with observed STA exit. Raw receipts `artifacts/WF01A/bind3/runs/2af571586820495989582d215a58eb14` and `artifacts/WF01A/sta/runs/8311b2f0a0b249c8aafe1c1b002748cb`.
+
+### Evaluated Native and KGySoft modes
+
+Evaluation SHA `647a2700fbcf0bdf96e3134b57ca964722300887`. The locked .NET SDK 10.0.116 Release build `d5c57a389fda4a3eb1611e5fbf8b553b` produced app SHA-256 `7fe45df1eb75075f1f1794c3683bc28f4206976560f35a0614a65366c72eda95` and input SHA-256 `744a635cf4b4bdbb58a4d14a583a2f0bcbb1c88081fdea2d657c539d12fe8aff`. Complete Unit **124/124**, zero errors, failures, skips or not-run. Raw results and identity at `artifacts/WF01A/eval4/runs/8106bd83fea34fe7817aa07955989fbc`. WF-BIND-08 package evidence retains the earlier execution identity above. Neither lock nor the runtime probe changed between that corrected stage and evaluation. The latter added the startup-report allowlist test and the trial UI.
+
+The first lifecycle run was 19/20. WinForms retained an implicit BindingSource item subscription after disposal. The adapter now removes the binding and clears the owned one-item list before disposal. Lifecycle then passed 20/20 at build `dcd3d0f72f4a493badcb296eb514787e` (dirty inputs at `c963f31be7cee6066edb1a9d0db25901d80bcc8b`, `artifacts/WF01A/life2/runs/e71305beb8d847afb63a326da5f0b389`). The first complete run was 123/124 at `434945209484d5c9c585cf09859677bfa5deca8e` because an existing privacy test still expected the old exact report keys. The follow-up passed with the KGySoft identity fields included. See `artifacts/WF01A/eval` and `artifacts/WF01A/eval2`.
+
+An interactive check found unlabeled page buttons and a clipped action row. The clipping regression measured 7 px of visible button height before the layout correction (test `TwoTrialPagesKeepCommandsAndInputIndependent`, `artifacts/WF01A/clip2-red`). The corrected row hosts the flow of Krypton buttons directly. The shared Load command supplies distinct Krypton button and Ribbon caption properties, and page-only commands supply their button caption. The full evaluated suite passed after both fixes.
+
+| Case | Evaluated Native | Evaluated KGySoft | Observed contract |
+| --- | --- | --- | --- |
+| WF-BIND-01 | PASS | PASS | Initial model text, literal Vietnamese/comma/whitespace round trips, named/global notifications and target-local rebinding |
+| WF-BIND-02 | PASS | PASS | Shared button/Ribbon command, active page routing, parameter changes, execution-time eligibility |
+| WF-BIND-03 | PASS | PASS | Pending task, single dispatch, exactly one fault, preserved input and explicit retry |
+| WF-BIND-04 | PASS | PASS | Late success and fault after explicit Cancel and close/reopen; selection/context invalidation; token-respecting loader; wait for actual settlement |
+| WF-BIND-05 | PASS | PASS | Worker CanExecuteChanged delivered on the UI thread; queued callback ignored after scope invalidation |
+| WF-BIND-06 | PASS | PASS | 20 cycles returned subscriptions to baseline; independent pages and a recreated handle |
+| WF-BIND-07 | PASS, shared shell | PASS, shared shell | Concurrent-draft promotion, pending grid text, invalid quantity/date, sorted lookup and legacy navigation/Save regressions |
+| WF-BIND-08 | PASS for local stage and launch | PASS for local stage and launch | Exact locks, candidate type activation, removal control and local desktop launch. See the staged package identity and desktop notes |
+| WF-BIND-09 | PASS for awaited exception and responsive timeout; shared early-close gap found in review | Same shared harness result | The evaluated build missed early shell exit with a pending callback. The retained harness has an additional regression and final execution |
+| WF-BIND-10 | Comparison complete | Comparison complete | See recommendation and retained evidence |
+
+### Desktop observation
+
+Windows 11 Home Single Language x64, 26H2 build 26300.10248, Framework release 534296 (runner 4.8.10011.0, CLR 4.0.30319.42000), 96 DPI. The local desktop launcher copied the evaluated or staged app and used its normal ClientBootstrapper, manifest and binding configuration with separately scoped trial settings. The desktop checks used injected mouse and text input to the visible window. The hosted assertions above check exact whitespace, subscription counts and timing.
+
+- Evaluated SHA `647a2700fbcf0bdf96e3134b57ca964722300887`: entered `  1, ` on the KGySoft page, started Load from the Ribbon and cancelled it while pending, and observed no result or error. Dark SparkleBlue kept the input. Loading B with the page button displayed one localized error and enabled retry. Switching to the WinForms page showed its own A result and original input. The Ribbon then started a WinForms request, which could be cancelled on that page. The light palette was Microsoft365Blue.
+- Retained SHA `e82f6789680fb4845d83927314405dbc0bd94b03`: opened the WinForms page from a copy of the stage at `artifacts/WF01A/pkg-final-01`. Both palettes showed all three page actions. Started A via Ribbon, cancelled before settlement, then retried with the page button and saw the A result. The later retained verification adds an STA harness-only test and fix, so this desktop observation retains its original SHA.
+- Windows 10, other DPI and monitor transitions, IME, physical hardware-keyboard coverage and Visual Studio Designer edit/save/reopen remain NOT_VERIFIED. The trial used local fixture data and provides no integration, recovery or updater gate evidence.
+
+### Recommendation — RETAIN_NATIVE
+
+Both property paths met the evaluated contract. A new input or label uses one `BindText` or `BindLabel` call with `nameof` in either mode. Native uses WinForms `DataBindings` for two-way text and a typed subscription for labels. KGySoft replaced the named property plumbing and event link with `AddTwoWayPropertyBinding`, `AddPropertyBinding` and an event collection. Its property path still needed a project-owned global notification handler and per-target disposal. Both modes produced an invalid-name error with the source type and property name through validation in the shared adapter.
+
+The complete comparison included command execution, Enabled projection, exception observation, UI posting, page state and handle disposal. These responsibilities remained project-owned in both modes. Across ViewBindings, ToolkitCommandBinding, WinFormsDispatcher, BindingPreviewView and BindingPreviewViewModel, the two-path evaluator occupied 596 physical source lines and the retained native implementation occupies 547. That delta measures the removed optional path and selector, not two independent implementations. KGySoft replaced individual property/event operations but did not simplify this bounded system. NuGet added no transitive dependency and deployed one 1,233,920-byte DLL with SHA-256 `371ec9016704c1e0ce525900759b8c22bb3a807ef2b9b0067ee8ea6603f92f3d`. The retained stage omits that DLL and the two regenerated lockfiles match main at the comparison base. The local WinForms page and its scoped helper remain available in the catalogue.
+
+### Independent review
+
+The reviewer read base `2ec5facc0d313604d9f40e07239e8cbf273deb32` through retained runtime `e82f6789680fb4845d83927314405dbc0bd94b03`. Finding: closing the shell while an inspection callback still awaited could result in a false pass. `ClosingShellBeforeAwaitedInspectionCompletesFailsTheHarness` reproduced the missing exception on the original harness (`artifacts/WF01A/sta-exit-red`). The fix requires inspection completion at message-loop exit and preserves close exceptions. Deferred minor: the selection/context test pairs obsolete success with selection change and obsolete fault with context change. Explicit Cancel and close/reopen cover each completion outcome independently. Runtime, Designer, physical interaction and CI were outside the reviewer’s read-only scope and carry their own evidence.
+
+### Final retained verification
+
+Runtime and test SHA `bec26971fca77330b62e587dd1c82dec798c4d28` (clean checkout). Build receipt `artifacts/build/Release/runs/7b698c8fb2e04f7e87144ca10ca55125/build-receipt.json`. Input SHA-256 `4a51ea6956e197740259d57f43630e5c90c575f18343926ece3b56cb22cda2fe`. App SHA-256 `5f702c3c8e574c72b567b58b77ade61916da80e65cbc7559294d31f16a9c25ac`. Package manifest SHA-256 `d331bfbf4186c8eb3087a1bb365577308cdbb750d2485afe4e57a1a8275f48b1`. Host lock SHA-256 `8ed420c9fb49e5c6a920144f70a1edfb9ed661948aeb7bdb2b3b84aa5a93cbc6`. Test lock SHA-256 `30610ad3f9f6a31564266d9586795eb6d5617bcaed86888c29038b1c57867dae`.
+
+| Executed command | Result | Raw result |
+| --- | --- | --- |
+| `pwsh -File scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore -PackageDirectory artifacts/WF01A/pkg-final-02` | Exit 0, net48 x64, zero compiler warnings/errors | Build receipt above |
+| `pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF01A/unit2` | 109/109, zero errors/failures/skips/not-run | `artifacts/WF01A/unit2/runs/7485ec52a85c4d1c9b3ef39c6ba2c304` |
+| `pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF01A/pkg-final-02 -ResultsDirectory artifacts/WF01A/probe2` | 8/8, zero errors/failures/skips/not-run | `artifacts/WF01A/probe2/runs/88bfe4b0ef704827ad3ba4a1c76ec7d8` |
+
+WF-BIND-01..09 passed for the retained native surface and shared regressions, including the review regression for early shell exit and the existing document-grid regressions. WF-BIND-10 records the comparison above. The earlier native stage passed 108/108 Unit and 8/8 PackageProbe at `e82f6789680fb4845d83927314405dbc0bd94b03` (build `0e1cb596ffc7429f9b126b2ef60d1e05`, `artifacts/WF01A/unit` and `artifacts/WF01A/probe`). The stage and its desktop evidence are preserved. Both local suites printed the existing xUnit XML switch deprecation. The documentation closeout follows the checked runtime SHA and changes only Markdown. PR CI and Owner acceptance are separate from this local record.
