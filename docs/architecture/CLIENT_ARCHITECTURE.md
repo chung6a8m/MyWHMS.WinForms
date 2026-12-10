@@ -15,7 +15,7 @@ Proposed solution: `MyWHMS.WinForms.sln`, chosen for the stated Visual Studio wo
 | `samples/MyWHMS.WinForms.Showcase` | net48, x64 | Executable approved UI patterns and qualification surfaces | Shared UI/Application components as introduced in WF-01 |
 | `tests/MyWHMS.Client.Tests` | net48 | Logic, binding-boundary, transport-fixture and packaging checks | Only components exercised by the selected test suite |
 
-The host and test paths exist after WF-00. Other names/paths above remain implementation-plan targets. Do not create empty abstraction projects solely to match a diagram. Split reusable UI into a dedicated project only when the host/showcase require that reuse and the resulting reference boundary is useful.
+WF-01 embeds the [sample catalogue](../ui/WF-01-CATALOGUE.md) in the host using separate Bootstrap, ViewModels and Views folders. No separate showcase executable or additional project is needed for these local pages. The host and test paths exist after WF-00. Other names/paths above remain implementation-plan targets. Do not create empty abstraction projects solely to match a diagram. Split reusable UI into a dedicated project only when the host/showcase require that reuse and the resulting reference boundary is useful.
 
 The host references concrete adapters only at composition. Application code consumes interfaces. The API layer maps wire strings, envelopes and endpoint-specific errors to application models without leaking `HttpResponseMessage` or Serenity Row implementation types into views. The Windows infrastructure layer implements ports without becoming a second business database.
 

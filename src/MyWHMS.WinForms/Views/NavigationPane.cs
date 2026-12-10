@@ -74,7 +74,15 @@ internal sealed class NavigationPane : IDisposable
     internal void Show()
     {
         if (navigation == null) return;
+        // ShowPage alone leaves an auto-hidden tab collapsed on this Krypton build.
+        if (manager.FindPageLocation(navigation) == DockingLocation.AutoHidden)
+            manager.MakeDockedRequest(navigation.UniqueName);
         manager.ShowPage(navigation);
+        if (navigation.FindForm() is { } window && window != host.FindForm())
+        {
+            if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
+            window.Activate();
+        }
         navigation.Controls[0].Focus();
     }
 

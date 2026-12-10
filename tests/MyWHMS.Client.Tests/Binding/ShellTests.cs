@@ -39,6 +39,12 @@ public sealed class ShellTests
             {
                 Assert.Equal("Right", captured.Edge);
                 Assert.Equal(254, captured.Size);
+                if (mode == "hidden")
+                {
+                    pane.Show();
+                    var tree = Assert.Single(host.Controls.Find("navigationTree", true));
+                    Assert.True(tree.Visible);
+                }
             }
         }
     }
