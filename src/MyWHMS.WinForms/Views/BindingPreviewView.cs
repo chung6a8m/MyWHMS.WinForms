@@ -34,9 +34,9 @@ internal sealed class BindingPreviewView : AppUserControl
         lifetime = session.Lifetime;
         this.mode = mode;
         ViewModel = new BindingPreviewViewModel(load, lifetime, session.Key, "catalogue");
-        LoadUiCommand.TextLine1 = T("Load");
-        cancel.TextLine1 = T("Cancel");
-        reset.TextLine1 = T("Reset");
+        LoadUiCommand.Text = LoadUiCommand.TextLine1 = T("Load");
+        cancel.Text = T("Cancel");
+        reset.Text = T("Reset");
         selection.Items.AddRange(new object[] { "A", "B" });
 
         var fields = new TableLayoutPanel
