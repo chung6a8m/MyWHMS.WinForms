@@ -251,6 +251,12 @@ public sealed class BindingLifecycleTests
         {
             button("BindingNative").PerformClick();
             var native = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
+            var loadButton = Find<KryptonButton>(native, "bindingLoad");
+            Assert.True(loadButton.Visible);
+            var bounds = loadButton.RectangleToScreen(loadButton.ClientRectangle);
+            for (Control? parent = loadButton.Parent; parent != null; parent = parent.Parent)
+                bounds.Intersect(parent.RectangleToScreen(parent.ClientRectangle));
+            Assert.True(bounds.Height >= 24, $"The visible trial Load button is clipped to {bounds.Height}px.");
             Find<KryptonTextBox>(native, "bindingInput").Text = "native 1,";
             button("BindingKGySoft").PerformClick();
             var candidate = (BindingPreviewView)tabs.SelectedPage!.Controls[0];

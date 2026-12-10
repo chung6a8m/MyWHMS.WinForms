@@ -58,16 +58,16 @@ internal sealed class BindingPreviewView : AppUserControl
         AddRow("Selection", selection);
         AddRow("Result", result);
         AddRow("Error", error);
-        var actions = new KryptonPanel { AutoSize = true, Dock = DockStyle.Top };
         var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, BackColor = Color.Transparent };
+        KryptonButton ActionButton(string name, KryptonCommand command, int width) =>
+            new() { Name = name, KryptonCommand = command, Size = new Size(width, 30) };
         buttons.Controls.AddRange(new Control[]
         {
-            new KryptonButton { Name = "bindingLoad", AutoSize = true, KryptonCommand = LoadUiCommand },
-            new KryptonButton { Name = "bindingCancel", AutoSize = true, KryptonCommand = cancel },
-            new KryptonButton { AutoSize = true, KryptonCommand = reset }
+            ActionButton("bindingLoad", LoadUiCommand, 96),
+            ActionButton("bindingCancel", cancel, 96),
+            ActionButton("bindingReset", reset, 170)
         });
-        actions.Controls.Add(buttons);
-        AddRow("Actions", actions);
+        AddRow("Actions", buttons);
         var surface = new KryptonPanel { Dock = DockStyle.Fill };
         surface.Controls.Add(fields);
         Controls.Add(surface);
