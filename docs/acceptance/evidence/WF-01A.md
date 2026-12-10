@@ -101,3 +101,35 @@ Clean retained SHA `8e290c0bd7c1453f8ddaa6b8fe189f69dd136799`, net48 x64 Release
 | `pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF01A/pkg-review-01 -ResultsDirectory artifacts/WF01A/review-probe` | 8/8, zero errors/failures/skips/not-run | `artifacts/WF01A/review-probe/runs/bd6282c4cce94758b1c647b471650886` |
 
 The PR records CI for the exact pushed head. The follow-up evidence commit adds this record and restores the UTF-8 BOM in the edited sources. [PR #4 checks](https://github.com/chung6a8m/MyWHMS.WinForms/pull/4/checks).
+
+## Closeout — 2026-12-11 (Asia/Bangkok)
+
+The Owner explicitly selected merge of PR #4 at HEAD `0b9f7178`, main CI verification and closeout in the delivered scope, and instructed “Tôi phê duyệt. Thực hiện”. [Owner acceptance record](https://github.com/chung6a8m/MyWHMS.WinForms/pull/4#issuecomment-7595329782) binds the authorization to the exact reviewed candidate and **RETAIN_NATIVE**. The PR was marked ready and merged using an expected-head SHA check and a merge commit, preserving the reviewed history. This does not authorize release, deployment or implementation of WF-02.
+
+| Identity or disposition | Recorded result |
+| --- | --- |
+| Execution base | `2ec5facc0d313604d9f40e07239e8cbf273deb32` |
+| A/B evaluation | `647a2700fbcf0bdf96e3134b57ca964722300887`; Unit 124/124, earlier candidate PackageProbe 9/9 at its original dirty-input identity; preserve the original matrix limitation and staged/desktop identities above |
+| Retained desktop observation | `e82f6789680fb4845d83927314405dbc0bd94b03`; Windows 11 build 26300.10248, 96 DPI, injected desktop input, Microsoft365Blue and SparkleBlue; original scope only |
+| Original retained local verification | `bec26971fca77330b62e587dd1c82dec798c4d28`; Unit 109/109, PackageProbe 8/8 |
+| Independent review round 1 | `ab42db7bde6700618396e3e30edfc80e50e64f8b`; [review 6284885702](https://github.com/chung6a8m/MyWHMS.WinForms/pull/4#pullrequestreview-6284885702), F4-01 and F4-02; [CI 48603325145](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48603325145) PASS 2/2, Unit 109/109, PackageProbe 8/8 |
+| Retained review-fix LOCAL_VERIFIED | `8e290c0bd7c1453f8ddaa6b8fe189f69dd136799`; build `d90ce677c2164cee83f31e5f11c80918`, Unit 114/114, PackageProbe 8/8; original local receipts above |
+| Reviewed / approved PR candidate | `0b9f7178859f16e7056e393d25fb77ce5200c7ca` |
+| Independent review round 2 | [review 6285199494](https://github.com/chung6a8m/MyWHMS.WinForms/pull/4#pullrequestreview-6285199494): PASS in delivered scope; both P2 findings resolved; no new findings in the follow-up delta |
+| Final PR CI | [run 48606164787](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48606164787), attempt 1; PR_CI_VERIFIED / PASS 2/2 on `0b9f7178859f16e7056e393d25fb77ce5200c7ca`; locked build `d2fd6d5fb6e748a2b86a8a6131115bb6`, Unit 114/114, PackageProbe 8/8; foundation job 149365567451, validate job 149366936971 |
+| Merge / main implementation revision | [`ee6225b5c6dbfce5034c7873882fb0752968bf3c`](https://github.com/chung6a8m/MyWHMS.WinForms/commit/ee6225b5c6dbfce5034c7873882fb0752968bf3c) |
+| Git tree identity | Both reviewed HEAD and merge commit have tree `4560134010a7575076cd8268f3bd4fa9319f6eaa`; full compare has no changed files |
+| Main CI | [push run 48610138439](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48610138439), attempt 1, branch main, event push, exact merge SHA; MAIN_CI_VERIFIED / PASS 2/2. Windows net48 foundation job 149379923332: success; validate job 149381100606: success |
+| Main build | Locked Release x64, SDK 10.0.116, clean checkout, build `37f35864ee3941d69fc491b44b0d927c`, successful at 17:57:05 UTC |
+| Main Unit | 114/114, 0 failures; invocation `036cd51f5c7f4083b648a2cdb534eeb5`, 17:57:34 UTC |
+| Main PackageProbe | 8/8, 0 failures; invocation `a1d14f54c0c44710ad6d5c3bcfe94d28`, 17:57:42 UTC |
+| Main additional controls | Build inventory, repeated locked restore, changed-dependency rejection, evidence integrity controls (invocation `2bb4d837af234c67ac533efd219810a7`), runner failure propagation/restored success/zero-test rejection (invocation `35b3d85fe08a4360865de76d1d7f07a8`), staged missing-dependency control: PASS |
+| PR artifact | [16433104747](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48606164787/artifacts/16433104747), 8,008,197 bytes, GitHub-reported SHA-256 `7d0ecf5e1d1e09ca608d86a09872118a7b246fe43b7aee516b50ba20725f159b`; expires 2026-12-24 |
+| Main artifact | [16436875062](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48610138439/artifacts/16436875062), 8,008,200 bytes, GitHub-reported SHA-256 `d32872e64104497987d9541cd1c177b57f072a41f4a2466c2d30048ca361a142`; expires 2026-12-24 |
+| Owner acceptance | **OWNER_ACCEPTED / CLOSED (delivered scope)**, 2026-12-11, following verified main CI |
+
+The delta from local review-fix SHA `8e290c0b` to final PR HEAD is evidence Markdown and UTF-8 BOM restoration in three C# files only. PR and main CI were independently checked using job metadata and execution logs; source, build and test identities match their respective SHAs. Artifact metadata and reported digests were inspected, not ZIP contents or raw local receipts. No independent branch-protection or interactive desktop rerun is claimed. The documentation-only closeout commit is distinct from the tested merge SHA. Existing upload-artifact Node.js runtime deprecation is a non-blocking tooling observation.
+
+**Accepted scope and binding decision:** RETAIN_NATIVE; retain CommunityToolkit.Mvvm, native WinForms string binding and explicit Krypton property/command projections, scoped dispatcher and deterministic lifetime handling. No KGySoft runtime dependency, lock changes, generic binding framework or automatic migration of existing views. F4-01 distinguishes genuinely canceled tasks from faulted tasks carrying OperationCanceledException and parameter failures; F4-02 covers all selection/context × late success/fault combinations with single-flight and retry assertions. Retained WF-BIND-01..09 hosted/staged checks and WF-BIND-10 comparison are accepted in their documented local scope. The earlier A/B evaluation retains the two-of-four selection/context coverage limitation and original receipt identities; later native test results are not KGySoft results.
+
+**Outstanding qualifications:** G-FOUNDATION, G-WORKBENCH, G-EDITOR and G-RECOVERY remain OPEN. Windows 10, other Windows builds/DPI/monitor combinations, IME, extended physical keyboard/focus and palette cases, interactive configuration matrix and Visual Studio Designer edit/save/reopen remain NOT_VERIFIED where outstanding. The accepted local trial does not qualify real backend/session operations, business editor contracts, updater, deployment or production use. WF-02 is the next planned increment and remains PLANNED / NOT_VERIFIED. This closeout updates documentation and agent guidance only.
