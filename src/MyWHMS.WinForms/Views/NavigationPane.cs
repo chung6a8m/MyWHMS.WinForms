@@ -22,6 +22,12 @@ internal sealed class NavigationPane : IDisposable
     {
         this.host = host;
         this.open = open;
+        manager.Strings.TextFloat = T("Float");
+        manager.Strings.TextDock = T("Dock");
+        manager.Strings.TextAutoHide = T("AutoHide");
+        manager.Strings.TextWindowLocation = T("WindowLocation");
+        manager.Strings.TextHide = T("Hide");
+        manager.Strings.TextClose = T("CloseWindow");
         manager.ManageControl("Body", host);
         manager.ManageFloating("Windows", owner);
     }

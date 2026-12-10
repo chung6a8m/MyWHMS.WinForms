@@ -43,18 +43,17 @@
   <data name="Search" xml:space="preserve"><value>Tìm theo mã hoặc tên</value></data>
   <data name="MasterHeading" xml:space="preserve"><value>Thông tin kho</value></data>
   <data name="MasterError" xml:space="preserve"><value>Nhập tên kho trước khi lưu.</value></data>
-  <data name="Code" xml:space="preserve"><value>Mã kho</value></data>
   <data name="Warehouse1" xml:space="preserve"><value>Kho trung tâm</value></data>
   <data name="Warehouse2" xml:space="preserve"><value>Kho thành phẩm</value></data>
   <data name="Warehouse3" xml:space="preserve"><value>Kho nguyên liệu</value></data>
   <data name="MasterFields" xml:space="preserve"><value>Tên kho|Địa chỉ nhận hàng|Phường / xã|Tỉnh / thành phố|Khu vực tiếp nhận|Khu vực kiểm tra chất lượng|Vị trí lưu hàng tạm thời|Người phụ trách|Điện thoại liên hệ|Giờ nhận hàng|Ghi chú giao nhận|Hướng dẫn kiểm đếm|Yêu cầu về bảo quản|Hướng dẫn xử lý hàng trả lại</value></data>
   <data name="DocumentHint" xml:space="preserve"><value>Nhấn Enter hoặc nhấp đúp để mở chứng từ. Ctrl+N tạo phiếu mới.</value></data>
-  <data name="NoResults" xml:space="preserve"><value>Không có kết quả.</value></data>
   <data name="Status" xml:space="preserve"><value>{0}   •   {1}     |     {2}</value></data>
-  <data name="Selection" xml:space="preserve"><value>Kho đang chỉnh sửa</value></data>
-  <data name="PanelHint" xml:space="preserve"><value>Mở danh sách hoặc tạo chứng từ bằng Ctrl+N.</value></data>
-  <data name="More" xml:space="preserve"><value>… và {0} thẻ khác</value></data>
   <data name="MasterSaved" xml:space="preserve"><value>Đã lưu trong phiên.</value></data>
-  <data name="NoServer" xml:space="preserve"><value>Chưa cấu hình máy chủ</value></data>
-  <data name="Configured" xml:space="preserve"><value>Đã cấu hình máy chủ • Chưa kết nối</value></data>
+  <data name="Float" xml:space="preserve"><value>Tách thành cửa sổ nổi</value></data>
+  <data name="Dock" xml:space="preserve"><value>Gắn vào cửa sổ chính</value></data>
+  <data name="AutoHide" xml:space="preserve"><value>Tự động ẩn</value></data>
+  <data name="WindowLocation" xml:space="preserve"><value>Vị trí cửa sổ</value></data>
+  <data name="Hide" xml:space="preserve"><value>Ẩn</value></data>
+  <data name="CloseWindow" xml:space="preserve"><value>Đóng</value></data>
 </root>
