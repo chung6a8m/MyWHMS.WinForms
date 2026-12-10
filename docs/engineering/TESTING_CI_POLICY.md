@@ -1,6 +1,6 @@
 ﻿# Testing and CI policy
 
-Status: design baseline; no application build, CI or runtime test is claimed by this document. Read [acceptance](../acceptance/ACCEPTANCE.md), [Owner decisions](../decisions/OWNER_DECISIONS.md) and [development workflow](DEVELOPMENT_WORKFLOW.md).
+Status: policy used by the WF-00 implementation. Actual checks and source identities are recorded in [WF-00 evidence](../acceptance/evidence/WF-00.md); this policy itself does not assert a passing run. Read [acceptance](../acceptance/ACCEPTANCE.md), [Owner decisions](../decisions/OWNER_DECISIONS.md) and [development workflow](DEVELOPMENT_WORKFLOW.md).
 
 ## Purpose and evidence boundaries
 
@@ -56,7 +56,7 @@ Choose the exact xunit.v3 package family, adapter and runner mode in WF-00, and 
 
 ## CI and laptop resource budget
 
-WF-00 introduces the actual workflow and scripts; this documentation commit does not create a fictional green pipeline. Maintain a stable required aggregate check if configured. Split independent checks only when it reduces elapsed time without duplicating large restores, publishes or fixture databases. Cancel superseded work where safe.
+WF-00 supplies the actual Windows workflow and build/test scripts. Their existence does not assert a passing pipeline. Maintain a stable required aggregate check if configured. Split independent checks only when it reduces elapsed time without duplicating large restores, publishes or fixture databases. Cancel superseded work where safe.
 
 Use one coordinator for heavy laptop tasks across agents. Share bounded restore/build output where inputs match; do not create a restore/publish/cache per agent automatically. Prefer one reusable disposable backend fixture for a compatible run. Preserve referenced evidence and user trial data; cleanup targets known owned output, never blanket directory deletion.
 

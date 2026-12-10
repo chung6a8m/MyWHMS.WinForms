@@ -1,0 +1,34 @@
+﻿# WF-00 laptop qualification — Windows x64
+
+This procedure completes the platform observations that noninteractive Windows Server CI cannot provide. It does not grant merge authorization or Owner acceptance. Record the exact client checkout and package identity; preserve original tested SHAs if later changes are documentation-only.
+
+## Preparation
+
+Use the WF-00 PR commit recorded in [evidence](evidence/WF-00.md). On the Windows 10/11 x64 laptop install the exact SDK from global.json, Visual Studio 2022 17.14 with .NET desktop development / .NET Framework 4.8 Developer Pack, and PowerShell 7.2+. Record Windows edition/build, VS full version, SDK/compiler, Framework release, monitor scale and palette. No backend or credentials are needed.
+
+Run the documented [build/test commands](../engineering/WF-00-TOOLCHAIN.md#build-and-tests). Use a new package stage such as `artifacts/WF-00/laptop-package` to avoid overwriting any prior evidence. Retain build/test/package manifests and capture the actual source SHA with `git rev-parse HEAD`. A dirty checkout must describe its delta and must not be presented as a clean commit.
+
+## Native desktop observations
+
+1. Start the **staged** MyWHMS.WinForms.exe outside Visual Studio. Confirm the Vietnamese foundation surface opens without login/network access and closes normally. Record the executable SHA-256, package source SHA and OS build.
+2. Enter text in the sample field, move focus, then use Reset. Confirm the visible value clears and focus/layout remains usable. This is a sample ViewModel binding, not a business save operation.
+3. Inspect text, numeric and selection controls, read-only list and navigation surface. Confirm the manager's default palette is readable, 10.5pt Segoe UI body text (14 logical px at 96 DPI), keyboard Tab order and the scrollable layout at the minimum window size.
+4. Perform the observations at 100% and one available higher Windows display scale. Record exact scale and window condition; do not infer 125/150/200% or mixed-monitor PASS from another condition.
+5. Open MyWHMS.WinForms.sln in Visual Studio 2022. Open WorkbenchForm in Designer, select representative Krypton controls, save a harmless layout edit in a disposable branch, close and reopen Designer, then inspect the generated diff. Confirm AutoScaleMode.Dpi, 96-DPI baseline, resources and centralized font ownership remain usable. Do not commit unreviewed Designer changes solely to manufacture evidence.
+
+## Configuration/startup fixtures
+
+The production data path is `%LOCALAPPDATA%\MyWHMS.WinForms`. If it already exists, preserve it; use a temporary Windows user/profile or explicitly back up and restore only the configuration file you change. Never remove unrelated logs/settings or trial data.
+
+- With no client.settings.json, launch/close the staged app: unconfigured startup remains usable.
+- With a valid nonsecret Server:BaseUrl, launch/close without making a backend call.
+- With malformed JSON and then an invalid URL, verify a local actionable error identifying client.settings.json / Server:BaseUrl, no echoed fixture secret, and no blocking/background network retry.
+- Restore the original configuration after the trial. Confirm logs are under the data directory, not the package, and contain finite event/code records only.
+
+The automated Unit suite provides disposable directory tests for these cases. The above process observations establish actual interactive startup behavior without reclassifying CI as laptop evidence.
+
+## Receipt
+
+Create an evidence archive containing source SHA/working-tree status, OS/VS/SDK/Framework details, package manifest, build/test receipts, screenshots or short observations with exact DPI/palette, Designer diff and a result table for WF-BASE-03, Designer portion of WF-BASE-05, applicable representative WF-UI checks and startup fixtures. Redact machine/account details where unnecessary; include no credentials, cookies or business payloads.
+
+Use PASS / FAIL / NOT_VERIFIED per observed case. Keep unsupported scales/OS versions and full WF-01 behavior unverified. Attach the archive to the review handoff; the reviewed candidate and explicit Owner acceptance remain separate records.

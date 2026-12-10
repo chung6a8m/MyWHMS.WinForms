@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "scope": "WF-00 local cross-build, static checks and portable harness controls only",
+  "baseSha": "c1a57fd8cdf0c4a09fb6f9770ef5c07ab6d47ddd",
+  "testedSha": "ca614ef813e9d584007f2b7a1189c621228f1903",
+  "worktreeDirty": false,
+  "effectiveInputsSha256": "bfd3fcb22e853d88a298eda8a58e26a307f09bb8e1975e2fd520ce3c48cbfda9",
+  "configuration": "Release",
+  "targetFramework": "net48",
+  "platform": "x64",
+  "toolchain": {
+    "sdk": "10.0.116",
+    "msbuild": "18.0.38.57010",
+    "compiler": "5.0.0-2.26569.110 (70751fcf)",
+    "powerShell": "7.7.1",
+    "os": "Debian GNU/Linux 13 (trixie)"
+  },
+  "packageBuildId": "79bdfef5a6c4457899866b9372c5e0dc",
+  "incrementalBuildIds": [
+    "d08af84cacc444a5a26ae1c28d28a069",
+    "eb06387d4b9743d6949b848a1a4d1917"
+  ],
+  "appSha256": "37ab675a6baae1f905503060df489a1ace5672771bd6b848ed019d800c2f7cae",
+  "testSha256": "55608a657a2e4d27cb358920080580c981e7c6452178790bdd40f4a8632701dd",
+  "packageInventorySha256": "ec3bc45c88777a6954b66a45a75726788d27c3710df1ee3bff47858f54806288",
+  "packageManifestSha256": "7d9b96382012dde07f2e9735997d5bd569cf18425d987a8603a01433a2bdbba1",
+  "packageFileCount": 51,
+  "locks": [
+    {
+      "path": "src/MyWHMS.WinForms/packages.lock.json",
+      "sha256": "e4eb8e16c2f2ddf55c10efdbae374d7b8ccd3f6a5d580130cad3091936c37619"
+    },
+    {
+      "path": "tests/MyWHMS.Client.Tests/packages.lock.json",
+      "sha256": "d454fd18de2118be99e54169e1a8cee1c04797c510b5dbcbe6ff8b072f5779cf"
+    }
+  ],
+  "rawRoot": "artifacts/WF-00/local/final-ca614ef",
+  "rawFiles": [
+    {
+      "path": "application.binding.config",
+      "bytes": 3765,
+      "sha256": "226402b6c92a69eeeddc0ae02bc53c2b109a0b239e6fef6bf3584de119965938"
+    },
+    {
+      "path": "build-receipt.json",
+      "bytes": 18074,
+      "sha256": "557867de9253fc7bffa9e3a1777a204ed6b6be9433c2c630e30f513618171a67"
+    },
+    {
+      "path": "fresh-package-console.txt",
+      "bytes": 1137,
+      "sha256": "602b7944c7bc2f2888e63bff43814427f60a3414d7392351d45da2fd6b2e826a"
+    },
+    {
+      "path": "incremental-first-build-receipt.json",
+      "bytes": 17361,
+      "sha256": "d86cc6d5de2450c11a72f6f5e3d0faf75047a665ea9987efb66793ca1f310afb"
+    },
+    {
+      "path": "incremental-first-console.txt",
+      "bytes": 931,
+      "sha256": "20910299fcfa96b1e43898c9707abf37c92bca9b31987786e7e69bfa4c000d67"
+    },
+    {
+      "path": "incremental-repeat-build-receipt.json",
+      "bytes": 17542,
+      "sha256": "a281cf15a7dd1f505507645fd288d8cec5ba1d6c9a93c27b3290cf68a13b75b4"
+    },
+    {
+      "path": "incremental-repeat-console.txt",
+      "bytes": 728,
+      "sha256": "86dae2e3edfd1bb460eed08090c69717c36abe6e7d2f4b39e5fb71b280f75b08"
+    },
+    {
+      "path": "inventory-console.txt",
+      "bytes": 193,
+      "sha256": "d78ae40a910c71e3a624ca6445266e3995f73d24e05f4e59d047294024fa1929"
+    },
+    {
+      "path": "locked-restore/locked-restore-receipt.json",
+      "bytes": 289,
+      "sha256": "6d27275e4b01fd1b9bb0e374919c21f86a670b1fda62b26430ebc050b3f68dd2"
+    },
+    {
+      "path": "locked-restore/negative-console.txt",
+      "bytes": 1796,
+      "sha256": "dd0cc2feefa6ae6347fe501795fb0de95ae7198fc397e09fd10feb6349451649"
+    },
+    {
+      "path": "locked-restore-console.txt",
+      "bytes": 1876,
+      "sha256": "6686dfe18348c7d3b76639e64a2cbdc65a4f6c75e495c1750cdda3e96cb195d7"
+    },
+    {
+      "path": "output-modes-receipt.json",
+      "bytes": 1448,
+      "sha256": "c73c895057ed04d291282579cede48029d765360da1b53adce680b8fb6e9d144"
+    },
+    {
+      "path": "package/mywhms-package.json",
+      "bytes": 9347,
+      "sha256": "7d9b96382012dde07f2e9735997d5bd569cf18425d987a8603a01433a2bdbba1"
+    },
+    {
+      "path": "powershell-parser-receipt.json",
+      "bytes": 583,
+      "sha256": "be8cd810e4d8337350836764c5f69cc01756da47ca669f2f83da6642e57c83ea"
+    },
+    {
+      "path": "provenance-checks/fix-regression-receipt.json",
+      "bytes": 1206,
+      "sha256": "b92d4c28bc6e18f3326808ec557d6eb63fb2c3c17f802fa9deaf4e617f197765"
+    },
+    {
+      "path": "provenance-checks/platform-console.txt",
+      "bytes": 95,
+      "sha256": "db833da03a68a8c9d0497b91167a5b2285c9cd1bb5b874a77499141c0e1d01e9"
+    },
+    {
+      "path": "provenance-checks/platform-results/runs/d6b2ba5dc6d04db0ba24f014f8f991bb/test-receipt.json",
+      "bytes": 2159,
+      "sha256": "5f9452e4832d7bb05996d827db7dde28d5b428d4665628722d5a971ea9e53497"
+    },
+    {
+      "path": "provenance-checks/platform-results/test-receipt.json",
+      "bytes": 2159,
+      "sha256": "5f9452e4832d7bb05996d827db7dde28d5b428d4665628722d5a971ea9e53497"
+    },
+    {
+      "path": "provenance-checks/runner-stale/negative/test-receipt.json",
+      "bytes": 94,
+      "sha256": "b4f718df1b372659bedb883f785b3afaa2c02c42b10b4f3792c13066a38183cd"
+    },
+    {
+      "path": "provenance-checks/runner-stale/runner-contract.json",
+      "bytes": 1636,
+      "sha256": "82939dddb95b4821a26bac6d57c0914ea81fd395c4839eb40165d97110f26bd9"
+    },
+    {
+      "path": "provenance-checks/runner-stale/runs/74cb5f3229ad4419932aa52c02286b2a/negative/runs/189175d0685a4998b6cac603a5f5060f/test-receipt.json",
+      "bytes": 1600,
+      "sha256": "ac87ac53559850e96a9d32c9b29573dfd18d2b660a83c5d52e816a2a7354bac9"
+    },
+    {
+      "path": "provenance-checks/runner-stale/runs/74cb5f3229ad4419932aa52c02286b2a/negative/test-receipt.json",
+      "bytes": 1600,
+      "sha256": "ac87ac53559850e96a9d32c9b29573dfd18d2b660a83c5d52e816a2a7354bac9"
+    },
+    {
+      "path": "provenance-checks/runner-stale/runs/74cb5f3229ad4419932aa52c02286b2a/previous-runner-contract.json",
+      "bytes": 57,
+      "sha256": "e23dbf95843d73384269c1ea82aa8b6ddbc2f2e0e34eb55ea7ff1c27270d99d0"
+    },
+    {
+      "path": "provenance-checks/runner-stale/runs/74cb5f3229ad4419932aa52c02286b2a/runner-contract.json",
+      "bytes": 1636,
+      "sha256": "82939dddb95b4821a26bac6d57c0914ea81fd395c4839eb40165d97110f26bd9"
+    },
+    {
+      "path": "provenance-checks/runner-stale-console.txt",
+      "bytes": 248,
+      "sha256": "40dbc6e13a6ad3b7dd43e204e28ad1acd7f0cc36bdc34dced1172d78220e3823"
+    },
+    {
+      "path": "provenance-checks/stale-console.txt",
+      "bytes": 88,
+      "sha256": "b49be1b95a58bb77150f4bc2317c2da58d2cb53f9c4a3f78813b3248d3ec6446"
+    },
+    {
+      "path": "provenance-checks/stale-results/runs/c036576138654543b686c880ddb5e461/test-receipt.json",
+      "bytes": 1546,
+      "sha256": "32d3181a4e85042b0cea0da50e09cbebd157627697f2a96f2525739666fa6bb5"
+    },
+    {
+      "path": "provenance-checks/stale-results/test-receipt.json",
+      "bytes": 1546,
+      "sha256": "32d3181a4e85042b0cea0da50e09cbebd157627697f2a96f2525739666fa6bb5"
+    },
+    {
+      "path": "provenance-checks/stale-stage/mywhms-package.json",
+      "bytes": 9346,
+      "sha256": "4c7ff57e75d03866bcaa471eb40095d4510e722c8d0b1b2a0197251a7ab14c47"
+    },
+    {
+      "path": "provenance-console.txt",
+      "bytes": 510,
+      "sha256": "9b8bca9db6252ea9fde71731dc6408ab1cda877778f5bdc874675b15ee5edbcd"
+    },
+    {
+      "path": "static-checks.json",
+      "bytes": 524,
+      "sha256": "6acd7f942b8d5643b3fab9b898042f8ce21f854939c8ccd75825dca1515be81b"
+    },
+    {
+      "path": "validation/wf00-final-checks.ps1",
+      "bytes": 1885,
+      "sha256": "965642e53ff47e5696c022d0cc69f04ebc42e43364a6ecc1792a2e6ed7e291ca"
+    },
+    {
+      "path": "validation/wf00-verify-final-provenance.ps1",
+      "bytes": 5628,
+      "sha256": "2e9b62945f39fff8a4187b79fe4539464b84b355ac7ee7b5713c02c53ab58520"
+    },
+    {
+      "path": "validation/wf00-verify-output-modes.ps1",
+      "bytes": 4736,
+      "sha256": "cd99f8d5ffdfdfa57d3ee30f1b7a12413da329da2cf372ac3e06772d47f3b4c6"
+    }
+  ],
+  "localCrossBuild": "PASS",
+  "portableHarnessControls": "PASS",
+  "nativeNet48Tests": "NOT_VERIFIED",
+  "windowsDesktopDesignerDpi": "NOT_VERIFIED",
+  "ci": "BLOCKED_PUBLIC_PUSH_APPROVAL",
+  "pullRequest": "NOT_CREATED",
+  "ownerAcceptance": "NOT_GIVEN",
+  "gateFoundation": "OPEN"
+}

@@ -59,7 +59,7 @@ Source review, local checks, CI and Owner acceptance remain separate. Required C
 
 ## Scripts and commands
 
-Executable scripts, the solution and CI are introduced by WF-00 and subsequent increments. Plan documents may name their future interfaces; until those files exist, their commands are planned instructions rather than completed verification. Once implemented, scripts must return meaningful exit codes and record their effective inputs. A script which discovered no tests or skipped all assertions cannot issue a successful runtime receipt.
+WF-00 supplies the solution and build/test/CI entry points described in the [toolchain record](WF-00-TOOLCHAIN.md). Later plan documents may name future interfaces; until those files exist, their commands remain planned instructions rather than completed verification. Once implemented, scripts must return meaningful exit codes and record their effective inputs. A script which discovered no tests or skipped all assertions cannot issue a successful runtime receipt.
 
 ## Resource discipline
 

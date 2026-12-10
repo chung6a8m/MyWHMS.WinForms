@@ -1,0 +1,79 @@
+name: Client CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundation:
+    name: Windows net48 foundation
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      POWERSHELL_UPDATECHECK: 'Off'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
+      - name: Locked build and disposable package
+        run: ./scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore -PackageDirectory 'artifacts/WF-00/package with spaces'
+      - name: Build inventory identity
+        run: |
+          $build = Get-Content artifacts/build/Release/build-receipt.json -Raw | ConvertFrom-Json
+          ./scripts/test/Test-BuildInventory.ps1 -ApplicationDirectory (Split-Path $build.appExecutable)
+      - name: Repeat locked restore
+        run: |
+          dotnet restore MyWHMS.WinForms.sln --configfile NuGet.config --locked-mode --verbosity minimal -p:Platform=x64 -m:1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- '**/packages.lock.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Changed dependency is rejected
+        run: ./scripts/test/Test-LockedRestore.ps1 -ResultsDirectory artifacts/WF-00/locked-restore
+      - name: Unit behavior
+        run: ./scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF-00/unit
+      - name: Runner failure and zero-test controls
+        run: ./scripts/test/Test-RunnerContract.ps1 -Configuration Release -ResultsDirectory artifacts/WF-00/runner-contract
+      - name: Staged launch and missing dependency control
+        run: ./scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory 'artifacts/WF-00/package with spaces' -ResultsDirectory artifacts/WF-00/package-probe
+      - name: Evidence and runnable trial package
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: WF-00-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            artifacts/build/Release/build-receipt.json
+            artifacts/build/Release/application.binding.config
+            artifacts/WF-00/
+            src/MyWHMS.WinForms/packages.lock.json
+            tests/MyWHMS.Client.Tests/packages.lock.json
+          retention-days: 14
+          if-no-files-found: error
+
+  validate:
+    name: validate
+    if: always()
+    needs: [foundation]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the Windows foundation result
+        env:
+          FOUNDATION_RESULT: ${{ needs.foundation.result }}
+        run: test "$FOUNDATION_RESULT" = success

@@ -1,6 +1,6 @@
 ﻿# Acceptance contract
 
-Baseline date: 2026-12-10. All cases below are **NOT_VERIFIED**. This repository currently records design; a reviewed document or compatible NuGet target framework is not proof that the client builds, starts, renders, authenticates or completes business work.
+Baseline date: 2026-12-10. The tables retain initial statuses; [WF-00 evidence](evidence/WF-00.md) is the current foundation qualification record and names each actual tested revision. A compatible package, build or CI run does not imply Designer, target-desktop, authentication, business or Owner acceptance.
 
 Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [roadmap](../roadmap/ROADMAP.md) and [testing policy](../engineering/TESTING_CI_POLICY.md). Case IDs identify observable requirements; they do not prescribe one test per row or require every case to run for every increment.
 
