@@ -1,0 +1,122 @@
+{
+  "build": {
+    "buildId": "4f741dfc6b974cc1949bcf65876f9706",
+    "sourceSha": "5b52ccb4a1ab5c81efbf85cb3b6edaade8351a49",
+    "utc": "2026-12-10T15:31:05.2261184Z",
+    "worktreeDirty": false,
+    "configuration": "Release",
+    "targetFramework": "net48",
+    "platform": "x64",
+    "inputSha256": "526f3d6d248bc3eb682d20128bc964ce72bfbf547d5a6d11851c9912b62c1177",
+    "appSha256": "f7c8bfc448797cd17d3df72279c967a5fd654c188e56f8f023893401ec9abce8",
+    "testSha256": "61246ffe9fc37b750a70bb52af6b65ce311c81aae13b9a03dfd1af6f0ff809f6",
+    "appOutputSha256": "741648ec8449df05e3a8fd248a4ef5350c1933d370b893b32109bd7557110821",
+    "sdk": "10.0.116",
+    "msbuild": "18.0.38.57010",
+    "compiler": "5.0.0-2.26569.110 (70751fcf)",
+    "frameworkRelease": 534296,
+    "locks": [
+      {
+        "path": "src/MyWHMS.WinForms/packages.lock.json",
+        "sha256": "8ed420c9fb49e5c6a920144f70a1edfb9ed661948aeb7bdb2b3b84aa5a93cbc6"
+      },
+      {
+        "path": "tests/MyWHMS.Client.Tests/packages.lock.json",
+        "sha256": "30610ad3f9f6a31564266d9586795eb6d5617bcaed86888c29038b1c57867dae"
+      }
+    ],
+    "visualStudio": [
+      {
+        "displayName": "Visual Studio Community 2022",
+        "installationVersion": "17.14.37906.3"
+      }
+    ],
+    "powerShell": "7.7.0",
+    "exitCode": 0,
+    "result": "PASS"
+  },
+  "tests": [
+    {
+      "suite": "Unit",
+      "invocationId": "2e3aedca450d4483bf6f884d0a1ef64c",
+      "buildId": "4f741dfc6b974cc1949bcf65876f9706",
+      "sourceSha": "5b52ccb4a1ab5c81efbf85cb3b6edaade8351a49",
+      "utc": "2026-12-10T15:31:15.0052553Z",
+      "total": 85,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0,
+      "errors": 0,
+      "result": "PASS",
+      "runnerExitCode": 0
+    },
+    {
+      "suite": "PackageProbe",
+      "invocationId": "0072f03800684c508c57b0623d3b2e99",
+      "buildId": "4f741dfc6b974cc1949bcf65876f9706",
+      "sourceSha": "5b52ccb4a1ab5c81efbf85cb3b6edaade8351a49",
+      "utc": "2026-12-10T15:31:25.7733599Z",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0,
+      "notRun": 0,
+      "errors": 0,
+      "result": "PASS",
+      "runnerExitCode": 0
+    }
+  ],
+  "files": [
+    {
+      "path": "artifacts/build/Release/runs/4f741dfc6b974cc1949bcf65876f9706/build-receipt.json",
+      "sha256": "45040fd9d2e0e257d62d7ef1447968a0736df76ca235ec72aff32eb85daf4c44"
+    },
+    {
+      "path": "artifacts/build/Release/runs/4f741dfc6b974cc1949bcf65876f9706/application.binding.config",
+      "sha256": "7f0bc17b81f2c963c679a6d8a703b1c0cb54b4f2470c626d71d6a8a0d10ceb6e"
+    },
+    {
+      "path": "artifacts/WF-01/build.log",
+      "sha256": "197bafadd244755cabe1c762aaadfb7773ac8903639a51df3b23f456f05f4902"
+    },
+    {
+      "path": "artifacts/WF-01/package-5b52ccb/mywhms-package.json",
+      "sha256": "d3cb141a15eb30225b551a8fe442293d81b47d6ddefbe93dd0e3896432a1716c"
+    },
+    {
+      "path": "artifacts/WF-01/package-5b52ccb/MyWHMS.WinForms.exe",
+      "sha256": "f7c8bfc448797cd17d3df72279c967a5fd654c188e56f8f023893401ec9abce8"
+    },
+    {
+      "path": "artifacts/WF-01/unit.log",
+      "sha256": "26ac2d54813dce757053e85eeb1af0ff62166dc564f5ae80d27fdf3e4c099b16"
+    },
+    {
+      "path": "artifacts/WF-01/unit/runs/2e3aedca450d4483bf6f884d0a1ef64c/test-receipt.json",
+      "sha256": "52f2d4db8164754405a2788c57d799c0be8bc5a46057dbfa6676f8b0d29e5af8"
+    },
+    {
+      "path": "artifacts/WF-01/unit/runs/2e3aedca450d4483bf6f884d0a1ef64c/tests.xml",
+      "sha256": "693a2606e4c6e57d49d88a28b6ec218c5fd7a28d3a0790b9e94acd53ef3836a5"
+    },
+    {
+      "path": "artifacts/WF-01/unit/runs/2e3aedca450d4483bf6f884d0a1ef64c/console.txt",
+      "sha256": "d918eee06bbc98ffbb7290f9aa69b906b190a1eda99348b618c78dea5664e4c7"
+    },
+    {
+      "path": "artifacts/WF-01/package-probe.log",
+      "sha256": "d29d8b5b0dd268e5e1e619735cc51ffeb4df8db5e8399810dce6b9bd7ce44a90"
+    },
+    {
+      "path": "artifacts/WF-01/package-probe/runs/0072f03800684c508c57b0623d3b2e99/test-receipt.json",
+      "sha256": "a6515d87e0c1fca5564d6ed442bbc1ae63df623b0f9e5a039a814805c5cf31e1"
+    },
+    {
+      "path": "artifacts/WF-01/package-probe/runs/0072f03800684c508c57b0623d3b2e99/tests.xml",
+      "sha256": "10506c08ae2bb95f4d7a91d05b8ba4def7a2f3ef92350d03b74a25f27e99bc61"
+    },
+    {
+      "path": "artifacts/WF-01/package-probe/runs/0072f03800684c508c57b0623d3b2e99/console.txt",
+      "sha256": "2ba0fb9dcf038f533f40c296045946a11d308b483b79b5f0cbd482f1630984da"
+    }
+  ]
+}

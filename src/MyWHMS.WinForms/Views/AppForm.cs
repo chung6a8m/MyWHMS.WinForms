@@ -13,8 +13,13 @@ public class AppForm : KryptonForm
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
         bodyFont = ClientTheme.CreateBodyFont();
-        Font = bodyFont;
     }
+
+    // The pinned KryptonForm.Font setter is a no-op. Expose the shared ambient
+    // font to native descendants while the global palette owns Krypton rendering.
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public override Font Font => bodyFont ?? base.Font;
 
     protected override void Dispose(bool disposing)
     {

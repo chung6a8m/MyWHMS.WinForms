@@ -1,0 +1,136 @@
+﻿using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using Krypton.Docking;
+using Krypton.Navigator;
+using Krypton.Toolkit;
+using MyWHMS.WinForms.Bootstrap;
+using static MyWHMS.WinForms.Views.ShellText;
+
+namespace MyWHMS.WinForms.Views;
+
+// Manage only the auxiliary surface. Document tabs never participate in docking or layout serialization.
+internal sealed class NavigationPane : IDisposable
+{
+    private readonly KryptonDockingManager manager = new();
+    private readonly Control host;
+    private readonly Action<string> open;
+    private KryptonPage? navigation;
+
+    internal NavigationPane(Form owner, Control host, Action<string> open)
+    {
+        this.host = host;
+        this.open = open;
+        manager.Strings.TextFloat = T("Float");
+        manager.Strings.TextDock = T("Dock");
+        manager.Strings.TextAutoHide = T("AutoHide");
+        manager.Strings.TextWindowLocation = T("WindowLocation");
+        manager.Strings.TextHide = T("Hide");
+        manager.Strings.TextClose = T("CloseWindow");
+        manager.ManageControl("Body", host);
+        manager.ManageFloating("Windows", owner);
+    }
+
+    internal void Restore(Layout layout, Rectangle[] screens)
+    {
+        if (navigation != null) manager.RemovePage(navigation, true);
+        var tree = new KryptonTreeView { Name = "navigationTree", Dock = DockStyle.Fill, HideSelection = false };
+        var root = tree.Nodes.Add(T("Catalogue"));
+        foreach (var key in new[] { "Documents", "Master", "New" })
+            root.Nodes.Add(new TreeNode(T(key)) { Tag = key });
+        root.Expand();
+        tree.NodeMouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left && e.Node.Tag is string key) open(key);
+        };
+        tree.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode != Keys.Enter || tree.SelectedNode?.Tag is not string key) return;
+            e.SuppressKeyPress = true;
+            open(key);
+        };
+        navigation = new KryptonPage { UniqueName = "navigation", Text = T("Navigation"), TextTitle = T("Navigation") };
+        navigation.ClearFlags(KryptonPageFlags.DockingAllowClose | KryptonPageFlags.DockingAllowWorkspace |
+            KryptonPageFlags.DockingAllowNavigator | KryptonPageFlags.AllowConfigSave);
+        navigation.Controls.Add(tree);
+        var pages = new[] { navigation };
+        var edge = (DockingEdge)Enum.Parse(typeof(DockingEdge), layout.Edge);
+        bool vertical = edge is DockingEdge.Left or DockingEdge.Right;
+        int extent = Math.Min(Math.Max(140, layout.Size), Math.Max(140, (vertical ? host.Width : host.Height) / 2));
+        if (layout.Mode == "floating")
+        {
+            var bounds = Layout.Visible(layout.Floating, screens, new Size(220, 180));
+            manager.AddFloatingWindow("Windows", pages, bounds.Location, bounds.Size);
+            if (navigation.FindForm() is { } window && window != host.FindForm()) window.Bounds = bounds;
+        }
+        else if (layout.Mode == "hidden")
+        {
+            navigation.AutoHiddenSlideSize = new Size(extent, extent);
+            manager.AddAutoHiddenGroup("Body", edge, pages);
+        }
+        else
+        {
+            var dock = manager.AddDockspace("Body", edge, pages).DockspaceControl;
+            if (vertical) dock.Width = extent;
+            else dock.Height = extent;
+        }
+    }
+
+    internal void Show()
+    {
+        if (navigation == null) return;
+        // ShowPage alone leaves an auto-hidden tab collapsed on this Krypton build.
+        if (manager.FindPageLocation(navigation) == DockingLocation.AutoHidden)
+            manager.MakeDockedRequest(navigation.UniqueName);
+        manager.ShowPage(navigation);
+        if (navigation.FindForm() is { } window && window != host.FindForm())
+        {
+            if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
+            window.Activate();
+        }
+        navigation.Controls[0].Focus();
+    }
+
+    internal void Capture(Layout layout)
+    {
+        if (navigation == null) return;
+        var location = manager.FindPageLocation(navigation);
+        if (location == DockingLocation.Floating)
+        {
+            layout.Mode = "floating";
+            if (navigation.FindForm() is { } window && window != host.FindForm())
+                layout.Floating = window.WindowState == FormWindowState.Normal ? window.Bounds : window.RestoreBounds;
+            return;
+        }
+
+        for (var element = manager.FindPageElement(navigation); element != null; element = element.Parent)
+        {
+            if (element is KryptonDockingAutoHiddenGroup hidden)
+            {
+                layout.Edge = hidden.Edge.ToString();
+                layout.Mode = "hidden";
+                layout.Size = hidden.Edge is DockingEdge.Left or DockingEdge.Right
+                    ? navigation.AutoHiddenSlideSize.Width : navigation.AutoHiddenSlideSize.Height;
+                return;
+            }
+            if (element is KryptonDockingDockspace dock)
+            {
+                if (dock.Parent is not KryptonDockingEdgeDocked docked) continue;
+                var edge = docked.Edge;
+                layout.Edge = edge.ToString();
+                layout.Mode = "docked";
+                layout.Size = edge is DockingEdge.Left or DockingEdge.Right
+                    ? dock.DockspaceControl.Width : dock.DockspaceControl.Height;
+                return;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        if (navigation != null && !navigation.IsDisposed) manager.RemovePage(navigation, true);
+        navigation = null;
+        manager.Dispose();
+    }
+}

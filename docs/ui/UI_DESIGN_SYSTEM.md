@@ -1,6 +1,6 @@
 ﻿# UI design system
 
-Status: **DESIGN / NOT_VERIFIED**. This document defines the intended UI behavior; no showcase, Designer run or Windows UI qualification is delivered by the documentation baseline.
+The [WF-01 catalogue](WF-01-CATALOGUE.md) implements representative examples. See [WF-01 evidence](../acceptance/evidence/WF-01.md) for platform and qualification limits.
 
 Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [control policy](UI_CONTROL_POLICY.md), [Workbench patterns](WORKBENCH_PATTERNS.md) and [Krypton reference provenance](../references/KRYPTON_REFERENCES.md). Requirements BASE-03 through BASE-07 and OWN-WF-02/04 apply throughout.
 

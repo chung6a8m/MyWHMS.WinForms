@@ -1,6 +1,6 @@
 ﻿# Documentation index
 
-Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; later increments remain planned.
+Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; WF-01 adds the executable sample workbench. WF-02 onward remain planned.
 
 ## Decisions and design
 
@@ -33,6 +33,9 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [Acceptance](acceptance/ACCEPTANCE.md) | Observable gates/cases; current foundation dispositions in WF-00 evidence. |
 | [WF-00 toolchain and commands](engineering/WF-00-TOOLCHAIN.md) | Exact build/runner inputs, package and configuration/logging behavior. |
 | [WF-00 evidence](acceptance/evidence/WF-00.md) | Impact plan, actual tested identities and remaining qualification. |
+| [WF-01 implementation plan](superpowers/plans/2026-12-10-wf-01-workbench.md) | Workbench, editor catalogue and verification scope. |
+| [WF-01 catalogue](ui/WF-01-CATALOGUE.md) | Try the sample workflows, keyboard controls, docking and preferences. |
+| [WF-01 evidence](acceptance/evidence/WF-01.md) | Candidate checks, platform observations and outstanding gates. |
 | [WF-00 laptop procedure](acceptance/WF-00-LAPTOP.md) | Windows 10/11 startup, Designer and representative DPI observations. |
 | [Dependency notices](references/DEPENDENCY_NOTICES.md) | Resolved package licenses and attribution. |
 | [WF-00 implementation plan](superpowers/plans/2026-12-10-wf-00-foundation.md) | First executable foundation tasks and validation interface. |
@@ -45,4 +48,4 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 - [Repository agent instructions](../AGENTS.md)
 - [Pull-request template](../.github/pull_request_template.md)
 
-WF-00 adds a representative executable UI, actual lockfiles and Windows workflow. No vendor implementation source was copied. Full workbench, backend integration, document editing and updater features retain their roadmap ownership; a foundation probe does not establish those results.
+WF-00 adds a representative executable UI, actual lockfiles and Windows workflow. No vendor implementation source was copied. WF-01 is a local sample catalogue. Backend integration, actual business document editing and updater features retain their roadmap ownership.

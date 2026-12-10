@@ -6,26 +6,26 @@ Independent Windows client for [MyWHMS](https://github.com/chung6a8m/MyWHMS), ta
 
 WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. **G-FOUNDATION remains OPEN.** [PR #1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/1) merged at `333732e5116f5b8094c4149298aa79680ffbcba7`. [PR CI run 48568193963](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48568193963) passed both jobs on `4014846af2a91925c94accddb179b8f8c2bef72e` after F1–F3 remediation (59 Unit and 8 PackageProbe passes reported by the execution-log review). [main push run 48573216167](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48573216167): MAIN_CI_VERIFIED / PASS 2/2 at the merge SHA at closeout. See [WF-00 evidence](docs/acceptance/evidence/WF-00.md) for distinct source, execution and acceptance identities. The solution contains the net48 x64 executable, representative Krypton surface, generated MVVM binding, deterministic configuration, bounded logs, locked packages and Windows test/packaging scripts.
 
-The current app is a foundation preview. The first complete business flow remains sign-in -> purchasing master data -> multiple purchase orders -> receipt -> inventory reconciliation, delivered in WF-01 onward. Backend login, purchasing screens, inline document lookup, controlled docking and real updates are not yet implemented.
+WF-01 adds a [runnable workbench catalogue](docs/ui/WF-01-CATALOGUE.md) with controlled docking, a Ribbon, a warehouse working copy and independent sample documents with inline product/unit selection. Only layout and theme preferences persist. Sample saves last until exit. See [WF-01 evidence](docs/acceptance/evidence/WF-01.md) for tested scope. Login, real purchasing and receiving, inventory reconciliation and updates remain later increments.
 
 ## Build and run
 
 Use Windows x64, .NET Framework 4.8, the exact **SDK 10.0.116** from global.json and PowerShell 7.2+. The intended Designer is Visual Studio 2022 17.14 with .NET desktop development and the 4.8 Developer Pack. See the [toolchain record](docs/engineering/WF-00-TOOLCHAIN.md) for compiler/runner distinctions and remaining IDE qualification.
 
 ```powershell
-pwsh -File scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore -PackageDirectory artifacts/WF-00/package
-pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF-00/unit
-pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF-00/package -ResultsDirectory artifacts/WF-00/package-probe
-& ./artifacts/WF-00/package/MyWHMS.WinForms.exe
+pwsh -File scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore -PackageDirectory artifacts/WF-01/package
+pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF-01/unit
+pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF-01/package -ResultsDirectory artifacts/WF-01/package-probe
+& ./artifacts/WF-01/package/MyWHMS.WinForms.exe
 ```
 
-Use a new/empty package directory. The scripts preserve existing stages and user data. Normal launch opens the Vietnamese foundation sample; no backend or credentials are required. For a noninteractive assembly receipt:
+Use a new/empty package directory. The scripts preserve existing stages and user data. Normal launch opens the Vietnamese sample document list; no backend or credentials are required. For a noninteractive assembly receipt:
 
 ```powershell
-Start-Process ./artifacts/WF-00/package/MyWHMS.WinForms.exe -ArgumentList '--probe-output', 'probe.txt' -Wait
+Start-Process ./artifacts/WF-01/package/MyWHMS.WinForms.exe -ArgumentList '--probe-output', 'probe.txt' -Wait
 ```
 
-Unit tests assert startup argument handling, generated notification/command behavior, configuration errors/precedence and actual log retention/privacy. PackageProbe launches the staged output, verifies metadata and file integrity, rejects invalid arguments and proves a missing required dependency fails in a disposable clone. [Runner/locked-restore controls](docs/engineering/WF-00-TOOLCHAIN.md#build-and-tests) separately prove failure propagation and zero-test rejection. [Laptop qualification](docs/acceptance/WF-00-LAPTOP.md) covers the actual Designer, font/DPI and target-desktop observations.
+Unit tests exercise the workbench on STA threads with real Krypton controls. They also assert startup argument handling, generated notification/command behavior, configuration errors/precedence and actual log retention/privacy. PackageProbe launches the staged output, verifies metadata and file integrity, rejects invalid arguments and proves a missing required dependency fails in a disposable clone. [Runner/locked-restore controls](docs/engineering/WF-00-TOOLCHAIN.md#build-and-tests) separately prove failure propagation and zero-test rejection. [Laptop qualification](docs/acceptance/WF-00-LAPTOP.md) covers the actual Designer, font/DPI and target-desktop observations.
 
 ## Configuration and local state
 

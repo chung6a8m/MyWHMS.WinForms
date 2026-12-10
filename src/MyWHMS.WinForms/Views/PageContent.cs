@@ -1,0 +1,50 @@
+﻿using System;
+using Krypton.Navigator;
+using MyWHMS.WinForms.ViewModels;
+using static MyWHMS.WinForms.Views.ShellText;
+
+namespace MyWHMS.WinForms.Views;
+
+// One scoped owner per page, including its control tree and subscriptions.
+internal sealed class PageContent(DocumentCatalog documents, MasterCatalog masters) : IDisposable
+{
+    internal KryptonPage Tab { get; } = new();
+    internal AppUserControl View { get; private set; } = null!;
+    private EventHandler? changed;
+
+    internal void Initialize(PageSession session, string caption, Action<int> open, Func<bool> canLeave, Action save, EventHandler notify)
+    {
+        Tab.UniqueName = session.Key.ToString("N");
+        Tab.Text = caption;
+        Tab.Tag = session;
+        Tab.ClearFlags(KryptonPageFlags.AllowPageDrag | KryptonPageFlags.AllowConfigSave);
+        View = session.Kind switch
+        {
+            "Documents" => new RecordList(() => documents.Documents, open),
+            "Master" => new MasterView(masters, canLeave, save),
+            _ => new DocumentView(documents, session.Id, save)
+        };
+        if (View is IEditorView editor)
+        {
+            session.Editor = editor;
+            changed = notify;
+            editor.Changed += changed;
+        }
+        Tab.Controls.Add(View);
+    }
+
+    internal void RefreshState(PageSession session)
+    {
+        if (session.Kind == "Document" && session.Id != null) Tab.Text = T("Document", session.Id);
+        Tab.Text = Tab.Text.TrimEnd(' ', '*') + (session.Editor?.IsDirty == true ? " *" : "");
+        if (View is DocumentView document) document.SaveButton.Enabled = session.CanSave;
+        if (View is MasterView master) master.SaveButton.Enabled = session.CanSave;
+    }
+
+    public void Dispose()
+    {
+        if (View is IEditorView editor) editor.Changed -= changed;
+        Tab.Tag = null;
+        Tab.Dispose();
+    }
+}

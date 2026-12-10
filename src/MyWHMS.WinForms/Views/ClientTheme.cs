@@ -15,8 +15,7 @@ internal sealed class ClientTheme : IDisposable
         try
         {
             bodyFont = CreateBodyFont();
-            manager.GlobalPaletteMode = PaletteMode.Microsoft365Blue;
-            manager.BaseFont = bodyFont;
+            Apply(false);
         }
         catch
         {
@@ -24,6 +23,12 @@ internal sealed class ClientTheme : IDisposable
             manager.Dispose();
             throw;
         }
+    }
+
+    internal void Apply(bool dark)
+    {
+        manager.GlobalPaletteMode = dark ? PaletteMode.SparkleBlue : PaletteMode.Microsoft365Blue;
+        manager.BaseFont = bodyFont;
     }
 
     internal static Font CreateBodyFont()
