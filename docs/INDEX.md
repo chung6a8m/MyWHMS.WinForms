@@ -1,6 +1,6 @@
 ﻿# Documentation index
 
-Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; WF-01 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-01 evidence](acceptance/evidence/WF-01.md) records the workbench, final PR and main CI, and open qualifications. G-WORKBENCH, G-EDITOR and G-RECOVERY remain OPEN. WF-02 is next; WF-02 onward remain planned.
+Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; WF-01 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-01 evidence](acceptance/evidence/WF-01.md) records the workbench, final PR and main CI, and open qualifications. G-WORKBENCH, G-EDITOR and G-RECOVERY remain OPEN. WF-01A is a **PLANNED / NOT_VERIFIED** local KGySoft binding qualification follow-up; its plan does not adopt the package or reopen WF-01. WF-02 remains the next backend/business integration increment; WF-02 onward remain planned.
 
 ## Decisions and design
 
@@ -34,6 +34,8 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-00 toolchain and commands](engineering/WF-00-TOOLCHAIN.md) | Exact build/runner inputs, package and configuration/logging behavior. |
 | [WF-00 evidence](acceptance/evidence/WF-00.md) | Impact plan, actual tested identities and remaining qualification. |
 | [WF-01 implementation plan](superpowers/plans/2026-12-10-wf-01-workbench.md) | Workbench, editor catalogue and verification scope. |
+| [WF-01A binding qualification spec](superpowers/specs/2026-12-10-wf-01a-kgysoft-binding.md) | Bounded native/KGySoft 10.5.1 comparison, preserved Toolkit/Krypton roles and acceptance cases. |
+| [WF-01A implementation plan](superpowers/plans/2026-12-10-wf-01a-kgysoft-binding.md) | Post-WF-01 tasks, existing source/test seams, verification and adoption decision; implementation pending. |
 | [WF-01 catalogue](ui/WF-01-CATALOGUE.md) | Try the sample workflows, keyboard controls, docking and preferences. |
 | [WF-01 evidence](acceptance/evidence/WF-01.md) | Candidate checks, platform observations and outstanding gates. |
 | [WF-00 laptop procedure](acceptance/WF-00-LAPTOP.md) | Windows 10/11 startup, Designer and representative DPI observations. |
