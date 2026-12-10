@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -166,8 +166,11 @@ public sealed class ViewBindingTests
         });
     }
 
-    [Fact]
-    public void AsyncFailureIsObservedOnceAndAllowsExplicitRetry()
+    [Theory]
+    [InlineData("fault")]
+    [InlineData("cancellation fault")]
+    [InlineData("canceled")]
+    public void AsyncSettlementReportsOnlyFaultsAndAllowsExplicitRetry(string outcome)
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
@@ -186,15 +189,58 @@ public sealed class ViewBindingTests
             Assert.False(source.Enabled);
             await projection.ExecuteAsync();
             Assert.Equal(1, calls);
-            var error = new InvalidOperationException("controlled failure");
-            pending.SetException(error);
+            Exception? expectedError = outcome switch
+            {
+                "fault" => new InvalidOperationException("controlled failure"),
+                "cancellation fault" => new OperationCanceledException("controlled fault"),
+                "canceled" => null,
+                _ => throw new ArgumentOutOfRangeException(nameof(outcome))
+            };
+            if (expectedError == null)
+                pending.SetCanceled();
+            else
+                pending.SetException(expectedError);
             await first;
-            Assert.Same(error, Assert.Single(errors));
             Assert.True(source.Enabled);
             Assert.Equal(" 1, ", text.Text);
             await projection.ExecuteAsync();
             Assert.Equal(2, calls);
-            Assert.Single(errors);
+            if (expectedError == null)
+                Assert.Empty(errors);
+            else
+                Assert.Same(expectedError, Assert.Single(errors));
+        });
+    }
+
+    [Fact]
+    public void CancellationExceptionResolvingParameterReportsOnceAndAllowsExplicitRetry()
+    {
+        ShellTests.RunShellAsync(async (shell, _, _, _) =>
+        {
+            using var source = new KryptonCommand();
+            var errors = new List<Exception>();
+            using var bindings = Create(shell, errors.Add);
+            var fault = new OperationCanceledException("parameter resolution failed");
+            bool failParameter = false;
+            var parameters = new List<string?>();
+            var command = new AsyncRelayCommand<string>(value =>
+            {
+                parameters.Add(value);
+                return Task.CompletedTask;
+            });
+            var projection = bindings.BindCommand(source, command, () => failParameter ? throw fault : "A");
+
+            failParameter = true;
+            await projection.ExecuteAsync();
+            Assert.Empty(parameters);
+            Assert.Same(fault, Assert.Single(errors));
+
+            failParameter = false;
+            projection.Refresh();
+            Assert.True(source.Enabled);
+            await projection.ExecuteAsync();
+            Assert.Equal("A", Assert.Single(parameters));
+            Assert.Same(fault, Assert.Single(errors));
         });
     }
 

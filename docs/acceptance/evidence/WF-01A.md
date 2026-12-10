@@ -1,4 +1,4 @@
-﻿# WF-01A — View binding qualification
+# WF-01A — View binding qualification
 
 Execution base `2ec5facc0d313604d9f40e07239e8cbf273deb32` was refreshed from origin/main. The full delta from planning base `dc89a35b4f6659b6644b4ffc3b3d7a928bc3ddc4` contains only the plan, spec, index and roadmap. WF-01 remains closed in its delivered scope. Its runtime-tested merge `e316f552b3f177e790ff1ef076791e3045c08c14` and CI belong to [WF-01](WF-01.md).
 
@@ -44,7 +44,7 @@ An interactive check found unlabeled page buttons and a clipped action row. The 
 | WF-BIND-01 | PASS | PASS | Initial model text, literal Vietnamese/comma/whitespace round trips, named/global notifications and target-local rebinding |
 | WF-BIND-02 | PASS | PASS | Shared button/Ribbon command, active page routing, parameter changes, execution-time eligibility |
 | WF-BIND-03 | PASS | PASS | Pending task, single dispatch, exactly one fault, preserved input and explicit retry |
-| WF-BIND-04 | PASS | PASS | Late success and fault after explicit Cancel and close/reopen; selection/context invalidation; token-respecting loader; wait for actual settlement |
+| WF-BIND-04 | PARTIAL | PARTIAL | Executed assertions passed. Explicit Cancel and close/reopen each covered both outcomes. Selection change covered late success only and context change covered late fault only. A token-respecting loader and single-flight settlement were also exercised. |
 | WF-BIND-05 | PASS | PASS | Worker CanExecuteChanged delivered on the UI thread; queued callback ignored after scope invalidation |
 | WF-BIND-06 | PASS | PASS | 20 cycles returned subscriptions to baseline; independent pages and a recreated handle |
 | WF-BIND-07 | PASS, shared shell | PASS, shared shell | Concurrent-draft promotion, pending grid text, invalid quantity/date, sorted lookup and legacy navigation/Save regressions |
@@ -70,7 +70,7 @@ The complete comparison included command execution, Enabled projection, exceptio
 
 The reviewer read base `2ec5facc0d313604d9f40e07239e8cbf273deb32` through retained runtime `e82f6789680fb4845d83927314405dbc0bd94b03`. Finding: closing the shell while an inspection callback still awaited could result in a false pass. `ClosingShellBeforeAwaitedInspectionCompletesFailsTheHarness` reproduced the missing exception on the original harness (`artifacts/WF01A/sta-exit-red`). The fix requires inspection completion at message-loop exit and preserves close exceptions. Deferred minor: the selection/context test pairs obsolete success with selection change and obsolete fault with context change. Explicit Cancel and close/reopen cover each completion outcome independently. Runtime, Designer, physical interaction and CI were outside the reviewer’s read-only scope and carry their own evidence.
 
-### Final retained verification
+### Original retained verification
 
 Runtime and test SHA `bec26971fca77330b62e587dd1c82dec798c4d28` (clean checkout). Build receipt `artifacts/build/Release/runs/7b698c8fb2e04f7e87144ca10ca55125/build-receipt.json`. Input SHA-256 `4a51ea6956e197740259d57f43630e5c90c575f18343926ece3b56cb22cda2fe`. App SHA-256 `5f702c3c8e574c72b567b58b77ade61916da80e65cbc7559294d31f16a9c25ac`. Package manifest SHA-256 `d331bfbf4186c8eb3087a1bb365577308cdbb750d2485afe4e57a1a8275f48b1`. Host lock SHA-256 `8ed420c9fb49e5c6a920144f70a1edfb9ed661948aeb7bdb2b3b84aa5a93cbc6`. Test lock SHA-256 `30610ad3f9f6a31564266d9586795eb6d5617bcaed86888c29038b1c57867dae`.
 
@@ -80,4 +80,8 @@ Runtime and test SHA `bec26971fca77330b62e587dd1c82dec798c4d28` (clean checkout)
 | `pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF01A/unit2` | 109/109, zero errors/failures/skips/not-run | `artifacts/WF01A/unit2/runs/7485ec52a85c4d1c9b3ef39c6ba2c304` |
 | `pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF01A/pkg-final-02 -ResultsDirectory artifacts/WF01A/probe2` | 8/8, zero errors/failures/skips/not-run | `artifacts/WF01A/probe2/runs/88bfe4b0ef704827ad3ba4a1c76ec7d8` |
 
-WF-BIND-01..09 passed for the retained native surface and shared regressions, including the review regression for early shell exit and the existing document-grid regressions. WF-BIND-10 records the comparison above. The earlier native stage passed 108/108 Unit and 8/8 PackageProbe at `e82f6789680fb4845d83927314405dbc0bd94b03` (build `0e1cb596ffc7429f9b126b2ef60d1e05`, `artifacts/WF01A/unit` and `artifacts/WF01A/probe`). The stage and its desktop evidence are preserved. Both local suites printed the existing xUnit XML switch deprecation. The documentation closeout follows the checked runtime SHA and changes only Markdown. PR CI and Owner acceptance are separate from this local record.
+The original retained run passed the executed WF-BIND-01..09 assertions for the native surface and shared regressions, including the review regression for early shell exit and the existing document-grid regressions. WF-BIND-10 records the comparison above. The earlier native stage passed 108/108 Unit and 8/8 PackageProbe at `e82f6789680fb4845d83927314405dbc0bd94b03` (build `0e1cb596ffc7429f9b126b2ef60d1e05`, `artifacts/WF01A/unit` and `artifacts/WF01A/probe`). The stage and its desktop evidence are preserved. Both local suites printed the existing xUnit XML switch deprecation. The documentation closeout follows the checked runtime SHA and changes only Markdown. PR CI and Owner acceptance are separate from this local record.
+
+### PR #4 review follow-up impact
+
+The review at `ab42db7bde6700618396e3e30edfc80e50e64f8b` identified two P2 gaps. WF-BIND-03 requires the command adapter to report a faulted task carrying `OperationCanceledException` and parameter-resolution failures once, while actual canceled tasks remain silent. WF-BIND-04 requires testing both completion outcomes after both ownership invalidations. The package graph, page composition, STA harness and document editor are outside the source delta. Run a locked Release build and focused command red control, then rerun complete Unit and PackageProbe on the retained candidate, including the original lifecycle scenarios and the expanded selection/context matrix. Verify the PR CI on the new head. Preserve the historical A/B and desktop execution SHAs.

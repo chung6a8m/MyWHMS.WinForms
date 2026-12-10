@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -54,9 +54,11 @@ public sealed class BindingLifecycleTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void IgnoringCancellationCannotOverwriteNewSelectionOrContext(bool context)
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void IgnoringCancellationCannotOverwriteNewSelectionOrContext(bool changeContext, bool lateFault)
     {
         ShellTests.RunShellAsync(async (shell, _, _, _) =>
         {
@@ -67,11 +69,13 @@ public sealed class BindingLifecycleTests
             var load = Find<KryptonButton>(view, "bindingLoad");
             load.PerformClick();
             var first = model.LoadCommand.ExecutionTask!;
-            if (context) model.ChangeContext("context 2");
+            if (changeContext) model.ChangeContext("context 2");
             else Find<KryptonComboBox>(view, "bindingSelection").SelectedIndex = 1;
             Assert.True(loader.Token.IsCancellationRequested);
             Assert.False(load.Enabled);
-            loader.Settle(context, "obsolete A");
+            view.LoadUiCommand.PerformExecute();
+            Assert.Equal(1, loader.Calls);
+            loader.Settle(lateFault, "obsolete A");
             await first;
             Assert.Empty(model.ResultText);
             Assert.Empty(model.ErrorText);
@@ -82,6 +86,8 @@ public sealed class BindingLifecycleTests
             loader.Settle(false, "current B");
             await model.LoadCommand.ExecutionTask!;
             Assert.Equal("current B", model.ResultText);
+            Assert.Empty(model.ErrorText);
+            Assert.Equal(2, loader.Calls);
         });
     }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
@@ -49,7 +49,11 @@ internal sealed class ToolkitCommandBinding : IDisposable
                 {
                     var operation = asyncCommand.ExecuteAsync(value);
                     Refresh();
-                    await operation;
+                    try { await operation; }
+                    catch (OperationCanceledException) when (operation.IsCanceled)
+                    {
+                        // Only cancellation of the awaited task is silent.
+                    }
                 }
                 else
                     command.Execute(value);
@@ -59,10 +63,6 @@ internal sealed class ToolkitCommandBinding : IDisposable
                 executing = false;
                 Refresh();
             }
-        }
-        catch (OperationCanceledException) when (command is IAsyncRelayCommand)
-        {
-            // A cancelled Toolkit operation has no error to present.
         }
         catch (Exception error)
         {
