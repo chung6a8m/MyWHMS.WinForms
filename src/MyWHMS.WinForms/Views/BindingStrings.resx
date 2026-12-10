@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="InitialInput" xml:space="preserve"><value>Đơn mua 01</value></data>
+  <data name="Input" xml:space="preserve"><value>Nội dung</value></data>
+  <data name="Selection" xml:space="preserve"><value>Mẫu</value></data>
+  <data name="Result" xml:space="preserve"><value>Kết quả</value></data>
+  <data name="Error" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="Actions" xml:space="preserve"><value>Thao tác</value></data>
+  <data name="Load" xml:space="preserve"><value>Tải mẫu</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Hủy tải</value></data>
+  <data name="Reset" xml:space="preserve"><value>Khôi phục nội dung mẫu</value></data>
+  <data name="LoadFailure" xml:space="preserve"><value>Không tải được dữ liệu mẫu. Bạn có thể thử lại.</value></data>
+  <data name="BindingFailure" xml:space="preserve"><value>Thao tác trên trang thử nghiệm gặp lỗi.</value></data>
+  <data name="FixtureA" xml:space="preserve"><value>Đã tải mẫu A.</value></data>
+</root>

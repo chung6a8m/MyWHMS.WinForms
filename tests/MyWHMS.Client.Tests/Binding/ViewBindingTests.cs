@@ -242,6 +242,27 @@ public sealed class ViewBindingTests
         });
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InvalidPropertyNamesIdentifyTheSourceAndProperty(bool candidate)
+    {
+        ShellTests.RunShell((shell, _, _, _) =>
+        {
+            using var bindings = Create(shell, candidate);
+            using var label = new KryptonLabel();
+            using var text = new KryptonTextBox();
+            var model = new TextSource();
+            var read = Assert.Throws<ArgumentException>(() => bindings.BindLabel(label, model, "MissingResult"));
+            var write = Assert.Throws<ArgumentException>(() => bindings.BindText(text, model, "MissingInput"));
+            Assert.Contains("MissingResult", read.Message);
+            Assert.Contains("MissingInput", write.Message);
+            Assert.Contains(nameof(TextSource), read.Message);
+            Assert.Contains(nameof(TextSource), write.Message);
+            Assert.Equal(0, model.Subscribers);
+        });
+    }
+
     internal static ViewBindings Create(Control owner, bool candidate, Action<Exception>? report = null) =>
         new(owner, CancellationToken.None, candidate ? ViewBindingMode.KGySoft : ViewBindingMode.Native,
             report ?? (error => throw new InvalidOperationException("Unexpected binding failure", error)));

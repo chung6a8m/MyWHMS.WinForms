@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -56,4 +56,8 @@
   <data name="WindowLocation" xml:space="preserve"><value>Vị trí cửa sổ</value></data>
   <data name="Hide" xml:space="preserve"><value>Ẩn</value></data>
   <data name="CloseWindow" xml:space="preserve"><value>Đóng</value></data>
+  <data name="BindingTrial" xml:space="preserve"><value>Thử nghiệm binding cục bộ</value></data>
+  <data name="BindingNative" xml:space="preserve"><value>Binding WinForms</value></data>
+  <data name="BindingKGySoft" xml:space="preserve"><value>Binding KGySoft</value></data>
+  <data name="BindingRibbonLoad" xml:space="preserve"><value>Tải mẫu</value></data>
 </root>

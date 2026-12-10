@@ -48,7 +48,9 @@ internal sealed class ViewBindings : IDisposable
         }
 
         StringProperty(source, propertyName);
-        var data = new BindingSource { DataSource = source };
+        // Own the one-item list so removing the binding can also release its item notifications.
+        var data = new BindingSource();
+        data.Add(source);
         try
         {
             var binding = control.DataBindings.Add(nameof(control.Text), data, propertyName,
@@ -60,10 +62,16 @@ internal sealed class ViewBindings : IDisposable
             }, () =>
             {
                 control.DataBindings.Remove(binding);
+                data.Clear();
                 data.Dispose();
             }));
         }
-        catch { data.Dispose(); throw; }
+        catch
+        {
+            data.Clear();
+            data.Dispose();
+            throw;
+        }
     }
 
     internal void BindLabel(KryptonLabel control, INotifyPropertyChanged source, string propertyName)

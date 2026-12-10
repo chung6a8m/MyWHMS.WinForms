@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using Krypton.Navigator;
 using MyWHMS.WinForms.ViewModels;
+using MyWHMS.WinForms.Views.Bindings;
 using static MyWHMS.WinForms.Views.ShellText;
 
 namespace MyWHMS.WinForms.Views;
@@ -22,7 +23,10 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
         {
             "Documents" => new RecordList(() => documents.Documents, open),
             "Master" => new MasterView(masters, canLeave, save),
-            _ => new DocumentView(documents, session.Id, save)
+            "BindingNative" => new BindingPreviewView(session, ViewBindingMode.Native),
+            "BindingKGySoft" => new BindingPreviewView(session, ViewBindingMode.KGySoft),
+            "Document" => new DocumentView(documents, session.Id, save),
+            _ => throw new ArgumentOutOfRangeException(nameof(session), session.Kind, "Unknown page kind.")
         };
         if (View is IEditorView editor)
         {
