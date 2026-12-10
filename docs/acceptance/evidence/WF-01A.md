@@ -1,4 +1,4 @@
-# WF-01A — View binding qualification
+﻿# WF-01A — View binding qualification
 
 Execution base `2ec5facc0d313604d9f40e07239e8cbf273deb32` was refreshed from origin/main. The full delta from planning base `dc89a35b4f6659b6644b4ffc3b3d7a928bc3ddc4` contains only the plan, spec, index and roadmap. WF-01 remains closed in its delivered scope. Its runtime-tested merge `e316f552b3f177e790ff1ef076791e3045c08c14` and CI belong to [WF-01](WF-01.md).
 
@@ -85,3 +85,19 @@ The original retained run passed the executed WF-BIND-01..09 assertions for the 
 ### PR #4 review follow-up impact
 
 The review at `ab42db7bde6700618396e3e30edfc80e50e64f8b` identified two P2 gaps. WF-BIND-03 requires the command adapter to report a faulted task carrying `OperationCanceledException` and parameter-resolution failures once, while actual canceled tasks remain silent. WF-BIND-04 requires testing both completion outcomes after both ownership invalidations. The package graph, page composition, STA harness and document editor are outside the source delta. Run a locked Release build and focused command red control, then rerun complete Unit and PackageProbe on the retained candidate, including the original lifecycle scenarios and the expanded selection/context matrix. Verify the PR CI on the new head. Preserve the historical A/B and desktop execution SHAs.
+
+### Retained verification after PR review
+
+Red control at base `ab42db7bde6700618396e3e30edfc80e50e64f8b` with dirty test inputs and build `b22fb8889da4482081988fed05ac0795`: 8/10 focused ViewBindingTests passed. The faulted-task and parameter-resolution cases both failed because the error sink received nothing. The actual canceled-task case passed. See `artifacts/WF01A/review-red/runs/2222a55b175b4431aed6f3a4d765f9f4`.
+
+The fix limits silent cancellation to the await of the command's own canceled task. An unexpected `OperationCanceledException` from parameter resolution or a faulted task reaches the same error sink as other failures. All four selection/context × late success/fault combinations passed. The stale operations publish neither a result nor an error, dispatch remains single-flight until settlement, and an explicit B request succeeds afterward. The earlier KGySoft and native comparison exercised two of those four combinations and retains that limitation.
+
+Clean retained SHA `8e290c0bd7c1453f8ddaa6b8fe189f69dd136799`, net48 x64 Release, SDK 10.0.116. Build ID `d90ce677c2164cee83f31e5f11c80918`. Input SHA-256 `9c5d3fb1949e593efea30e0b3443cd15677f3e5882e53b5461162ed951fdd830`. App SHA-256 `dd57b5b99af93e44b9a6815cde8a55e671e6996aa9eb2e21c2e477771a6be2b7`. Both lock hashes match the original retained run. Desktop and Designer qualification retain their earlier scope and identities.
+
+| Executed command | Result | Raw result |
+| --- | --- | --- |
+| `pwsh -File scripts/build/Build-Client.ps1 -Configuration Release -LockedRestore -PackageDirectory artifacts/WF01A/pkg-review-01` | Exit 0, zero compiler warnings/errors | `artifacts/build/Release/runs/d90ce677c2164cee83f31e5f11c80918/build-receipt.json` |
+| `pwsh -File scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF01A/review-unit` | 114/114, zero errors/failures/skips/not-run | `artifacts/WF01A/review-unit/runs/0d6eb4350c92401a8d982070a43f8be7` |
+| `pwsh -File scripts/test/Test-Client.ps1 -Suite PackageProbe -Configuration Release -PackageDirectory artifacts/WF01A/pkg-review-01 -ResultsDirectory artifacts/WF01A/review-probe` | 8/8, zero errors/failures/skips/not-run | `artifacts/WF01A/review-probe/runs/bd6282c4cce94758b1c647b471650886` |
+
+The PR records CI for the exact pushed head. The follow-up evidence commit adds this record and restores the UTF-8 BOM in the edited sources. [PR #4 checks](https://github.com/chung6a8m/MyWHMS.WinForms/pull/4/checks).
