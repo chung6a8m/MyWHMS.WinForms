@@ -47,6 +47,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Changed dependency is rejected
         run: ./scripts/test/Test-LockedRestore.ps1 -ResultsDirectory artifacts/WF-00/locked-restore
+      - name: Evidence integrity regression controls
+        run: ./scripts/test/Test-EvidenceIntegrity.ps1 -Configuration Release -ResultsDirectory artifacts/WF-00/evidence-integrity
       - name: Unit behavior
         run: ./scripts/test/Test-Client.ps1 -Suite Unit -Configuration Release -ResultsDirectory artifacts/WF-00/unit
       - name: Runner failure and zero-test controls

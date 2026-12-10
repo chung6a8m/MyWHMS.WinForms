@@ -25,7 +25,7 @@ function Read-RunnerControlReceipt {
     $expectedResults = Join-Path $Directory "runs/$runId"
     if ($result.invocationId -ne $runId -or $result.buildId -ne $expectedBuild.buildId -or
         $result.sourceSha -ne $expectedBuild.sourceSha -or $result.inputsSha256 -ne $expectedBuild.inputs.sha256 -or
-        $result.testSha256 -ne $expectedBuild.testSha256 -or $result.configuration -ne $Configuration -or
+        $result.testSha256 -ne $expectedBuild.testSha256 -or $result.testOutputSha256 -ne $expectedBuild.testOutput.sha256 -or $result.configuration -ne $Configuration -or
         $result.suite -ne $Suite -or $result.method -ne $Method -or $result.resultsDirectory -ne $expectedResults -or
         $result.executionPhase -ne 'completed' -or -not $result.runnerStarted -or -not $result.reportPresent) {
         throw 'Runner control did not execute with this invocation, build identity and requested suite/filter. Preflight failures cannot qualify the runner.'
@@ -51,7 +51,7 @@ try {
     }
     $contract = [ordered]@{
         schemaVersion = 1; invocationId = $contractId; startedUtc = [DateTime]::UtcNow.ToString('o'); utc = $null
-        sourceSha = $null; buildId = $null; inputsSha256 = $null; testSha256 = $null; configuration = $Configuration
+        sourceSha = $null; buildId = $null; inputsSha256 = $null; testSha256 = $null; testOutputSha256 = $null; configuration = $Configuration
         negativeFixture = 'NOT_RUN'; restoredFixture = 'NOT_RUN'; zeroTests = 'NOT_RUN'; result = 'FAIL'
         failureStage = $phase; resultsDirectory = $runResults; controls = [ordered]@{}
     }
@@ -63,6 +63,7 @@ try {
     $contract.buildId = $expectedBuild.buildId
     $contract.inputsSha256 = $expectedBuild.inputs.sha256
     $contract.testSha256 = $expectedBuild.testSha256
+    $contract.testOutputSha256 = $expectedBuild.testOutput.sha256
     foreach ($control in @('negative', 'restored', 'zero-tests')) {
         $contract.controls[$control] = [ordered]@{ invocationId = [Guid]::NewGuid(); directory = Join-Path $runResults $control }
     }

@@ -44,7 +44,7 @@ try {
     }
     $receipt = [ordered]@{
         schemaVersion = 1; invocationId = $runId; startedUtc = [DateTime]::UtcNow.ToString('o'); utc = $null
-        sourceSha = $null; buildId = $null; worktreeDirty = $null; inputsSha256 = $null; testSha256 = $null
+        sourceSha = $null; buildId = $null; worktreeDirty = $null; inputsSha256 = $null; testSha256 = $null; testOutputSha256 = $null
         suite = $Suite; method = $Method; configuration = $Configuration; resultsDirectory = $results
         runner = 'xunit.v3 native in-process exe'; runnerPackage = '4.0.4'; runnerStarted = $false; runnerExitCode = $null
         executionPhase = 'preflight'; failureStage = $phase; reportPresent = $false
@@ -58,7 +58,7 @@ try {
     $buildReceiptPath = Join-Path $repoRoot "artifacts/build/$Configuration/build-receipt.json"
     if (-not (Test-Path -LiteralPath $buildReceiptPath -PathType Leaf)) { throw 'Run Build-Client.ps1 for this configuration first.' }
     $build = Get-Content -LiteralPath $buildReceiptPath -Raw | ConvertFrom-Json
-    if ('buildId' -notin $build.PSObject.Properties.Name -or 'appOutput' -notin $build.PSObject.Properties.Name -or
+    if ('buildId' -notin $build.PSObject.Properties.Name -or 'appOutput' -notin $build.PSObject.Properties.Name -or 'testOutput' -notin $build.PSObject.Properties.Name -or
         $build.schemaVersion -ne 1 -or $build.configuration -ne $Configuration -or $build.exitCode -ne 0 -or $build.result -ne 'PASS') {
         throw 'Build receipt has no current successful build identity. Rebuild the candidate.'
     }
@@ -73,10 +73,10 @@ try {
     $receipt.locks = $build.locks
     if ($build.sourceSha -ne $sourceSha) { throw 'Build receipt does not match this source commit. Rebuild the candidate.' }
     if ($snapshot.inputs.sha256 -ne $build.inputs.sha256) { throw 'Source, dependencies or harness inputs changed after the recorded build. Rebuild before testing.' }
+    $buildProperties = @("-p:Configuration=$Configuration", '-p:Platform=x64', "-p:SourceRevisionId=$sourceSha", "-p:ArtifactsPath=$($build.artifactsPath)")
+    $phase = 'effective-input-preflight'
+    Assert-ClientEffectiveProjectInputs -RepositoryRoot $repoRoot -Inputs $snapshot.inputs -BuildProperties $buildProperties -ArtifactsPath $build.artifactsPath
     $testExe = $build.testExecutable
-    if (-not (Test-Path -LiteralPath $testExe -PathType Leaf) -or (Get-FileHash -LiteralPath $testExe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $build.testSha256) {
-        throw 'Test executable is missing or no longer matches its build receipt.'
-    }
     $phase = 'package-preflight'
     if ($Suite -eq 'PackageProbe') {
         if (-not $package) { throw 'PackageProbe requires an explicit PackageDirectory.' }
@@ -90,6 +90,8 @@ try {
     $runnerArguments = @('-trait', "Suite=$Suite", '-xml', $xmlPath, '-failSkips', '-failWarns', '-noAutoReporters')
     if ($Method) { $runnerArguments += @('-method', $Method) }
     $receipt.command = @($testExe) + $runnerArguments
+    $phase = 'test-output-preflight'
+    $receipt.testOutputSha256 = Assert-ClientTestBuildIdentity -Build $build
     $phase = 'runner-launch'
     $receipt.executionPhase = 'running'
     $receipt.runnerStarted = $true
@@ -97,6 +99,8 @@ try {
     Save-TestReceipt
     & $testExe @runnerArguments 2>&1 | Tee-Object -FilePath (Join-Path $results 'console.txt')
     $receipt.runnerExitCode = $LASTEXITCODE
+    $phase = 'test-output-postflight'
+    [void](Assert-ClientTestBuildIdentity -Build $build)
     $phase = 'runner-report'
     $receipt.reportPresent = Test-Path -LiteralPath $xmlPath -PathType Leaf
     if ($receipt.reportPresent) {

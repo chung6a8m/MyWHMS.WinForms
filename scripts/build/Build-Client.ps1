@@ -47,10 +47,12 @@ try {
     if ($beforeBuild.sourceSha -ne $sourceSha) { throw 'Source commit changed during restore. Rebuild the stable candidate.' }
     $worktreeDirty = $beforeBuild.worktreeDirty
     $inputs = $beforeBuild.inputs
+    Assert-ClientEffectiveProjectInputs -RepositoryRoot $repoRoot -Inputs $inputs -BuildProperties $buildProperties -ArtifactsPath $artifactsPath
     & dotnet build MyWHMS.WinForms.sln --no-restore --verbosity minimal '-m:1' @buildProperties
     if ($LASTEXITCODE -ne 0) { throw 'Client/test build failed.' }
     $afterCompile = Get-ClientBuildSnapshot -RepositoryRoot $repoRoot
     Assert-ClientBuildSnapshotUnchanged -Before $beforeBuild -After $afterCompile
+    Assert-ClientEffectiveProjectInputs -RepositoryRoot $repoRoot -Inputs $afterCompile.inputs -BuildProperties $buildProperties -ArtifactsPath $artifactsPath
     $appExe = (& dotnet msbuild src/MyWHMS.WinForms/MyWHMS.WinForms.csproj -nologo @buildProperties '-getProperty:TargetPath').Trim()
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $appExe -PathType Leaf)) { throw 'Built application is missing.' }
     $testExe = (& dotnet msbuild tests/MyWHMS.Client.Tests/MyWHMS.Client.Tests.csproj -nologo @buildProperties '-getProperty:TargetPath').Trim()
@@ -80,6 +82,14 @@ try {
     }
     $outputDirectory = Split-Path $appExe
     $appOutput = Get-ClientFileInventory -Directory $outputDirectory
+    $testOutput = Get-ClientFileInventory -Directory (Split-Path $testExe)
+    $appSha256 = (Get-FileHash -LiteralPath $appExe -Algorithm SHA256).Hash.ToLowerInvariant()
+    $testSha256 = (Get-FileHash -LiteralPath $testExe -Algorithm SHA256).Hash.ToLowerInvariant()
+    $testApplicationCopy = Join-Path (Split-Path $testExe) 'MyWHMS.WinForms.exe'
+    if (-not (Test-Path -LiteralPath $testApplicationCopy -PathType Leaf) -or
+        (Get-FileHash -LiteralPath $testApplicationCopy -Algorithm SHA256).Hash.ToLowerInvariant() -ne $appSha256) {
+        throw 'The referenced application in test output differs from the built application.'
+    }
     if ($stage) {
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
         Get-ChildItem -LiteralPath $outputDirectory -Force | Copy-Item -Destination $stage -Recurse
@@ -91,6 +101,7 @@ try {
     }
     $verifiedInputs = Get-ClientBuildSnapshot -RepositoryRoot $repoRoot
     Assert-ClientBuildSnapshotUnchanged -Before $beforeBuild -After $verifiedInputs
+    Assert-ClientEffectiveProjectInputs -RepositoryRoot $repoRoot -Inputs $verifiedInputs.inputs -BuildProperties $buildProperties -ArtifactsPath $artifactsPath
     $receipt = [ordered]@{
         schemaVersion = 1; buildId = $buildId; sourceSha = $sourceSha; worktreeDirty = $worktreeDirty
         utc = [DateTime]::UtcNow.ToString('o'); configuration = $Configuration
@@ -101,12 +112,12 @@ try {
         runnerImage = $env:ImageOS; runnerImageVersion = $env:ImageVersion
         githubRunId = $env:GITHUB_RUN_ID; githubRunAttempt = $env:GITHUB_RUN_ATTEMPT
         locks = $locks; appExecutable = $appExe; testExecutable = $testExe
-        appSha256 = (Get-FileHash $appExe -Algorithm SHA256).Hash.ToLowerInvariant()
-        testSha256 = (Get-FileHash $testExe -Algorithm SHA256).Hash.ToLowerInvariant()
-        appOutput = $appOutput; buildDirectory = $buildDirectory; artifactsPath = $artifactsPath; outputMode = $outputMode; package = $null
+        appSha256 = $appSha256; testSha256 = $testSha256
+        appOutput = $appOutput; testOutput = $testOutput; buildDirectory = $buildDirectory; artifactsPath = $artifactsPath; outputMode = $outputMode; package = $null
         inputSnapshots = [ordered]@{ beforeBuildUtc = $beforeBuild.utc; afterCompileUtc = $afterCompile.utc; verifiedUtc = $verifiedInputs.utc; unchanged = $true }
         lockedRestore = [bool]$LockedRestore; powerShell = $PSVersionTable.PSVersion.ToString(); inputs = $inputs; exitCode = 0; result = 'PASS'
     }
+    [void](Assert-ClientTestBuildIdentity -Build $receipt)
     if ($stage) {
         [ordered]@{
             schemaVersion = 1; buildId = $buildId; sourceSha = $sourceSha; worktreeDirty = $worktreeDirty; utc = $receipt.utc
