@@ -1,6 +1,6 @@
 ﻿# WF-00 toolchain and foundation behavior
 
-Status: implementation candidate. Actual executed results and immutable tested identities are recorded in [WF-00 evidence](../acceptance/evidence/WF-00.md); this document does not grant Designer, desktop or Owner acceptance.
+Status: merged foundation, Owner accepted delivered scope. [WF-00 evidence](../acceptance/evidence/WF-00.md) records exact executions, the merge and outstanding Designer/target-desktop qualification. G-FOUNDATION remains OPEN; no toolchain pin change is included.
 
 ## Exact inputs
 

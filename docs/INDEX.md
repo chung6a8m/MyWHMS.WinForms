@@ -1,6 +1,6 @@
 ﻿# Documentation index
 
-Read the Owner decisions first. WF-00 now supplies the executable foundation; [its evidence record](acceptance/evidence/WF-00.md) distinguishes implemented scope, actual execution and remaining Designer/desktop qualification. Later increment paths remain planned unless implemented.
+Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; later increments remain planned.
 
 ## Decisions and design
 
@@ -30,7 +30,7 @@ Read the Owner decisions first. WF-00 now supplies the executable foundation; [i
 | [Development workflow](engineering/DEVELOPMENT_WORKFLOW.md) | Implementation entry, independent PRs, review and closeout. |
 | [Testing and CI policy](engineering/TESTING_CI_POLICY.md) | Impact plans, evidence identities, Windows runtime/UI and resource limits. |
 | [Roadmap](roadmap/ROADMAP.md) | Increment outputs, dependencies, coverage and status. |
-| [Acceptance](acceptance/ACCEPTANCE.md) | Observable gates/cases; all runtime results NOT_VERIFIED. |
+| [Acceptance](acceptance/ACCEPTANCE.md) | Observable gates/cases; current foundation dispositions in WF-00 evidence. |
 | [WF-00 toolchain and commands](engineering/WF-00-TOOLCHAIN.md) | Exact build/runner inputs, package and configuration/logging behavior. |
 | [WF-00 evidence](acceptance/evidence/WF-00.md) | Impact plan, actual tested identities and remaining qualification. |
 | [WF-00 laptop procedure](acceptance/WF-00-LAPTOP.md) | Windows 10/11 startup, Designer and representative DPI observations. |

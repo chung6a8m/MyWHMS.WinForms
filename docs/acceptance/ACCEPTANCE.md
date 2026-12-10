@@ -1,6 +1,6 @@
 ﻿# Acceptance contract
 
-Baseline date: 2026-12-10. The tables retain initial statuses; [WF-00 evidence](evidence/WF-00.md) is the current foundation qualification record and names each actual tested revision. A compatible package, build or CI run does not imply Designer, target-desktop, authentication, business or Owner acceptance.
+Baseline date: 2026-12-10. The tables retain initial statuses; [WF-00 evidence](evidence/WF-00.md) records the actual foundation case dispositions and tested revisions. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. Owner acceptance does not change a NOT_VERIFIED case to PASS. The open items must be qualified before G-FOUNDATION can pass.
 
 Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [roadmap](../roadmap/ROADMAP.md) and [testing policy](../engineering/TESTING_CI_POLICY.md). Case IDs identify observable requirements; they do not prescribe one test per row or require every case to run for every increment.
 

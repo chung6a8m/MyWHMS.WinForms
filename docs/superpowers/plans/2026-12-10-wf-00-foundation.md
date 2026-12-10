@@ -12,7 +12,7 @@
 
 ## Execution status — 2026-12-10
 
-Implementation for Tasks 1–5 is committed locally through `ca614ef813e9d584007f2b7a1189c621228f1903`. The exact clean-commit Linux cross-build, package/inventory controls and review dispositions are in [WF-00 evidence](../../acceptance/evidence/WF-00.md). PR #1 is now published, the host-dependent restore defect is corrected, and [Windows CI](../../acceptance/evidence/WF-00-CI.md) passes native Unit, PackageProbe and runner controls at `41479f14f1abeef9668de976fbef43cebaa88e5e`. Designer and target-desktop observations remain NOT_VERIFIED; G-FOUNDATION is open.
+Implementation for Tasks 1–5 is merged via [PR #1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/1) at `333732e5116f5b8094c4149298aa79680ffbcba7`. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](../../acceptance/evidence/WF-00.md) records historical local/native runs, final remediation CI and Owner acceptance. [main push run 48573216167](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48573216167): MAIN_CI_VERIFIED / PASS 2/2 at closeout observation.
 
 Checked steps below are complete only in their stated scope. Compound steps requiring outstanding interactive Windows/Designer observations remain unchecked even when their implementation is present. The pre-implementation Windows RED run was not possible and is recorded as a historical limitation, not a pending claim that can be reconstructed later.
 
@@ -157,4 +157,4 @@ Checked steps below are complete only in their stated scope. Compound steps requ
 
 The five tasks cover dependency/toolchain selection, executable/runner behavior, target-correct UI/Designer/MVVM probing, configuration/logging, staged-package failure detection and reproducible CI/evidence. Every Review Focus item has an owning task/assertion. Task 2's argument test can bootstrap Task 1's discovery demonstration; implement its assertions once, not twice.
 
-The original plan-only baseline has now been implemented locally in WF-00. The execution status above and the linked evidence record identify actual commands, results and source revisions. Native Windows CI qualification is recorded; Designer/desktop observations remain outstanding; a later documentation commit does not turn those missing observations into PASS.
+The original plan-only baseline has been implemented, merged and accepted for the delivered WF-00 scope. The execution status above and the linked evidence record identify actual commands, results and source revisions. Native Windows CI qualification is recorded; Designer/desktop observations remain outstanding; a later documentation commit does not turn those missing observations into PASS.

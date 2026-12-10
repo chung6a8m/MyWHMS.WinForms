@@ -1,6 +1,6 @@
 ﻿# WF-00 Windows CI qualification
 
-Updated: 2026-12-10 (Asia/Bangkok). [PR #1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/1) is published. **Native noninteractive Windows qualification is PASS** at `41479f14f1abeef9668de976fbef43cebaa88e5e`; [run 48556096293](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48556096293), attempt 1, and both `Windows net48 foundation` / `validate` jobs succeeded. **G-FOUNDATION remains OPEN** for the outstanding target-desktop/Designer/DPI observations and acceptance.
+Updated: 2026-12-10 (Asia/Bangkok). This record retains the original independently reconciled native run at `41479f14f1abeef9668de976fbef43cebaa88e5e`, [run 48556096293](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48556096293), attempt 1, PASS 2/2. Final PR remediation and merge identities are recorded in [WF-00 closeout](WF-00.md#closeout--2026-12-10-asiabangkok). WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN.
 
 ## Source and platform identity
 
@@ -77,6 +77,12 @@ The later documentation update changes only status, evidence manifests, plan tra
 - Windows 10/11 interactive staged startup/close, actual controls/binding/focus/layout and recorded 100% plus one higher display scale.
 - Visual Studio 2022 Designer open/save/reopen on the intended laptop.
 - Interactive valid/missing/malformed configuration startup observations, with original user settings preserved.
-- Explicit Owner acceptance and merge authorization after reviewing the applicable results. Neither has been supplied by the public-push confirmation.
+- Owner acceptance and merge authorization were outstanding at the original native run; both are now recorded in the WF-00 closeout.
 
-Use [WF-00 laptop qualification](../WF-00-LAPTOP.md). Reuse the unchanged CI package and native results for compatible observations; rerun affected checks only if inputs change or a concrete local failure requires it. No main CI or merge result is claimed because PR #1 remains unmerged.
+Use [WF-00 laptop qualification](../WF-00-LAPTOP.md). Reuse the unchanged CI package and native results for compatible observations; rerun affected checks only if inputs change or a concrete local failure requires it. The original run does not establish the later merge or main CI; see the closeout for their separate identities.
+
+## Subsequent native executions and merge
+
+- Prior PR run [48559419407](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48559419407) at `e9c6cd3a83411a28ccc5dc02b5a372cf4fa1a1c7`: PASS 2/2; historical raw reconciliation remains attached to the PR. The subsequent F1–F3 harness changes required new verification.
+- [PR CI run 48568193963](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48568193963), at `4014846af2a91925c94accddb179b8f8c2bef72e`: PASS 2/2 after F1–F3; 59 Unit, 8 PackageProbe and regression controls passed per prior log review. [artifact 16415674835](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48568193963/artifacts/16415674835) identity was checked from GitHub metadata, not independently extracted. Preserve the original manifest for the original native run.
+- [PR #1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/1) merged at `333732e5116f5b8094c4149298aa79680ffbcba7`, with identical tree to the reviewed candidate. [main push run 48573216167](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48573216167): MAIN_CI_VERIFIED / PASS 2/2 at that separate SHA at closeout observation. See [WF-00 evidence](WF-00.md) for the acceptance and deferred platform coverage.

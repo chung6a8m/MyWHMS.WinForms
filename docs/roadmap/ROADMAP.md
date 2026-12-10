@@ -1,6 +1,6 @@
 ﻿# MyWHMS.WinForms roadmap
 
-Updated: 2026-12-10. WF-00 is published in PR #1 with passing native Windows CI; target-desktop/Designer/DPI qualification remains pending; [actual evidence](../acceptance/evidence/WF-00.md) records execution and remaining qualification. Other increments remain **PLANNED / NOT_VERIFIED**. G-FOUNDATION remains open until its applicable desktop/Designer observations are available. [Owner decisions](../decisions/OWNER_DECISIONS.md) control scope.
+Updated: 2026-12-10. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [main push run 48573216167](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48573216167): MAIN_CI_VERIFIED / PASS 2/2 at `333732e5116f5b8094c4149298aa79680ffbcba7`. The remaining foundation desktop/Designer/configuration observations are tracked in [WF-00 evidence](../acceptance/evidence/WF-00.md); carry them forward to WF-01 qualification before claiming G-FOUNDATION PASS. Other increments remain **PLANNED / NOT_VERIFIED**. [Owner decisions](../decisions/OWNER_DECISIONS.md) control scope.
 
 ## Delivery strategy
 
@@ -12,7 +12,7 @@ Session recovery, dirty guards, account binding and uncertain-command handling a
 
 | Increment | Dependencies | Concrete output | Acceptance focus | Status |
 | --- | --- | --- | --- | --- |
-| WF-00 — Foundation | Design baseline | SDK-style solution, exact compatible dependency/toolchain lock, Windows net48 x64 build/test path, deterministic configuration/bounded logging, packaged startup and Designer/Krypton/MVVM probes | WF-BASE; actual package graph, source-generator/runner and Windows proof | IMPLEMENTED / Windows CI PASS / desktop-Designer NOT_VERIFIED; [WF-00 evidence](../acceptance/evidence/WF-00.md) |
+| WF-00 — Foundation | Design baseline | SDK-style solution, exact compatible dependency/toolchain lock, Windows net48 x64 build/test path, deterministic configuration/bounded logging, packaged startup and Designer/Krypton/MVVM probes | WF-BASE; actual package graph, source-generator/runner and Windows proof | MERGED / OWNER_ACCEPTED / CLOSED (delivered scope); PR CI PASS; desktop-Designer NOT_VERIFIED; G-FOUNDATION OPEN; [WF-00 evidence](../acceptance/evidence/WF-00.md) |
 | WF-01 — Workbench and Design System | WF-00 | Default themed shell, Ribbon/shared commands, document tabs, controlled panel docking, DPI/font/layout catalogue and resettable user preferences | WF-UI and foundational WF-EDIT; RAM-only workspace state | PLANNED / NOT_VERIFIED |
 | WF-02 — Native backend integration | WF-00; uses WF-01 for UI session surface | Typed cookie/CSRF transport, account-bound session/context, permissions/warehouse refresh, structured errors, qualified lookup/file access and exact transport fixtures | WF-API, applicable WF-REC; no backend auth replacement | PLANNED / NOT_VERIFIED |
 | WF-03 — Purchasing master data | WF-01, WF-02 | Required product/UOM/supplier/warehouse/tax/settings views according to backend permissions, list-left/detail-right editors and authorized lookups | Applicable WF-UI/WF-EDIT/WF-API/WF-BIZ; inventory scope for shared vs warehouse-specific data | PLANNED / NOT_VERIFIED |
@@ -50,6 +50,6 @@ Keep one coordinated backend trial runtime and a bounded selected dataset for a 
 
 ## Implementation entry and future plans
 
-Start with [WF-00 detailed plan](../superpowers/plans/2026-12-10-wf-00-foundation.md). Subsequent detailed plans are written after relevant upstream qualification resolves actual APIs/toolchain constraints. Each must name planned files, concrete operations, behavior assertions, evidence paths and rollback/limitations relevant to its delta.
+WF-00 delivered scope is closed; WF-01 is the next planned increment. Historical implementation details remain in the [WF-00 detailed plan](../superpowers/plans/2026-12-10-wf-00-foundation.md). Subsequent detailed plans are written after relevant upstream qualification resolves actual APIs/toolchain constraints. Each must name planned files, concrete operations, behavior assertions, evidence paths and rollback/limitations relevant to its delta.
 
 The Owner authorized the design dossier and subsequently instructed implementation of WF-00. Merge, distribution and deployment follow the authorization actually given for each action and [development workflow](../engineering/DEVELOPMENT_WORKFLOW.md). Do not interpret this roadmap as blanket authorization for production writes or releases.
