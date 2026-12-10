@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Tên chứng từ</value></data>
+  <data name="Date" xml:space="preserve"><value>Ngày (dd/MM/yyyy)</value></data>
+  <data name="Id" xml:space="preserve"><value>Dòng</value></data>
+  <data name="Product" xml:space="preserve"><value>Sản phẩm</value></data>
+  <data name="Unit" xml:space="preserve"><value>Đơn vị tính</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Số lượng</value></data>
+  <data name="Price" xml:space="preserve"><value>Đơn giá</value></data>
+  <data name="Add" xml:space="preserve"><value>&amp;Thêm dòng</value></data>
+  <data name="Delete" xml:space="preserve"><value>&amp;Xóa dòng</value></data>
+  <data name="Save" xml:space="preserve"><value>&amp;Lưu mẫu</value></data>
+  <data name="Total" xml:space="preserve"><value>Tổng cộng  {0}</value></data>
+  <data name="Hint" xml:space="preserve"><value>Mẫu chỉ lưu trong RAM. Gõ để tìm, dùng ↑ ↓ và Enter để chọn, Esc để hủy.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Đã lưu mẫu trong RAM.</value></data>
+  <data name="TitleError" xml:space="preserve"><value>Nhập tên chứng từ.</value></data>
+  <data name="DateError" xml:space="preserve"><value>Nhập ngày hợp lệ theo mẫu dd/MM/yyyy.</value></data>
+  <data name="LinesError" xml:space="preserve"><value>Thêm ít nhất một dòng.</value></data>
+  <data name="ProductError" xml:space="preserve"><value>Chọn sản phẩm từ danh sách.</value></data>
+  <data name="UnitError" xml:space="preserve"><value>Chọn đơn vị tính từ danh sách.</value></data>
+  <data name="QuantityError" xml:space="preserve"><value>Nhập số lượng lớn hơn 0, tối đa 9 chữ số nguyên và 4 chữ số thập phân, dùng dấu phẩy.</value></data>
+  <data name="PriceError" xml:space="preserve"><value>Nhập đơn giá không âm, tối đa 9 chữ số nguyên và 4 chữ số thập phân, dùng dấu phẩy.</value></data>
+  <data name="Product1" xml:space="preserve"><value>SP01 · Gạo thơm</value></data>
+  <data name="Product2" xml:space="preserve"><value>SP02 · Cà phê</value></data>
+  <data name="Product3" xml:space="preserve"><value>SP03 · Trà xanh</value></data>
+  <data name="Unit101" xml:space="preserve"><value>kg · Ki-lô-gam</value></data>
+  <data name="Unit102" xml:space="preserve"><value>Túi</value></data>
+  <data name="Unit103" xml:space="preserve"><value>Hộp</value></data>
+  <data name="Seed1" xml:space="preserve"><value>Mẫu 01 · Hàng thực phẩm</value></data>
+  <data name="Seed2" xml:space="preserve"><value>Mẫu 02 · Đồ uống</value></data>
+  <data name="Limit" xml:space="preserve"><value>Mẫu cho phép tối đa 500 dòng.</value></data>
+  <data name="Summary" xml:space="preserve"><value>Cần sửa {0} mục. {1}</value></data>
+</root>

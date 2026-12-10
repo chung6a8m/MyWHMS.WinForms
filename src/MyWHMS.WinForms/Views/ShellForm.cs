@@ -1,0 +1,285 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using Krypton.Navigator;
+using Krypton.Ribbon;
+using Krypton.Toolkit;
+using Microsoft.Extensions.DependencyInjection;
+using MyWHMS.WinForms.Bootstrap;
+using MyWHMS.WinForms.ViewModels;
+using static MyWHMS.WinForms.Views.ShellText;
+
+namespace MyWHMS.WinForms.Views;
+
+internal sealed class ShellForm : AppForm
+{
+    private readonly Workspace workspace = new("catalogue", "local");
+    private readonly Dictionary<PageSession, (IServiceScope Scope, PageContent Content)> pages = new();
+    private readonly IServiceScopeFactory scopes;
+    private readonly ClientConfiguration configuration;
+    private readonly ClientTheme theme;
+    private readonly LayoutStore preferences;
+    private readonly NavigationPane navigation;
+    private readonly KryptonNavigator tabs = new() { Dock = DockStyle.Fill, Name = "workspace", AllowPageDrag = false };
+    private readonly KryptonLabel status = new() { Name = "shellStatus", AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(6) };
+    private readonly KryptonRibbonGroupButton save;
+    private readonly KryptonRibbonGroupButton close;
+    private Bootstrap.Layout layout;
+    private int draftNumber;
+    private bool disposing;
+    private PageSession? Active => tabs.SelectedPage?.Tag as PageSession;
+    private static Rectangle[] Screens => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
+
+    public ShellForm(IServiceScopeFactory scopes, ClientConfiguration configuration, ClientTheme theme, LayoutStore preferences)
+    {
+        this.scopes = scopes;
+        this.configuration = configuration;
+        this.theme = theme;
+        this.preferences = preferences;
+        layout = preferences.Load(out bool recovered);
+        theme.Apply(layout.Dark);
+        Text = T("Title");
+        StartPosition = FormStartPosition.Manual;
+        MinimumSize = new Size(900, 580);
+        AutoValidate = AutoValidate.EnableAllowFocusChange;
+        var host = new KryptonPanel { Dock = DockStyle.Fill, Name = "body" };
+        var surface = new KryptonPanel { Dock = DockStyle.Fill };
+        var rows = new TableLayoutPanel
+        {
+            BackColor = Color.Transparent, Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2
+        };
+        rows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        rows.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        rows.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        rows.Controls.Add(host, 0, 0);
+        rows.Controls.Add(status, 0, 1);
+        surface.Controls.Add(rows);
+        Controls.Add(surface);
+        var ribbon = new KryptonRibbon { Dock = DockStyle.Top, Name = "ribbon" };
+        ribbon.RibbonFileAppButton.AppButtonVisible = false;
+        ribbon.RibbonFileAppButton.FormCloseBoxVisible = true;
+        var home = new KryptonRibbonTab { Text = T("Home") };
+        ribbon.RibbonTabs.Add(home);
+        Controls.Add(ribbon);
+
+        KryptonRibbonGroupTriple Group(string key)
+        {
+            var group = new KryptonRibbonGroup { TextLine1 = T(key), DialogBoxLauncher = false };
+            var buttons = new KryptonRibbonGroupTriple { MaximumSize = GroupItemSize.Medium, MinimumSize = GroupItemSize.Medium };
+            group.Items.Add(buttons);
+            home.Groups.Add(group);
+            return buttons;
+        }
+        KryptonRibbonGroupButton Button(KryptonRibbonGroupTriple group, string key, Action action)
+        {
+            var button = new KryptonRibbonGroupButton
+            {
+                TextLine1 = T(key), ImageLarge = null, ImageSmall = null, ItemSizeMaximum = GroupItemSize.Medium
+            };
+            button.Click += (_, _) => action();
+            group.Items!.Add(button);
+            return button;
+        }
+        var browse = Group("Catalogue");
+        Button(browse, "Documents", () => Open("Documents"));
+        Button(browse, "Master", () => Open("Master"));
+        Button(browse, "Preview", Preview);
+        var edit = Group("Work");
+        Button(edit, "New", () => Open("New"));
+        save = Button(edit, "Save", SaveActive);
+        close = Button(edit, "Close", () => CloseTab(Active));
+        var view = Group("View");
+        Button(view, "Light", () => ApplyTheme(false));
+        Button(view, "Dark", () => ApplyTheme(true));
+        Button(view, "Panel", () => navigation!.Show());
+        var settings = Group("Navigation");
+        Button(settings, "LayoutSave", () => SaveLayout(true));
+        Button(settings, "Reset", ResetLayout);
+
+        tabs.Button.CloseButtonAction = CloseButtonAction.None;
+        tabs.Button.CloseButtonDisplay = ButtonDisplay.ShowEnabled;
+        tabs.CloseAction += (_, e) =>
+        {
+            e.Action = CloseButtonAction.None;
+            if (e.Item?.Tag is PageSession target)
+                BeginInvoke(new Action(() => CloseTab(target)));
+        };
+        tabs.SelectedPageChanged += (_, _) => UpdateCommands();
+        host.Controls.Add(tabs);
+        navigation = new NavigationPane(this, host, Open);
+        Load += (_, _) =>
+        {
+            var screens = Screens;
+            MinimumSize = new Size(Math.Min(MinimumSize.Width, Screen.PrimaryScreen.WorkingArea.Width),
+                Math.Min(MinimumSize.Height, Screen.PrimaryScreen.WorkingArea.Height));
+            Bounds = Bootstrap.Layout.Visible(layout.Window, screens, MinimumSize);
+            navigation.Restore(layout, screens);
+            Open("Documents");
+            if (recovered) status.Text = T("Recovered");
+        };
+    }
+
+    private void Preview()
+    {
+        using var preview = new WorkbenchForm(new FoundationPreviewViewModel(), configuration);
+        preview.ShowDialog(this);
+    }
+
+    private void ApplyTheme(bool dark)
+    {
+        layout.Dark = dark;
+        theme.Apply(dark);
+        foreach (var tree in Controls.Find("navigationTree", true).OfType<KryptonTreeView>())
+            tree.ExpandAll();
+    }
+
+    private void ResetLayout()
+    {
+        layout = new Bootstrap.Layout();
+        ApplyTheme(false);
+        WindowState = FormWindowState.Normal;
+        Bounds = Bootstrap.Layout.Visible(layout.Window, Screens, MinimumSize);
+        navigation.Restore(layout, Screens);
+        SaveLayout(true);
+    }
+
+    private void SaveLayout(bool showResult)
+    {
+        layout.Window = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        navigation.Capture(layout);
+        bool saved = preferences.Save(layout);
+        if (showResult) status.Text = T(saved ? "Saved" : "StorageError");
+    }
+
+    private void Open(string key)
+    {
+        if (key == "New") OpenDocument(null);
+        else ShowPage(workspace.Open(key, 0), T(key));
+    }
+
+    private void OpenDocument(int? id)
+    {
+        ShowPage(workspace.Open("Document", id), id.HasValue ? T("Document", id.Value) : T("Draft", ++draftNumber));
+    }
+
+    private void ShowPage(PageSession page, string caption)
+    {
+        if (!pages.TryGetValue(page, out var entry))
+        {
+            var scope = scopes.CreateScope();
+            try
+            {
+                var content = scope.ServiceProvider.GetRequiredService<PageContent>();
+                content.Initialize(page, caption, id => OpenDocument(id), () => Resolve(new[] { page }),
+                    SaveActive, (_, _) => Changed(page));
+                entry = (scope, content);
+                pages.Add(page, entry);
+                content.RefreshState(page);
+                tabs.Pages.Add(content.Tab);
+            }
+            catch
+            {
+                pages.Remove(page);
+                workspace.Close(page);
+                scope.Dispose();
+                throw;
+            }
+        }
+        tabs.SelectedPage = entry.Content.Tab;
+        UpdateCommands();
+    }
+
+    private void Changed(PageSession page)
+    {
+        if (disposing || !pages.TryGetValue(page, out var entry)) return;
+        if (entry.Content.View is DocumentView document && document.DocumentId is int id && !document.IsDirty)
+        {
+            if (page.Id == null && !workspace.Promote(page, id))
+            {
+                page.Suspended = true;
+                status.Text = T("Conflict");
+            }
+            foreach (var list in pages.Values.Select(p => p.Content.View).OfType<RecordList>())
+                list.Reload(list.Current ?? id);
+        }
+        entry.Content.RefreshState(page);
+        UpdateCommands();
+    }
+
+    private void UpdateCommands()
+    {
+        if (disposing) return;
+        save.Enabled = Active?.CanSave == true;
+        close.Enabled = Active != null;
+        var state = Active?.Blocked == true ? "Blocked" : Active?.CanSave == true ? "Dirty" : "Ready";
+        status.Text = T("Status", tabs.SelectedPage?.Text ?? T("Home"), T(state), T("Notice"));
+    }
+
+    private void SaveActive()
+    {
+        if (Active is { CanSave: true } page) page.Editor!.TrySave();
+    }
+
+    private bool Resolve(IEnumerable<PageSession> targets)
+    {
+        var failed = CloseGuard.Resolve(targets, dirty =>
+        {
+            using var prompt = new CloseDialog(string.Join(Environment.NewLine, dirty.Select(p => pages[p].Content.Tab.Text)));
+            return prompt.Ask(this);
+        }, page => tabs.SelectedPage = pages[page].Content.Tab);
+        if (failed == null) return true;
+        tabs.SelectedPage = pages[failed].Content.Tab;
+        UpdateCommands();
+        return false;
+    }
+
+    private void CloseTab(PageSession? page)
+    {
+        if (disposing || page == null || !pages.ContainsKey(page) || !Resolve(new[] { page })) return;
+        Release(page);
+        UpdateCommands();
+    }
+
+    private void Release(PageSession page)
+    {
+        var entry = pages[page];
+        pages.Remove(page);
+        workspace.Close(page);
+        tabs.Pages.Remove(entry.Content.Tab);
+        entry.Scope.Dispose();
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        switch (keyData)
+        {
+            case Keys.Control | Keys.N: Open("New"); return true;
+            case Keys.Control | Keys.S: SaveActive(); return true;
+            case Keys.Control | Keys.W:
+            case Keys.Control | Keys.F4: CloseTab(Active); return true;
+            default: return base.ProcessCmdKey(ref msg, keyData);
+        }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.Cancel || disposing) return;
+        e.Cancel = !Resolve(workspace.Pages);
+        if (!e.Cancel) SaveLayout(false);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !this.disposing)
+        {
+            this.disposing = true;
+            foreach (var page in workspace.Pages.ToArray()) Release(page);
+            workspace.Dispose();
+            navigation?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

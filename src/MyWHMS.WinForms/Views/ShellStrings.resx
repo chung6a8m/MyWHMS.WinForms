@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>MyWHMS  •  Không gian làm việc</value></data>
+  <data name="Home" xml:space="preserve"><value>Trang chính</value></data>
+  <data name="Navigation" xml:space="preserve"><value>Điều hướng</value></data>
+  <data name="Documents" xml:space="preserve"><value>Danh sách chứng từ</value></data>
+  <data name="Master" xml:space="preserve"><value>Danh mục kho</value></data>
+  <data name="Catalogue" xml:space="preserve"><value>Dữ liệu mẫu</value></data>
+  <data name="Work" xml:space="preserve"><value>Chứng từ</value></data>
+  <data name="View" xml:space="preserve"><value>Giao diện</value></data>
+  <data name="New" xml:space="preserve"><value>Tạo mới</value></data>
+  <data name="Open" xml:space="preserve"><value>Mở chứng từ</value></data>
+  <data name="Save" xml:space="preserve"><value>Lưu mẫu</value></data>
+  <data name="Close" xml:space="preserve"><value>Đóng thẻ</value></data>
+  <data name="Light" xml:space="preserve"><value>Giao diện sáng</value></data>
+  <data name="Dark" xml:space="preserve"><value>Giao diện tối</value></data>
+  <data name="Reset" xml:space="preserve"><value>Đặt lại bố cục</value></data>
+  <data name="Panel" xml:space="preserve"><value>Hiện điều hướng</value></data>
+  <data name="Preview" xml:space="preserve"><value>Mẫu điều khiển</value></data>
+  <data name="LayoutSave" xml:space="preserve"><value>Lưu bố cục</value></data>
+  <data name="Saved" xml:space="preserve"><value>Đã lưu bố cục.</value></data>
+  <data name="StorageError" xml:space="preserve"><value>Không thể lưu bố cục. Kiểm tra quyền ghi thư mục người dùng.</value></data>
+  <data name="Recovered" xml:space="preserve"><value>Bố cục không hợp lệ. Đã dùng bố cục mặc định.</value></data>
+  <data name="Notice" xml:space="preserve"><value>Chế độ mẫu • Chỉ lưu trong bộ nhớ đến khi thoát</value></data>
+  <data name="Dirty" xml:space="preserve"><value>Chưa lưu</value></data>
+  <data name="Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="Blocked" xml:space="preserve"><value>Đang xử lý hoặc chờ xác minh. Chưa thể lưu hay đóng thẻ này.</value></data>
+  <data name="Draft" xml:space="preserve"><value>Phiếu mới {0}</value></data>
+  <data name="Document" xml:space="preserve"><value>Chứng từ #{0}</value></data>
+  <data name="Conflict" xml:space="preserve"><value>Mã chứng từ đã mở ở thẻ khác. Hãy kiểm tra lại trước khi đóng.</value></data>
+  <data name="PromptTitle" xml:space="preserve"><value>Thay đổi chưa lưu</value></data>
+  <data name="Prompt" xml:space="preserve"><value>Lưu thay đổi của các thẻ sau vào bộ nhớ cho phiên này?</value></data>
+  <data name="Discard" xml:space="preserve"><value>Bỏ thay đổi</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="SaveChoice" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Number" xml:space="preserve"><value>Mã</value></data>
+  <data name="Name" xml:space="preserve"><value>Tên chứng từ</value></data>
+  <data name="Warehouse" xml:space="preserve"><value>Tên kho</value></data>
+  <data name="Search" xml:space="preserve"><value>Tìm theo mã hoặc tên</value></data>
+  <data name="MasterHeading" xml:space="preserve"><value>Thông tin kho</value></data>
+  <data name="MasterError" xml:space="preserve"><value>Nhập tên kho trước khi lưu.</value></data>
+  <data name="Code" xml:space="preserve"><value>Mã kho</value></data>
+  <data name="Warehouse1" xml:space="preserve"><value>Kho trung tâm</value></data>
+  <data name="Warehouse2" xml:space="preserve"><value>Kho thành phẩm</value></data>
+  <data name="Warehouse3" xml:space="preserve"><value>Kho nguyên liệu</value></data>
+  <data name="MasterFields" xml:space="preserve"><value>Tên kho|Địa chỉ nhận hàng|Phường / xã|Tỉnh / thành phố|Khu vực tiếp nhận|Khu vực kiểm tra chất lượng|Vị trí lưu hàng tạm thời|Người phụ trách|Điện thoại liên hệ|Giờ nhận hàng|Ghi chú giao nhận|Hướng dẫn kiểm đếm|Yêu cầu về bảo quản|Hướng dẫn xử lý hàng trả lại</value></data>
+  <data name="DocumentHint" xml:space="preserve"><value>Nhấn Enter hoặc nhấp đúp để mở chứng từ. Ctrl+N tạo phiếu mới.</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Không có kết quả.</value></data>
+  <data name="Status" xml:space="preserve"><value>{0}   •   {1}     |     {2}</value></data>
+  <data name="Selection" xml:space="preserve"><value>Kho đang chỉnh sửa</value></data>
+  <data name="PanelHint" xml:space="preserve"><value>Mở danh sách hoặc tạo chứng từ bằng Ctrl+N.</value></data>
+  <data name="More" xml:space="preserve"><value>… và {0} thẻ khác</value></data>
+  <data name="MasterSaved" xml:space="preserve"><value>Đã lưu trong phiên.</value></data>
+  <data name="NoServer" xml:space="preserve"><value>Chưa cấu hình máy chủ</value></data>
+  <data name="Configured" xml:space="preserve"><value>Đã cấu hình máy chủ • Chưa kết nối</value></data>
+</root>

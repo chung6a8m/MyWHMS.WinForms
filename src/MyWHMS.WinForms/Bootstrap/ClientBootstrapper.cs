@@ -23,8 +23,12 @@ public sealed class ClientBootstrapper : IDisposable
 
             var registrations = new ServiceCollection();
             registrations.AddSingleton(configuration);
-            registrations.AddSingleton<FoundationPreviewViewModel>();
-            registrations.AddSingleton<WorkbenchForm>();
+            registrations.AddSingleton(theme);
+            registrations.AddSingleton(new LayoutStore(userDataDirectory));
+            registrations.AddSingleton<DocumentCatalog>();
+            registrations.AddSingleton(new MasterCatalog(ShellText.T("Warehouse1"), ShellText.T("Warehouse2"), ShellText.T("Warehouse3")));
+            registrations.AddScoped<PageContent>();
+            registrations.AddSingleton<ShellForm>();
             services = registrations.BuildServiceProvider();
         }
         catch (ClientConfigurationException)
@@ -53,7 +57,7 @@ public sealed class ClientBootstrapper : IDisposable
         try
         {
             logging.Write(ClientLogEvent.Startup);
-            Application.Run(services.GetRequiredService<WorkbenchForm>());
+            Application.Run(services.GetRequiredService<ShellForm>());
         }
         catch (Exception)
         {
