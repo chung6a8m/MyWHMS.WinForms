@@ -1,6 +1,6 @@
 ﻿# MyWHMS.WinForms agent instructions
 
-Read [docs/INDEX.md](docs/INDEX.md), [Owner decisions](docs/decisions/OWNER_DECISIONS.md), the [client design](docs/superpowers/specs/2026-12-10-client-design.md), [roadmap](docs/roadmap/ROADMAP.md), [acceptance](docs/acceptance/ACCEPTANCE.md), and the relevant feature contracts before work. Owner instructions control scope. WF-00 introduces the foundation executable, scripts and Windows CI. Read [WF-00 evidence](docs/acceptance/evidence/WF-00.md) and the [toolchain record](docs/engineering/WF-00-TOOLCHAIN.md) for current execution identities and limits; later feature increments remain planned.
+Read [docs/INDEX.md](docs/INDEX.md), [Owner decisions](docs/decisions/OWNER_DECISIONS.md), the [client design](docs/superpowers/specs/2026-12-10-client-design.md), [roadmap](docs/roadmap/ROADMAP.md), [acceptance](docs/acceptance/ACCEPTANCE.md), and the relevant feature contracts before work. Owner instructions control scope. WF-00 introduces the foundation executable, scripts and Windows CI. Read [WF-00 evidence](docs/acceptance/evidence/WF-00.md) and the [toolchain record](docs/engineering/WF-00-TOOLCHAIN.md) for foundation execution identities and limits. [WF-01 evidence](docs/acceptance/evidence/WF-01.md) records the merged, Owner-accepted local workbench catalogue and remaining qualification. WF-02 onward remain planned; read the current roadmap and evidence before claiming any gate PASS.
 
 ## Binding product choices
 

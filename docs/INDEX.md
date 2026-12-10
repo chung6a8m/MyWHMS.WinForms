@@ -1,6 +1,6 @@
 ﻿# Documentation index
 
-Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; WF-01 adds the executable sample workbench. WF-02 onward remain planned.
+Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; WF-01 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-01 evidence](acceptance/evidence/WF-01.md) records the workbench, final PR and main CI, and open qualifications. G-WORKBENCH, G-EDITOR and G-RECOVERY remain OPEN. WF-02 is next; WF-02 onward remain planned.
 
 ## Decisions and design
 
