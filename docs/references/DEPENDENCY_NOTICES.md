@@ -28,7 +28,6 @@ Generated from the two actual NuGet lockfiles and restored package nuspecs on 20
 | [Microsoft.Extensions.FileSystemGlobbing](https://www.nuget.org/packages/Microsoft.Extensions.FileSystemGlobbing/10.0.16) | 10.0.16 | MIT | Application closure |
 | [Microsoft.Extensions.Primitives](https://www.nuget.org/packages/Microsoft.Extensions.Primitives/10.0.16) | 10.0.16 | MIT | Application closure |
 | [Microsoft.NET.Test.Sdk](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk/17.14.1) | 17.14.1 | MIT | Build/test only |
-| [Microsoft.NETFramework.ReferenceAssemblies](https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies/1.0.3) | 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE | Build/test only |
 | [Microsoft.NETFramework.ReferenceAssemblies.net48](https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net48/1.0.3) | 1.0.3 | https://github.com/Microsoft/dotnet/blob/master/LICENSE | Build/test only |
 | [Microsoft.TestPlatform.ObjectModel](https://www.nuget.org/packages/Microsoft.TestPlatform.ObjectModel/17.13.0) | 17.13.0 | MIT | Build/test only |
 | [Microsoft.Win32.Registry](https://www.nuget.org/packages/Microsoft.Win32.Registry/5.0.0) | 5.0.0 | MIT | Build/test only |

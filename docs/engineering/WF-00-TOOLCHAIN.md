@@ -6,7 +6,7 @@ Status: implementation candidate. Actual executed results and immutable tested i
 
 | Input | Selected value / meaning |
 | --- | --- |
-| Application / tests | SDK-style C#, .NET Framework 4.8 (`net48`), `x64`, C# 12.0, nullable analysis |
+| Application / tests | SDK-style C#, .NET Framework 4.8 (`net48`), `x64`, explicit `win-x64` RID, C# 12.0, nullable analysis |
 | SDK | `10.0.116`, exact `global.json`, roll-forward disabled |
 | CLI MSBuild | SDK-supplied MSBuild `18.0.38+70751fcf8` observed in Linux SDK; Windows receipt records actual version |
 | Intended IDE | Visual Studio 2022 17.14 with .NET desktop development and .NET Framework 4.8 Developer Pack; Designer remains separately unverified |
@@ -24,6 +24,8 @@ Status: implementation candidate. Actual executed results and immutable tested i
 | CI image | `windows-2022`; exact image, OS, Framework release, SDK, compiler and installed VS captured during execution |
 
 The SDK targets the client down to `net48`; this is not a change to the application runtime and is not inherited from the backend. [Microsoft's SDK/MSBuild matrix](https://learn.microsoft.com/en-us/dotnet/core/porting/versioning-sdk-msbuild-vs) lists 10.0.100 with minimum VS/MSBuild 17.14 for down-level targeting; later 10.0 feature bands require VS18. The 10.0.1xx choice is the narrow compatibility candidate for the intended VS2022 setup, whose actual Designer must be checked on the laptop. SDK CLI MSBuild and Visual Studio MSBuild are different tools; the recorded CLI build does not pretend it ran the IDE compiler. Official SDK metadata: [10.0 releases](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json).
+
+The restore graph is independent of the build host: `RuntimeIdentifier=win-x64` is explicit, and `AutomaticallyUseReferenceAssemblyPackages=false` suppresses the SDK's installed-pack-dependent umbrella injection. Both projects keep their exact, build-only `Microsoft.NETFramework.ReferenceAssemblies.net48` reference, whose imported targets supply the targeting pack. This fixes the first Windows CI restore failure, which exposed defaults different from Linux; locked mode stays enabled for qualification.
 
 Central PackageVersion values use exact NuGet ranges, and both real generated `packages.lock.json` files are committed. Transitive packages need not share major versions: MiniExcel 2.0.1 resolves Microsoft.Bcl.AsyncInterfaces / Memory 11.0.0. Do not manually edit the lock or delete transitive assemblies. The System.Resources.Extensions **assembly** version is 9.0.0.10, distinct from its package version; automatic binding redirects are copied to the stage.
 
