@@ -11,6 +11,10 @@ The no-argument application opens the catalogue in Vietnamese. Use the [build an
 5. Open **Danh mục kho**. Edit the long form on the right and switch rows on the left. Cancel to keep the old selection. A filtered-out row can temporarily be included to restore the original selection. Saving updates only the chosen warehouse. Use the scrollbar without losing access to Save.
 6. Change the palette, move the navigation panel, pin or auto-hide it, or float it. **Hiện điều hướng** pins an auto-hidden panel back into view. Use **Lưu bố cục** or normal exit. Restart and verify window/panel placement and theme. **Đặt lại bố cục** restores the default without closing editors. The Ribbon also opens the WF-00 control preview via **Mẫu điều khiển**.
 
+## Local binding trial
+
+Open **Binding WinForms** in **Binding mẫu**. Edit **Nội dung**, then load sample A with **Tải mẫu** on the page or Ribbon. Start a load and select **Hủy tải** while it runs. Choose B for a controlled error and try loading again. The tab keeps the input in memory. Switching away disconnects the Ribbon action until the trial tab is active again. See [WF-01A qualification and comparison](../acceptance/evidence/WF-01A.md).
+
 ## Implementation and qualification
 
 - The host embeds the executable catalogue to exercise the same theme, lifecycle, command routing and deployment as the eventual business pages. The old WorkbenchForm remains the Designer sample. ShellForm owns the runtime composition. A central KryptonNavigator uses fixed document tabs. KryptonDockingManager only manages the registered navigation panel, so auxiliary docking cannot detach or close an editor.

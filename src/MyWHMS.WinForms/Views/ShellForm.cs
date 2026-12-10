@@ -26,6 +26,7 @@ internal sealed class ShellForm : AppForm
     private readonly KryptonLabel status = new() { Name = "shellStatus", AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(6) };
     private readonly KryptonRibbonGroupButton save;
     private readonly KryptonRibbonGroupButton close;
+    private readonly KryptonRibbonGroupButton bindingLoad;
     private Bootstrap.Layout layout;
     private int draftNumber;
     private bool disposing;
@@ -94,6 +95,14 @@ internal sealed class ShellForm : AppForm
         Button(view, "Light", () => ApplyTheme(false));
         Button(view, "Dark", () => ApplyTheme(true));
         Button(view, "Panel", () => navigation!.Show());
+        var binding = Group("BindingTrial");
+        Button(binding, "BindingNative", () => Open("BindingNative"));
+        bindingLoad = new KryptonRibbonGroupButton
+        {
+            TextLine1 = T("BindingRibbonLoad"), ImageLarge = null, ImageSmall = null,
+            ItemSizeMaximum = GroupItemSize.Medium, Enabled = false
+        };
+        binding.Items!.Add(bindingLoad);
         var settings = Group("Navigation");
         Button(settings, "LayoutSave", () => SaveLayout(true));
         Button(settings, "Reset", ResetLayout);
@@ -213,6 +222,11 @@ internal sealed class ShellForm : AppForm
         if (disposing) return;
         save.Enabled = Active?.CanSave == true;
         close.Enabled = Active != null;
+        var trial = Active != null && pages.TryGetValue(Active, out var entry)
+            ? entry.Content.View as BindingPreviewView
+            : null;
+        bindingLoad.KryptonCommand = trial?.LoadUiCommand;
+        bindingLoad.Enabled = trial != null;
         var state = Active?.Blocked == true ? "Blocked" : Active?.CanSave == true ? "Dirty" : "Ready";
         status.Text = T("Status", tabs.SelectedPage?.Text ?? T("Home"), T(state), T("Notice"));
     }
@@ -245,6 +259,11 @@ internal sealed class ShellForm : AppForm
     private void Release(PageSession page)
     {
         var entry = pages[page];
+        if (entry.Content.View is BindingPreviewView trial && bindingLoad.KryptonCommand == trial.LoadUiCommand)
+        {
+            bindingLoad.KryptonCommand = null;
+            bindingLoad.Enabled = false;
+        }
         pages.Remove(page);
         workspace.Close(page);
         tabs.Pages.Remove(entry.Content.Tab);

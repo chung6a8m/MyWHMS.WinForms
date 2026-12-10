@@ -56,4 +56,7 @@
   <data name="WindowLocation" xml:space="preserve"><value>Vị trí cửa sổ</value></data>
   <data name="Hide" xml:space="preserve"><value>Ẩn</value></data>
   <data name="CloseWindow" xml:space="preserve"><value>Đóng</value></data>
+  <data name="BindingTrial" xml:space="preserve"><value>Binding mẫu</value></data>
+  <data name="BindingNative" xml:space="preserve"><value>Binding WinForms</value></data>
+  <data name="BindingRibbonLoad" xml:space="preserve"><value>Tải mẫu</value></data>
 </root>

@@ -22,7 +22,9 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
         {
             "Documents" => new RecordList(() => documents.Documents, open),
             "Master" => new MasterView(masters, canLeave, save),
-            _ => new DocumentView(documents, session.Id, save)
+            "BindingNative" => new BindingPreviewView(session),
+            "Document" => new DocumentView(documents, session.Id, save),
+            _ => throw new ArgumentOutOfRangeException(nameof(session), session.Kind, "Unknown page kind.")
         };
         if (View is IEditorView editor)
         {

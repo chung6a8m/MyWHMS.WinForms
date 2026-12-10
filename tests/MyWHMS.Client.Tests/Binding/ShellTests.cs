@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Krypton.Ribbon;
 using Krypton.Navigator;
@@ -170,8 +171,58 @@ public sealed class ShellTests
         });
     }
 
-    internal static void RunShell(Action<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>> inspect)
+    [Fact]
+    public void AwaitedStaFailureReachesTheRunner()
     {
+        var expected = new InvalidOperationException("failure after await");
+        var actual = Assert.Throws<InvalidOperationException>(() => RunShellAsync(async (_, _, _, _) =>
+        {
+            await Task.Yield();
+            throw expected;
+        }));
+        Assert.Same(expected, actual);
+    }
+
+    [Fact]
+    public void PendingStaCallbackTimeoutDisposesFixtureAndExitsThread()
+    {
+        var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Form? fixture = null;
+        Thread? sta = null;
+        Assert.Throws<TimeoutException>(() => RunShellAsync(async (form, _, _, _) =>
+        {
+            fixture = form;
+            sta = Thread.CurrentThread;
+            await pending.Task;
+        }, TimeSpan.FromSeconds(2)));
+        Assert.True(fixture?.IsDisposed);
+        Assert.False(sta?.IsAlive);
+        pending.SetResult(true);
+    }
+
+    [Fact]
+    public void ClosingShellBeforeAwaitedInspectionCompletesFailsTheHarness()
+    {
+        var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Assert.Throws<InvalidOperationException>(() => RunShellAsync(async (form, _, _, _) =>
+        {
+            form.Close();
+            await pending.Task;
+        }));
+    }
+
+    internal static void RunShell(Action<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>> inspect) =>
+        RunShellAsync((form, root, tabs, button) =>
+        {
+            inspect(form, root, tabs, button);
+            return Task.CompletedTask;
+        });
+
+    internal static void RunShellAsync(
+        Func<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>, Task> inspect,
+        TimeSpan? timeout = null)
+    {
+        var bound = timeout ?? TimeSpan.FromSeconds(30);
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -181,37 +232,87 @@ public sealed class ShellTests
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, true);
                 Application.EnableVisualStyles();
                 using var client = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, root);
-                void Inspect(object? sender, EventArgs e)
+                using var timer = new System.Windows.Forms.Timer { Interval = (int)bound.TotalMilliseconds };
+                bool finished = false;
+                ShellForm? fixture = null;
+
+                void Finish(Exception? error)
+                {
+                    if (finished) return;
+                    finished = true;
+                    timer.Stop();
+                    Application.Idle -= Inspect;
+                    failure = error;
+                    if (failure == null)
+                    {
+                        try
+                        {
+                            fixture!.Close();
+                            if (!fixture.IsDisposed)
+                                throw new InvalidOperationException("Workbench did not close after inspection.");
+                        }
+                        catch (Exception closeError) { failure = closeError; }
+                    }
+
+                    if (failure != null)
+                    {
+                        try { (fixture ?? Application.OpenForms.OfType<ShellForm>().SingleOrDefault())?.Dispose(); }
+                        finally { Application.ExitThread(); }
+                    }
+                }
+
+                async void Inspect(object? sender, EventArgs e)
                 {
                     Application.Idle -= Inspect;
-                    var shell = Application.OpenForms.OfType<ShellForm>().Single();
                     try
                     {
-                        var ribbon = Assert.Single(shell.Controls.OfType<KryptonRibbon>());
-                        Assert.Single(shell.Controls.Find("navigationTree", true));
-                        var tabs = Assert.IsType<KryptonNavigator>(Assert.Single(shell.Controls.Find("workspace", true)));
-                        KryptonRibbonGroupButton Button(string key) => ribbon.RibbonTabs[0].Groups
-                            .Cast<KryptonRibbonGroup>().SelectMany(g => g.Items.Cast<KryptonRibbonGroupTriple>())
-                            .SelectMany(g => g.Items!.Cast<KryptonRibbonGroupButton>()).Single(b => b.TextLine1 == T(key));
+                        fixture = Application.OpenForms.OfType<ShellForm>().Single();
+                        var ribbon = Assert.Single(fixture.Controls.OfType<KryptonRibbon>());
+                        Assert.Single(fixture.Controls.Find("navigationTree", true));
+                        var tabs = Assert.IsType<KryptonNavigator>(Assert.Single(fixture.Controls.Find("workspace", true)));
+                        KryptonRibbonGroupButton Button(string key)
+                        {
+                            if (finished || fixture.IsDisposed)
+                                throw new ObjectDisposedException(nameof(ShellForm));
+                            return ribbon.RibbonTabs[0].Groups.Cast<KryptonRibbonGroup>()
+                                .SelectMany(g => g.Items.Cast<KryptonRibbonGroupTriple>())
+                                .SelectMany(g => g.Items!.Cast<KryptonRibbonGroupButton>())
+                                .Single(b => b.TextLine1 == T(key));
+                        }
 
-                        inspect(shell, root, tabs, Button);
+                        await inspect(fixture, root, tabs, Button);
+                        Finish(null);
                     }
-                    catch (Exception ex) { failure = ex; }
-                    finally { if (failure != null) { shell.Dispose(); Application.ExitThread(); } else shell.Close(); }
+                    catch (Exception ex) { Finish(ex); }
                 }
+
+                timer.Tick += (_, _) => Finish(new TimeoutException($"Workbench inspection exceeded {bound}."));
                 Application.Idle += Inspect;
-                try { client.Run(); }
-                finally { Application.Idle -= Inspect; }
+                timer.Start();
+                try
+                {
+                    client.Run();
+                    if (!finished)
+                        throw new InvalidOperationException("Workbench exited before the inspection task completed.");
+                }
+                finally
+                {
+                    finished = true;
+                    timer.Stop();
+                    Application.Idle -= Inspect;
+                }
             }
-            catch (Exception ex) { failure = ex; }
+            catch (Exception ex) { failure ??= ex; }
             finally
             {
-                if (Directory.Exists(root)) Directory.Delete(root, true);
+                try { if (Directory.Exists(root)) Directory.Delete(root, true); }
+                catch (Exception ex) { failure ??= ex; }
             }
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "Workbench did not close.");
+        Assert.True(thread.Join(bound + TimeSpan.FromSeconds(5)),
+            "Workbench STA did not exit within the inspection and cleanup allowance. Its message pump may be blocked.");
         if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }
