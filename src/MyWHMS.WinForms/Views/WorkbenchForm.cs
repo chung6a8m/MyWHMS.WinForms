@@ -15,6 +15,16 @@ public partial class WorkbenchForm : AppForm
     public WorkbenchForm()
     {
         InitializeComponent();
+
+        // The localization serializer captures default row styles along with the text.
+        // Reset them so the rows inherit the current list font and colors.
+        foreach (ListViewItem item in sampleList.Items)
+        {
+            foreach (ListViewItem.ListViewSubItem subItem in item.SubItems)
+            {
+                subItem.ResetStyle();
+            }
+        }
     }
 
     public WorkbenchForm(FoundationPreviewViewModel viewModel, ClientConfiguration configuration)

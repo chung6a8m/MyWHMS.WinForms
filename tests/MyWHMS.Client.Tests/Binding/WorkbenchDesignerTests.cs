@@ -23,6 +23,17 @@ public sealed class WorkbenchDesignerTests
         ShellTests.RunShell((shell, root, _, _) =>
         {
             using var designer = new WorkbenchForm();
+            var list = Control<KryptonListView>(designer, "sampleList");
+            foreach (ListViewItem row in list.Items)
+            {
+                foreach (ListViewItem.ListViewSubItem cell in row.SubItems)
+                {
+                    Assert.Equal(list.ListView.Font, cell.Font);
+                    Assert.Equal(list.ListView.ForeColor, cell.ForeColor);
+                    Assert.Equal(list.ListView.BackColor, cell.BackColor);
+                }
+            }
+
             designer.Show(shell);
             AssertPreview(designer, Unconfigured);
             Assert.False(Control<KryptonButton>(designer, "resetButton").Enabled);
