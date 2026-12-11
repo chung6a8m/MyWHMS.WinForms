@@ -38,7 +38,7 @@ public sealed class ShellTests
             pane.Capture(captured);
             if (mode != "hidden")
             {
-                var owner = mode == "floating" ? Application.OpenForms.Cast<Form>().Single(form =>
+                Control owner = mode == "floating" ? Application.OpenForms.Cast<Form>().Single(form =>
                     form != shell && form.Controls.Find("navigationTree", true).Length == 1) : host;
                 var current = Assert.IsType<KryptonTreeView>(Assert.Single(owner.Controls.Find("navigationTree", true)));
                 Assert.Equal("Catalogue", current.Nodes[0].ImageKey);
