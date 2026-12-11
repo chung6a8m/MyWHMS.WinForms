@@ -24,8 +24,8 @@ internal static class InstalledWorkbenchInput
             Assert.True(GetWindowRect(window, out var bounds));
             return (Window: window, Bounds: bounds);
         }).Where(entry => entry.Bounds.Right > entry.Bounds.Left && entry.Bounds.Bottom > entry.Bounds.Top)
-            .GroupBy(entry => (GetParent(entry.Window), entry.Bounds.Top, entry.Bounds.Bottom))
-            .Where(group => group.Count() == 3));
+            .GroupBy(entry => (GetParent(entry.Window), entry.Bounds.Top, entry.Bounds.Bottom)),
+            group => group.Count() == 3);
         var discard = row.OrderBy(entry => entry.Bounds.Left).ElementAt(1);
         var clickPoint = new IntPtr(((discard.Bounds.Bottom - discard.Bounds.Top) / 2 << 16)
             | (discard.Bounds.Right - discard.Bounds.Left) / 2);
