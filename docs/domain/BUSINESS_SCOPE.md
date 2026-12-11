@@ -70,7 +70,7 @@ Every row starts **PLANNED / NOT_VERIFIED**. At implementation entry, expand the
 
 ## Coverage tracking rule
 
-[WF-09 coverage ledger and evidence](../acceptance/evidence/WF-09.md#coverage-ledger) records the current desktop entry points, permissions, endpoint contracts and outstanding first-party surfaces for reporting, administration and support.
+[WF-09 coverage ledger and evidence](../acceptance/evidence/WF-09.md#coverage-ledger) records the current desktop entry points, permissions, endpoint contracts and outstanding first-party surfaces for reporting, administration and support. [WF-09 closeout](../acceptance/evidence/WF-09.md#closeout--2026-12-11-asiabangkok) records the Owner-accepted delivered scope; it is not a claim of full client parity.
 
 For each delivered feature record: endpoint/page reference, request/response contract, functional permission, warehouse/ownership scope, concurrency/command identity, desktop entry point, validation, print/export/download path if applicable, acceptance IDs and tested client/backend SHAs. Mark a feature `BLOCKED` if a required authorized JSON/file interface is absent. A web-only fallback can be a documented interim limitation, but is not final full-client acceptance.
 
