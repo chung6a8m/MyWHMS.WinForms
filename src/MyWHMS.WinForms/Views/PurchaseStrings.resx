@@ -1,0 +1,104 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PurchaseMenu" xml:space="preserve"><value>Mua hàng và tồn kho</value></data>
+  <data name="PurchaseOrderList" xml:space="preserve"><value>Đơn mua hàng</value></data>
+  <data name="PurchaseReceiptList" xml:space="preserve"><value>Phiếu nhập hàng</value></data>
+  <data name="PurchaseInventory" xml:space="preserve"><value>Tra cứu tồn kho</value></data>
+  <data name="PurchaseOrderEditor" xml:space="preserve"><value>Đơn mua hàng</value></data>
+  <data name="PurchaseReceiptEditor" xml:space="preserve"><value>Phiếu nhập hàng</value></data>
+  <data name="PurchaseTab" xml:space="preserve"><value>{0}</value></data>
+  <data name="PurchaseDraftTab" xml:space="preserve"><value>{0} · nháp {1}</value></data>
+  <data name="PurchaseOpen" xml:space="preserve"><value>Mở chứng từ</value></data>
+  <data name="PurchaseDate" xml:space="preserve"><value>Ngày chứng từ</value></data>
+  <data name="PurchaseState" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="PurchaseRowRange" xml:space="preserve"><value>Dòng {0}–{1}</value></data>
+  <data name="PurchaseStateDraft" xml:space="preserve"><value>Nháp</value></data>
+  <data name="PurchaseStateConfirmed" xml:space="preserve"><value>Đã xác nhận</value></data>
+  <data name="PurchaseStateClosed" xml:space="preserve"><value>Đã đóng</value></data>
+  <data name="PurchaseStateCancelled" xml:space="preserve"><value>Đã hủy</value></data>
+  <data name="PurchaseStatePosted" xml:space="preserve"><value>Đã ghi sổ</value></data>
+  <data name="PurchaseStateReversed" xml:space="preserve"><value>Đã đảo</value></data>
+  <data name="PurchaseSourceOrder" xml:space="preserve"><value>Đơn mua nguồn</value></data>
+  <data name="PurchaseSourceClosed" xml:space="preserve"><value>Đơn mua nguồn hiện không mở để nhập hàng.</value></data>
+  <data name="PurchaseFrom" xml:space="preserve"><value>Từ ngày</value></data>
+  <data name="PurchaseTo" xml:space="preserve"><value>Đến ngày</value></data>
+  <data name="PurchaseAllWarehouses" xml:space="preserve"><value>Tất cả kho được cấp quyền</value></data>
+  <data name="PurchaseInvalidDates" xml:space="preserve"><value>Nhập khoảng ngày hợp lệ theo ngày/tháng/năm.</value></data>
+  <data name="PurchaseReportStock" xml:space="preserve"><value>Tồn kho hiện tại</value></data>
+  <data name="PurchaseReportMovements" xml:space="preserve"><value>Tổng hợp biến động</value></data>
+  <data name="PurchaseReportTransactions" xml:space="preserve"><value>Bút toán kho</value></data>
+  <data name="PurchaseReason" xml:space="preserve"><value>Lý do đảo phiếu</value></data>
+  <data name="PurchaseReasonRequired" xml:space="preserve"><value>Nhập lý do đảo phiếu tối đa 250 ký tự, không có ký tự điều khiển.</value></data>
+  <data name="PurchaseAddLine" xml:space="preserve"><value>Thêm dòng</value></data>
+  <data name="PurchaseRemoveLine" xml:space="preserve"><value>Xóa dòng</value></data>
+  <data name="PurchaseLineId" xml:space="preserve"><value>Mã dòng</value></data>
+  <data name="PurchaseProduct" xml:space="preserve"><value>Mặt hàng</value></data>
+  <data name="PurchaseSourceLine" xml:space="preserve"><value>Dòng đơn mua nguồn</value></data>
+  <data name="PurchaseUnit" xml:space="preserve"><value>Đơn vị tính</value></data>
+  <data name="PurchaseQuantity" xml:space="preserve"><value>Số lượng</value></data>
+  <data name="PurchasePrice" xml:space="preserve"><value>Đơn giá</value></data>
+  <data name="PurchaseBaseQuantity" xml:space="preserve"><value>Số lượng cơ sở</value></data>
+  <data name="PurchaseFactor" xml:space="preserve"><value>Hệ số quy đổi</value></data>
+  <data name="PurchaseLineAmount" xml:space="preserve"><value>Thành tiền</value></data>
+  <data name="PurchaseReceivedQuantity" xml:space="preserve"><value>Đã nhập (đv cơ sở)</value></data>
+  <data name="PurchaseReceivedAmount" xml:space="preserve"><value>Giá trị đã nhập</value></data>
+  <data name="PurchaseUnfulfilledQuantity" xml:space="preserve"><value>Còn lại (đv cơ sở)</value></data>
+  <data name="PurchaseUnfulfilledAmount" xml:space="preserve"><value>Giá trị còn lại</value></data>
+  <data name="PurchaseAcquisitionAmount" xml:space="preserve"><value>Giá trị nhập kho</value></data>
+  <data name="PurchaseAcquisitionUnitCost" xml:space="preserve"><value>Đơn giá nhập kho</value></data>
+  <data name="PurchasePickResult" xml:space="preserve"><value>Chọn một kết quả trong ô hoặc nhấn Esc để giữ giá trị cũ.</value></data>
+  <data name="PurchaseInvalidNumber" xml:space="preserve"><value>Nhập số hợp lệ với tối đa 13 chữ số phần nguyên và 6 chữ số phần lẻ. Dùng dấu phẩy cho phần lẻ.</value></data>
+  <data name="PurchaseInvalidHeader" xml:space="preserve"><value>Kiểm tra kho, ngày chứng từ, nhà cung cấp hoặc đơn mua nguồn. Chứng từ cần ít nhất một dòng.</value></data>
+  <data name="PurchaseInvalidLine" xml:space="preserve"><value>Kiểm tra mặt hàng hoặc dòng nguồn, đơn vị tính và số lượng, cùng đơn giá nếu có.</value></data>
+  <data name="PurchaseActionConfirm" xml:space="preserve"><value>Xác nhận</value></data>
+  <data name="PurchaseActionCancel" xml:space="preserve"><value>Hủy chứng từ</value></data>
+  <data name="PurchaseActionClose" xml:space="preserve"><value>Đóng đơn mua</value></data>
+  <data name="PurchaseActionPost" xml:space="preserve"><value>Ghi sổ</value></data>
+  <data name="PurchaseActionReverse" xml:space="preserve"><value>Đảo phiếu</value></data>
+  <data name="PurchaseConfirmAction" xml:space="preserve"><value>Thực hiện thao tác «{0}» cho chứng từ này?</value></data>
+  <data name="PurchaseDiscardReload" xml:space="preserve"><value>Bỏ thay đổi chưa lưu để đọc lại chứng từ từ máy chủ?</value></data>
+  <data name="PurchaseChangeParent" xml:space="preserve"><value>Đổi đơn mua nguồn sẽ bỏ các dòng nhập hiện tại. Tiếp tục?</value></data>
+  <data name="PurchaseRevision" xml:space="preserve"><value>Phiên bản {0}</value></data>
+  <data name="PurchaseTotals" xml:space="preserve"><value>Tiền hàng {0} · Thuế {1} · Tổng {2} {3}</value></data>
+  <data name="PurchaseBookedLines" xml:space="preserve"><value>Máy chủ đã trả giá trị cho {0} dòng</value></data>
+  <data name="PurchaseSaved" xml:space="preserve"><value>Máy chủ đã xác nhận thao tác.</value></data>
+  <data name="PurchaseSavedRefresh" xml:space="preserve"><value>Máy chủ đã xác nhận thao tác. Chọn Đọc lại để tải phiên bản hiện tại.</value></data>
+  <data name="PurchaseUnknown" xml:space="preserve"><value>Chưa xác định kết quả thao tác. Hãy kiểm tra trạng thái trên máy chủ. Trang đang giữ yêu cầu gốc.</value></data>
+  <data name="PurchaseUnknownCreate" xml:space="preserve"><value>Chưa xác định kết quả tạo và chưa có mã chứng từ. Hãy đối chiếu trong danh sách hoặc với quản trị viên. Trang giữ yêu cầu gốc và khóa tạo lại.</value></data>
+  <data name="PurchaseStillUnknown" xml:space="preserve"><value>Phiên bản trên máy chủ chưa thay đổi. Kết quả của thao tác gốc vẫn chưa xác định.</value></data>
+  <data name="PurchaseCompare" xml:space="preserve"><value>Chứng từ trên máy chủ đã có phiên bản mới. Bạn có thể chấp nhận dữ liệu hiện tại.</value></data>
+  <data name="PurchaseComparisonDetails" xml:space="preserve"><value>Phiên bản máy chủ {0} · {1}.</value></data>
+  <data name="PurchaseUseServer" xml:space="preserve"><value>Dùng dữ liệu máy chủ</value></data>
+  <data name="PurchaseAcceptComparison" xml:space="preserve"><value>Chấp nhận phiên bản hiện tại trên máy chủ và bỏ dữ liệu đang giữ? Bước này không xác định thao tác nào đã tạo phiên bản đó.</value></data>
+  <data name="PurchaseReconciled" xml:space="preserve"><value>Đã tải phiên bản hiện tại trên máy chủ.</value></data>
+  <data name="PurchaseRetry" xml:space="preserve"><value>Gửi lại yêu cầu gốc</value></data>
+  <data name="PurchaseRetryAvailable" xml:space="preserve"><value>Chưa xác định kết quả. Bạn có thể chủ động gửi lại đúng yêu cầu gốc.</value></data>
+  <data name="PurchaseRejected" xml:space="preserve"><value>Máy chủ đã từ chối thao tác. Kiểm tra điều kiện nghiệp vụ rồi thử lại.</value></data>
+  <data name="PurchaseCommitted" xml:space="preserve"><value>Máy chủ xác nhận thao tác gốc đã hoàn tất.</value></data>
+  <data name="PurchaseSuperseded" xml:space="preserve"><value>Yêu cầu gốc xung đột với trạng thái hiện tại trên máy chủ.</value></data>
+  <data name="PurchaseErrorPurchaseOrderRevisionConflict" xml:space="preserve"><value>Đơn mua đã đổi phiên bản. Kiểm tra thay đổi đang giữ trước khi đọc lại.</value></data>
+  <data name="PurchaseErrorInventoryDocumentRevisionConflict" xml:space="preserve"><value>Phiếu nhập đã đổi phiên bản. Kiểm tra thay đổi đang giữ trước khi đọc lại.</value></data>
+  <data name="PurchaseErrorPurchaseOrderPendingReceipts" xml:space="preserve"><value>Hãy xử lý phiếu nhập nháp hoặc đã xác nhận trước khi kết thúc đơn mua.</value></data>
+  <data name="PurchaseErrorPurchaseOrderTransitionInvalid" xml:space="preserve"><value>Trạng thái đơn mua hoặc tình trạng nhập hàng hiện tại không cho phép thao tác.</value></data>
+  <data name="PurchaseErrorPurchaseQuantityExceeded" xml:space="preserve"><value>Số lượng nhập vượt số lượng còn lại của đơn mua.</value></data>
+  <data name="PurchaseErrorPurchaseReceiptReversalOrder" xml:space="preserve"><value>Hãy đảo phiếu nhập có hiệu lực gần nhất trên từng dòng trước.</value></data>
+  <data name="PurchaseErrorPurchaseCurrencyMismatch" xml:space="preserve"><value>Tiền tệ công ty hiện tại khác tiền tệ đơn mua đã xác nhận.</value></data>
+  <data name="PurchaseNoSourceLines" xml:space="preserve"><value>Đơn mua không còn dòng đủ điều kiện để nhập.</value></data>
+  <data name="PurchaseCommandAmounts" xml:space="preserve"><value>Giá trị máy chủ đã ghi nhận cho thao tác</value></data>
+  <data name="PurchaseOutcomeCheckBlocked" xml:space="preserve"><value>Quyền hoặc phạm vi kho hiện tại không cho phép kiểm tra kết quả. Trang vẫn giữ yêu cầu gốc và chờ khôi phục quyền truy cập.</value></data>
+  <data name="PurchaseRelatedRefresh" xml:space="preserve"><value>Dữ liệu liên quan đến đơn mua đã thay đổi. Chọn Đọc lại để lấy trạng thái và các dòng nguồn hiện tại.</value></data>
+  <data name="PurchaseOpenCanonical" xml:space="preserve"><value>Mở tab chứng từ</value></data>
+  <data name="PurchaseLinkedTab" xml:space="preserve"><value>Xác nhận tạo</value></data>
+  <data name="PurchaseLinkedReceipt" xml:space="preserve"><value>Máy chủ đã xác nhận tạo. Chứng từ đã có một tab chỉnh sửa. Mở tab chứng từ để tiếp tục.</value></data>
+  <data name="PurchaseDocumentId" xml:space="preserve"><value>ID chứng từ</value></data>
+  <data name="PurchaseRevisionField" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="PurchaseSubmittedValues" xml:space="preserve"><value>Khi gửi yêu cầu</value></data>
+  <data name="PurchaseReviewComparison" xml:space="preserve"><value>Đối chiếu dữ liệu</value></data>
+  <data name="PurchaseServerValues" xml:space="preserve"><value>Hiện tại trên máy chủ</value></data>
+  <data name="PurchaseComparisonLine" xml:space="preserve"><value>Dòng {0} · {1}</value></data>
+  <data name="PurchaseDirtyRevisionChanged" xml:space="preserve"><value>Phiên bản trên máy chủ đã thay đổi. Các chỉnh sửa đang được giữ trong tab. Chọn Đọc lại để xem tùy chọn tải phiên bản hiện tại.</value></data>
+</root>

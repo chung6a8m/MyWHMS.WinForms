@@ -37,6 +37,8 @@ internal sealed class PageSession : IDisposable
 
     internal string Kind { get; }
     internal int? Id { get; set; }
+    internal string? PurchaseId { get; set; }
+    internal string? LinkedPurchaseId { get; set; }
     internal Guid Key { get; } = Guid.NewGuid();
     internal CancellationToken Lifetime { get; }
     internal IEditor? Editor { get; set; }
@@ -76,6 +78,37 @@ internal sealed class Workspace(string profile, string account) : IDisposable
         pages.Add(page);
         return page;
     }
+
+    internal PageSession OpenPurchasing(string kind, SessionBinding owner, string? id, bool singleton)
+    {
+        if (id != null || singleton)
+        {
+            if (pages.Find(page => MatchesPurchase(page, kind, owner) && page.PurchaseId == id) is { } existing)
+                return existing;
+            if (id != null && pages.Find(page => MatchesPurchase(page, kind, owner) && page.LinkedPurchaseId == id) is { } linked)
+            {
+                linked.PurchaseId = id;
+                linked.LinkedPurchaseId = null;
+                return linked;
+            }
+        }
+        var page = new PageSession(kind, null) { Owner = owner, PurchaseId = id };
+        pages.Add(page);
+        return page;
+    }
+
+    internal void PromotePurchase(PageSession page, string id)
+    {
+        if (page.PurchaseId != null || page.LinkedPurchaseId != null || page.Owner == null || !pages.Contains(page))
+            return;
+        if (pages.Any(other => MatchesPurchase(other, page.Kind, page.Owner) && other.PurchaseId == id))
+            page.LinkedPurchaseId = id;
+        else
+            page.PurchaseId = id;
+    }
+
+    private static bool MatchesPurchase(PageSession page, string kind, SessionBinding owner) =>
+        page.Kind == kind && ReferenceEquals(page.Owner, owner);
 
     internal bool Promote(PageSession page, int id)
     {

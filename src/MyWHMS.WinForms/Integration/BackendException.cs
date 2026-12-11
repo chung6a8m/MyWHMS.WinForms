@@ -24,10 +24,11 @@ internal enum BackendFailure
 }
 
 internal sealed class BackendException(BackendFailure failure, HttpStatusCode? status = null,
-    string? code = null, TimeSpan? retryAfter = null) : Exception(failure.ToString())
+    string? code = null, TimeSpan? retryAfter = null, bool stockOperationRejected = false) : Exception(failure.ToString())
 {
     internal BackendFailure Failure { get; } = failure;
     internal HttpStatusCode? Status { get; } = status;
     internal string? Code { get; } = code;
     internal TimeSpan? RetryAfter { get; } = retryAfter;
+    internal bool StockOperationRejected { get; } = stockOperationRejected;
 }

@@ -18,7 +18,9 @@ internal sealed class NavigationPane : IDisposable
     private readonly Action<string> open;
     private KryptonPage? navigation;
     private TreeNode? masterRoot;
+    private TreeNode? purchasingRoot;
     private string[] masterKeys = Array.Empty<string>();
+    private string[] purchasingKeys = Array.Empty<string>();
 
     internal NavigationPane(Form owner, Control host, Action<string> open)
     {
@@ -44,6 +46,8 @@ internal sealed class NavigationPane : IDisposable
         root.Expand();
         masterRoot = tree.Nodes.Add(T("MasterPurchasing"));
         PopulateMaster();
+        purchasingRoot = tree.Nodes.Add(T("PurchaseMenu"));
+        PopulatePurchasing();
         tree.NodeMouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left && e.Node.Tag is string key) open(key);
@@ -86,6 +90,21 @@ internal sealed class NavigationPane : IDisposable
         if (keys.SequenceEqual(masterKeys)) return;
         masterKeys = keys;
         PopulateMaster();
+    }
+
+    internal void SetPurchasingPages(string[] keys)
+    {
+        if (keys.SequenceEqual(purchasingKeys)) return;
+        purchasingKeys = keys;
+        PopulatePurchasing();
+    }
+
+    private void PopulatePurchasing()
+    {
+        if (purchasingRoot == null) return;
+        purchasingRoot.Nodes.Clear();
+        foreach (var key in purchasingKeys) purchasingRoot.Nodes.Add(new TreeNode(T(key)) { Tag = key });
+        purchasingRoot.Expand();
     }
 
     private void PopulateMaster()

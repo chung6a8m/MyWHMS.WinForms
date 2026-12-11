@@ -4,10 +4,12 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
 namespace MyWHMS.WinForms.Integration;
 
 internal enum LookupKind { Warehouse, Vendor, Product, UnitMeasure }
+internal enum InventoryInquiry { Stock, Movements, Transactions }
 
 internal interface IPurchasingReads
 {
@@ -17,6 +19,8 @@ internal interface IPurchasingReads
     Task<BackendFile> ExportStockAsync(SessionContext context, int? warehouseId, string? search, CancellationToken token);
     Task<WarehouseReport> ReadMovementsAsync(SessionContext context, int? warehouseId, DateTime? fromDate,
         DateTime? toDate, int skip, int take, CancellationToken token);
+    Task<WarehouseReport> ReadInventoryAsync(SessionContext context, InventoryInquiry report, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, int skip, int take, CancellationToken token);
 }
 
 internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
@@ -79,26 +83,42 @@ internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
     }
 
     public Task<WarehouseReport> ReadMovementsAsync(SessionContext context, int? warehouseId, DateTime? fromDate,
-        DateTime? toDate, int skip, int take, CancellationToken token)
+        DateTime? toDate, int skip, int take, CancellationToken token) =>
+        ReadInventoryAsync(context, InventoryInquiry.Movements, warehouseId, null, fromDate, toDate, skip, take, token);
+
+    internal static bool CanReadInventory(SessionContext? context) => context != null &&
+        context.HasPermission("Warehouse:View") && !context.IsDenied(ReportPath + "List");
+
+    public Task<WarehouseReport> ReadInventoryAsync(SessionContext context, InventoryInquiry report, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, int skip, int take, CancellationToken token)
     {
+        if (!CanReadInventory(context) || warehouseId is int warehouse && !PurchasingDocuments.InScope(context, warehouse))
+            throw new BackendException(BackendFailure.Denied);
         ValidateWarehouse(warehouseId);
         ValidatePage(skip, take);
-        if (fromDate?.Date > toDate?.Date) throw new ArgumentException("The date range is reversed.");
-        var request = new
-        {
-            Report = "Movements",
-            WarehouseId = warehouseId,
-            FromDate = fromDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            ToDate = toDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            Skip = skip,
-            Take = take
-        };
+        if (fromDate?.Date > toDate?.Date || search is { Length: > 200 } || search?.Any(char.IsControl) == true)
+            throw new BackendException(BackendFailure.Validation);
+        var request = new InventoryRequest(report, warehouseId, search, fromDate, toDate, skip, take);
         return session.ReadAsync(context, (client, account) => client.JsonAsync<WarehouseReport>(ReportPath + "List", account,
             request, result => result.Columns is { Length: > 0 } && result.HasMore.HasValue &&
-                result.Columns.All(column => column != null && !string.IsNullOrWhiteSpace(column.Key)) &&
+                result.Columns.All(column => column != null && !string.IsNullOrWhiteSpace(column.Key) &&
+                    !string.IsNullOrWhiteSpace(column.Title)) &&
                 !string.IsNullOrWhiteSpace(result.Currency) && result.DisplayDecimals.HasValue &&
                 result.Rows != null && result.Rows.Length <= take &&
                 result.Rows.All(row => row?.Values?.Length == result.Columns.Length), token));
+    }
+
+    private sealed class InventoryRequest(InventoryInquiry report, int? warehouse, string? search,
+        DateTime? from, DateTime? to, int skip, int take)
+    {
+        public string Report { get; } = report.ToString();
+        public int? WarehouseId { get; } = warehouse;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ContainsText { get; } = search;
+        public string? FromDate { get; } = from?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public string? ToDate { get; } = to?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public int Skip { get; } = skip;
+        public int Take { get; } = take;
     }
 
     private static bool PositiveInt64(string text) =>
