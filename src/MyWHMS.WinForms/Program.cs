@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Windows.Forms;
 using Krypton.Toolkit;
 using MyWHMS.WinForms.Bootstrap;
@@ -132,7 +133,18 @@ internal static class Program
     {
         try
         {
-            Console.Error.WriteLine(ReadMessage(resourceKey));
+            var message = ReadMessage(resourceKey);
+            if (Console.IsErrorRedirected)
+            {
+                // A redirected diagnostic must retain its text regardless of the console code page.
+                using var error = Console.OpenStandardError();
+                var bytes = Encoding.UTF8.GetBytes(message + Environment.NewLine);
+                error.Write(bytes, 0, bytes.Length);
+            }
+            else
+            {
+                Console.Error.WriteLine(message);
+            }
         }
         catch (Exception)
         {
