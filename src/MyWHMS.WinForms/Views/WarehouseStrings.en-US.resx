@@ -1,0 +1,256 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WarehouseMenu" xml:space="preserve">
+    <value>Warehouse operations</value>
+  </data>
+  <data name="WarehouseTransferList" xml:space="preserve">
+    <value>Warehouse transfers</value>
+  </data>
+  <data name="WarehouseTransferEditor" xml:space="preserve">
+    <value>Warehouse transfer</value>
+  </data>
+  <data name="StockCountList" xml:space="preserve">
+    <value>Stock counts</value>
+  </data>
+  <data name="StockCountEditor" xml:space="preserve">
+    <value>Stock count</value>
+  </data>
+  <data name="StockAdjustmentList" xml:space="preserve">
+    <value>Adjustments and scrapping</value>
+  </data>
+  <data name="StockAdjustmentEditor" xml:space="preserve">
+    <value>Stock adjustment</value>
+  </data>
+  <data name="CommercialReturnList" xml:space="preserve">
+    <value>Returns</value>
+  </data>
+  <data name="CommercialReturnEditor" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="WarehouseKind" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="WarehousePositive" xml:space="preserve">
+    <value>Increase adjustment</value>
+  </data>
+  <data name="WarehouseNegative" xml:space="preserve">
+    <value>Decrease adjustment</value>
+  </data>
+  <data name="WarehouseScrap" xml:space="preserve">
+    <value>Scrap</value>
+  </data>
+  <data name="WarehousePurchaseReturn" xml:space="preserve">
+    <value>Purchase return</value>
+  </data>
+  <data name="WarehouseSalesReturn" xml:space="preserve">
+    <value>Sales return receipt</value>
+  </data>
+  <data name="WarehouseSourceWarehouse" xml:space="preserve">
+    <value>Source warehouse</value>
+  </data>
+  <data name="WarehouseDestinationWarehouse" xml:space="preserve">
+    <value>Destination warehouse</value>
+  </data>
+  <data name="WarehouseScrapWarehouse" xml:space="preserve">
+    <value>Scrap warehouse</value>
+  </data>
+  <data name="WarehouseReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="WarehouseChooseSource" xml:space="preserve">
+    <value>Select source document</value>
+  </data>
+  <data name="WarehouseListCount" xml:space="preserve">
+    <value>Showing {0}–{1} of {2} documents</value>
+  </data>
+  <data name="WarehouseOpenCanonical" xml:space="preserve">
+    <value>Open primary document tab</value>
+  </data>
+  <data name="WarehouseInvalidHeader" xml:space="preserve">
+    <value>Check the date, warehouse and reason, and add at least one line.</value>
+  </data>
+  <data name="WarehouseInvalidLine" xml:space="preserve">
+    <value>Check the item, unit of measure, warehouse, quantity and unit price on each line.</value>
+  </data>
+  <data name="WarehouseResolveAdjustmentCell" xml:space="preserve">
+    <value>Confirm the value in the active cell or press Esc to cancel, then select the document type again.</value>
+  </data>
+  <data name="WarehouseInspectUnknown" xml:space="preserve">
+    <value>The server has not determined the outcome. You can resend the exact original request.</value>
+  </data>
+  <data name="WarehouseInspectCommitted" xml:space="preserve">
+    <value>The server confirms the original action was posted.</value>
+  </data>
+  <data name="WarehouseInspectConflicted" xml:space="preserve">
+    <value>The original request conflicts with the current state.</value>
+  </data>
+  <data name="WarehouseCurrentLoaded" xml:space="preserve">
+    <value>The current server revision has been loaded.</value>
+  </data>
+  <data name="WarehouseCompare" xml:space="preserve">
+    <value>The current revision is {0}. Review the data below before loading it. The server has not confirmed the original request.</value>
+  </data>
+  <data name="WarehouseReplaceSource" xml:space="preserve">
+    <value>Changing the source document removes the current return lines. Continue?</value>
+  </data>
+  <data name="WarehouseSourceStale" xml:space="preserve">
+    <value>Reload to check the source lines and quantities still eligible for return.</value>
+  </data>
+  <data name="WarehouseConfirmRetry" xml:space="preserve">
+    <value>Resend the original request with the same operation ID and revision?</value>
+  </data>
+  <data name="WarehouseReversalReason" xml:space="preserve">
+    <value>Enter a reason for reversing the transaction.</value>
+  </data>
+  <data name="WarehouseReceiptDateOptional" xml:space="preserve">
+    <value>Receipt date (dd/MM/yyyy). Leave blank to use the server's business date.</value>
+  </data>
+  <data name="WarehouseReceiptDate" xml:space="preserve">
+    <value>Receipt date {0}</value>
+  </data>
+  <data name="WarehouseApplyAction" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="WarehouseNoVariance" xml:space="preserve">
+    <value>Posted without a variance</value>
+  </data>
+  <data name="WarehouseActionDispatch" xml:space="preserve">
+    <value>Dispatch transfer</value>
+  </data>
+  <data name="WarehouseActionReceive" xml:space="preserve">
+    <value>Receive transfer</value>
+  </data>
+  <data name="WarehouseActionReverseReceipt" xml:space="preserve">
+    <value>Reverse transfer receipt</value>
+  </data>
+  <data name="WarehouseActionReverseDispatch" xml:space="preserve">
+    <value>Reverse transfer dispatch</value>
+  </data>
+  <data name="WarehouseTransferState1" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="WarehouseTransferState2" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="WarehouseTransferState3" xml:space="preserve">
+    <value>In transit</value>
+  </data>
+  <data name="WarehouseTransferState4" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="WarehouseTransferState5" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="WarehouseTransferState6" xml:space="preserve">
+    <value>Dispatch reversed</value>
+  </data>
+  <data name="WarehouseState1" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="WarehouseState2" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="WarehouseState3" xml:space="preserve">
+    <value>Posted</value>
+  </data>
+  <data name="WarehouseState4" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="WarehouseState5" xml:space="preserve">
+    <value>Reversed</value>
+  </data>
+  <data name="WarehouseCountedQuantity" xml:space="preserve">
+    <value>Counted quantity</value>
+  </data>
+  <data name="WarehouseCost" xml:space="preserve">
+    <value>Base unit cost</value>
+  </data>
+  <data name="WarehouseRemaining" xml:space="preserve">
+    <value>Quantity eligible for return</value>
+  </data>
+  <data name="WarehouseFactBaseQuantity" xml:space="preserve">
+    <value>Base unit quantity</value>
+  </data>
+  <data name="WarehouseFactFactor" xml:space="preserve">
+    <value>Conversion factor</value>
+  </data>
+  <data name="WarehouseFactDispatchedQuantity" xml:space="preserve">
+    <value>Dispatched quantity</value>
+  </data>
+  <data name="WarehouseFactDispatchedValue" xml:space="preserve">
+    <value>Dispatched value</value>
+  </data>
+  <data name="WarehouseFactTransitQuantity" xml:space="preserve">
+    <value>In-transit quantity</value>
+  </data>
+  <data name="WarehouseFactTransitValue" xml:space="preserve">
+    <value>In-transit value</value>
+  </data>
+  <data name="WarehouseFactReceivedQuantity" xml:space="preserve">
+    <value>Received quantity</value>
+  </data>
+  <data name="WarehouseFactReceivedValue" xml:space="preserve">
+    <value>Received value</value>
+  </data>
+  <data name="WarehouseFactSystemQuantity" xml:space="preserve">
+    <value>Book quantity</value>
+  </data>
+  <data name="WarehouseFactSystemValue" xml:space="preserve">
+    <value>Book value</value>
+  </data>
+  <data name="WarehouseFactVarianceQuantity" xml:space="preserve">
+    <value>Quantity variance</value>
+  </data>
+  <data name="WarehouseFactAcquisitionAmount" xml:space="preserve">
+    <value>Receipt value</value>
+  </data>
+  <data name="WarehouseFactPostedQuantity" xml:space="preserve">
+    <value>Posted quantity</value>
+  </data>
+  <data name="WarehouseFactPostedValue" xml:space="preserve">
+    <value>Posted value</value>
+  </data>
+  <data name="WarehouseFactReversedQuantity" xml:space="preserve">
+    <value>Reversed quantity</value>
+  </data>
+  <data name="WarehouseFactReversedValue" xml:space="preserve">
+    <value>Reversed value</value>
+  </data>
+  <data name="WarehouseFactSettlementValue" xml:space="preserve">
+    <value>Settlement value</value>
+  </data>
+  <data name="WarehouseFactValueDelta" xml:space="preserve">
+    <value>Value change</value>
+  </data>
+  <data name="WarehouseRefresh" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="WarehouseReturnSource" xml:space="preserve">
+    <value>Source document</value>
+  </data>
+  <data name="WarehouseSourceLine" xml:space="preserve">
+    <value>Source document line</value>
+  </data>
+  <data name="PurchaseErrorStockCountSnapshotStale" xml:space="preserve">
+    <value>Inventory changed after confirmation. Cancel this document and create a new stock count.</value>
+  </data>
+  <data name="PurchaseErrorInvalidSource" xml:space="preserve">
+    <value>The source receipt or delivery is no longer available for this return.</value>
+  </data>
+  <data name="PurchaseErrorInvalidLine" xml:space="preserve">
+    <value>Select a line from the source document and use its original unit or base unit.</value>
+  </data>
+  <data name="PurchaseErrorInvalidInventoryReturn" xml:space="preserve">
+    <value>This return exceeds the remaining quantity or value on the source document.</value>
+  </data>
+  <data name="PurchaseErrorInventoryDocumentDependencyUnavailable" xml:space="preserve">
+    <value>This action requires a posted and effective source document.</value>
+  </data>
+  <data name="PurchaseErrorInventoryReversalHasDependents" xml:space="preserve">
+    <value>Reverse the effective dependent documents first.</value>
+  </data>
+</root>

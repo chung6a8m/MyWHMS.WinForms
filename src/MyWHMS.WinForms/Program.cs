@@ -15,6 +15,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        var language = UiLanguageStartup.Initialize();
         StartupOptions options;
         try
         {
@@ -44,7 +45,7 @@ internal static class Program
 
         try
         {
-            return RunInteractive();
+            return RunInteractive(language);
         }
         catch (Exception)
         {
@@ -61,7 +62,7 @@ internal static class Program
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int RunInteractive()
+    private static int RunInteractive(UiLanguageContext language)
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Application.EnableVisualStyles();
@@ -75,7 +76,7 @@ internal static class Program
             var binaryDirectory = AppDomain.CurrentDomain.BaseDirectory;
             using (var installation = OpenInstallation(binaryDirectory))
             using (var bootstrapper = new ClientBootstrapper(binaryDirectory,
-                installation?.GetUserDataDirectory(userDataDirectory) ?? userDataDirectory, installation))
+                installation?.GetUserDataDirectory(userDataDirectory) ?? userDataDirectory, language, installation))
             {
                 bootstrapper.Run();
             }
@@ -124,6 +125,7 @@ internal static class Program
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ShowStartupError(string message)
     {
+        Views.KryptonLocalization.Apply();
         KryptonMessageBox.Show(message, ReadMessage("StartupErrorTitle"), KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Error);
     }
 

@@ -301,7 +301,7 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
         {
             await send();
             Finish();
-            if (Current(context)) status.Text = T("Saved");
+            if (Current(context)) status.Text = T("MasterSavedServer");
             return true;
         }
         catch (SupportOutcomeUnknownException)

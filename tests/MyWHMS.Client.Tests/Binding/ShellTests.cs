@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -220,7 +221,8 @@ public sealed class ShellTests
 
     internal static void RunShellAsync(
         Func<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>, Task> inspect,
-        TimeSpan? timeout = null, Uri? server = null, Func<MyWHMS.WinForms.ViewModels.IApplicationUpdater>? updater = null)
+        TimeSpan? timeout = null, Uri? server = null, Func<MyWHMS.WinForms.ViewModels.IApplicationUpdater>? updater = null,
+        string uiCulture = UiLanguagePreferenceStore.Vietnamese)
     {
         var bound = timeout ?? TimeSpan.FromSeconds(30);
         Exception? failure = null;
@@ -237,7 +239,10 @@ public sealed class ShellTests
                     File.WriteAllText(Path.Combine(root, "client.settings.json"),
                         System.Text.Json.JsonSerializer.Serialize(new { Server = new { BaseUrl = server.AbsoluteUri } }));
                 }
-                using var client = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, root, null, updater);
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(uiCulture);
+                var preference = new UiLanguagePreferenceStore(root);
+                var language = new UiLanguageContext(uiCulture, preference, false);
+                using var client = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, root, language, null, updater);
                 using var timer = new System.Windows.Forms.Timer { Interval = (int)bound.TotalMilliseconds };
                 bool finished = false;
                 ShellForm? fixture = null;

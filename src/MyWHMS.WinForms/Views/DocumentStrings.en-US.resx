@@ -1,0 +1,97 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Document name</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date (dd/MM/yyyy)</value>
+  </data>
+  <data name="Id" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Unit of measure</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>&amp;Add line</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>&amp;Delete line</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>&amp;Save sample</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total  {0}</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>The sample is kept in memory only. Type to search, use ↑ ↓ and Enter to select, or Esc to cancel.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Sample saved in memory.</value>
+  </data>
+  <data name="TitleError" xml:space="preserve">
+    <value>Enter the document name.</value>
+  </data>
+  <data name="DateError" xml:space="preserve">
+    <value>Enter a valid date in dd/MM/yyyy format.</value>
+  </data>
+  <data name="LinesError" xml:space="preserve">
+    <value>Add at least one line.</value>
+  </data>
+  <data name="ProductError" xml:space="preserve">
+    <value>Select a product from the list.</value>
+  </data>
+  <data name="UnitError" xml:space="preserve">
+    <value>Select a unit of measure from the list.</value>
+  </data>
+  <data name="QuantityError" xml:space="preserve">
+    <value>Enter a quantity greater than 0 with up to 9 whole digits and 4 decimal places. Use a decimal comma.</value>
+  </data>
+  <data name="PriceError" xml:space="preserve">
+    <value>Enter a nonnegative unit price with up to 9 whole digits and 4 decimal places. Use a decimal comma.</value>
+  </data>
+  <data name="Product1" xml:space="preserve">
+    <value>SP01 · Fragrant rice</value>
+  </data>
+  <data name="Product2" xml:space="preserve">
+    <value>SP02 · Coffee</value>
+  </data>
+  <data name="Product3" xml:space="preserve">
+    <value>SP03 · Green tea</value>
+  </data>
+  <data name="Unit101" xml:space="preserve">
+    <value>kg · Kilogram</value>
+  </data>
+  <data name="Unit102" xml:space="preserve">
+    <value>Bag</value>
+  </data>
+  <data name="Unit103" xml:space="preserve">
+    <value>Box</value>
+  </data>
+  <data name="Seed1" xml:space="preserve">
+    <value>Sample 01 · Food</value>
+  </data>
+  <data name="Seed2" xml:space="preserve">
+    <value>Sample 02 · Beverages</value>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>The sample supports up to 500 lines.</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Correct {0} items. {1}</value>
+  </data>
+</root>

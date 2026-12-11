@@ -1,0 +1,388 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve">
+    <value>MyWHMS  •  Workbench</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="Master" xml:space="preserve">
+    <value>Warehouses</value>
+  </data>
+  <data name="Catalogue" xml:space="preserve">
+    <value>Sample data</value>
+  </data>
+  <data name="Work" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open document</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save sample</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close tab</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light theme</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>Dark theme</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset layout</value>
+  </data>
+  <data name="Panel" xml:space="preserve">
+    <value>Show navigation</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Control preview</value>
+  </data>
+  <data name="LayoutSave" xml:space="preserve">
+    <value>Save layout</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Layout saved.</value>
+  </data>
+  <data name="StorageError" xml:space="preserve">
+    <value>Could not save the layout. Check write permissions for the user data folder.</value>
+  </data>
+  <data name="Recovered" xml:space="preserve">
+    <value>The layout was invalid. The default layout was restored.</value>
+  </data>
+  <data name="Notice" xml:space="preserve">
+    <value>Sample mode • Data is kept in memory until you exit</value>
+  </data>
+  <data name="Dirty" xml:space="preserve">
+    <value>Unsaved</value>
+  </data>
+  <data name="Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Blocked" xml:space="preserve">
+    <value>An operation is in progress or awaiting verification. This tab cannot be saved or closed yet.</value>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>New document {0}</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Document #{0}</value>
+  </data>
+  <data name="Conflict" xml:space="preserve">
+    <value>This document ID is already open in another tab. Check it before closing.</value>
+  </data>
+  <data name="PromptTitle" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="Prompt" xml:space="preserve">
+    <value>Save changes in these tabs in memory for this session?</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SaveChoice" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Document name</value>
+  </data>
+  <data name="Warehouse" xml:space="preserve">
+    <value>Warehouse name</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search by code or name</value>
+  </data>
+  <data name="MasterHeading" xml:space="preserve">
+    <value>Warehouse details</value>
+  </data>
+  <data name="MasterError" xml:space="preserve">
+    <value>Enter the warehouse name before saving.</value>
+  </data>
+  <data name="Warehouse1" xml:space="preserve">
+    <value>Central warehouse</value>
+  </data>
+  <data name="Warehouse2" xml:space="preserve">
+    <value>Finished goods warehouse</value>
+  </data>
+  <data name="Warehouse3" xml:space="preserve">
+    <value>Raw materials warehouse</value>
+  </data>
+  <data name="MasterFields" xml:space="preserve">
+    <value>Warehouse name|Delivery address|Ward / commune|Province / city|Receiving area|Quality inspection area|Temporary storage location|Contact person|Contact phone|Receiving hours|Delivery notes|Counting instructions|Storage requirements|Return handling instructions</value>
+  </data>
+  <data name="DocumentHint" xml:space="preserve">
+    <value>Press Enter or double-click to open a document. Press Ctrl+N to create one.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>{0}   •   {1}     |     {2}</value>
+  </data>
+  <data name="MasterSaved" xml:space="preserve">
+    <value>Saved for this session.</value>
+  </data>
+  <data name="Float" xml:space="preserve">
+    <value>Float in a window</value>
+  </data>
+  <data name="Dock" xml:space="preserve">
+    <value>Dock in the main window</value>
+  </data>
+  <data name="AutoHide" xml:space="preserve">
+    <value>Auto-hide</value>
+  </data>
+  <data name="WindowLocation" xml:space="preserve">
+    <value>Window position</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="CloseWindow" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="BindingTrial" xml:space="preserve">
+    <value>Binding sample</value>
+  </data>
+  <data name="BindingNative" xml:space="preserve">
+    <value>WinForms binding</value>
+  </data>
+  <data name="BindingRibbonLoad" xml:space="preserve">
+    <value>Load sample</value>
+  </data>
+  <data name="SessionTitle" xml:space="preserve">
+    <value>Connect to MyWHMS</value>
+  </data>
+  <data name="SessionServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SessionStatusLabel" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="SessionUsername" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="SessionPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="SessionWarehouse" xml:space="preserve">
+    <value>Accessible warehouses</value>
+  </data>
+  <data name="SessionSignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SessionSignOut" xml:space="preserve">
+    <value>Sign out on this computer</value>
+  </data>
+  <data name="SessionRefresh" xml:space="preserve">
+    <value>Refresh permissions and warehouses</value>
+  </data>
+  <data name="SessionNoEndpoint" xml:space="preserve">
+    <value>No MyWHMS server is configured.</value>
+  </data>
+  <data name="SessionActive" xml:space="preserve">
+    <value>MyWHMS · {0}</value>
+  </data>
+  <data name="SessionSignedOut" xml:space="preserve">
+    <value>MyWHMS · Signed out</value>
+  </data>
+  <data name="SessionWorking" xml:space="preserve">
+    <value>Verifying the session…</value>
+  </data>
+  <data name="SessionConfiguration" xml:space="preserve">
+    <value>Use HTTPS for the server. HTTP is allowed only for a loopback test server.</value>
+  </data>
+  <data name="SessionConnection" xml:space="preserve">
+    <value>Could not connect to the server. Check your connection and try again.</value>
+  </data>
+  <data name="SessionTimeout" xml:space="preserve">
+    <value>The server took too long to respond. Try again.</value>
+  </data>
+  <data name="SessionProtocol" xml:space="preserve">
+    <value>The server response is incompatible with this application.</value>
+  </data>
+  <data name="SessionCredentials" xml:space="preserve">
+    <value>The username or password is invalid.</value>
+  </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>The session has expired. Sign in again with the same account.</value>
+  </data>
+  <data name="SessionInactive" xml:space="preserve">
+    <value>The account is inactive.</value>
+  </data>
+  <data name="SessionAccountChanged" xml:space="preserve">
+    <value>The account does not match this session. Sign in with the original account or sign out on this computer.</value>
+  </data>
+  <data name="SessionAntiforgery" xml:space="preserve">
+    <value>The request verification token was rejected. Refresh the session or sign in again.</value>
+  </data>
+  <data name="SessionAuthorizationStale" xml:space="preserve">
+    <value>Refresh permissions and warehouses for this session.</value>
+  </data>
+  <data name="SessionDenied" xml:space="preserve">
+    <value>This account does not have permission to perform the action.</value>
+  </data>
+  <data name="SessionUnavailable" xml:space="preserve">
+    <value>The requested data is no longer available.</value>
+  </data>
+  <data name="SessionConflict" xml:space="preserve">
+    <value>The data changed on the server. Reload before continuing.</value>
+  </data>
+  <data name="SessionValidation" xml:space="preserve">
+    <value>The server rejected the request data.</value>
+  </data>
+  <data name="SessionBusy" xml:space="preserve">
+    <value>The server is busy. Try again later.</value>
+  </data>
+  <data name="SessionObsoleteContext" xml:space="preserve">
+    <value>The session has changed. Try again in the current session.</value>
+  </data>
+  <data name="UpdateTitle" xml:space="preserve">
+    <value>Application update</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for approved releases…</value>
+  </data>
+  <data name="UpdateUnavailable" xml:space="preserve">
+    <value>There is no approved update for this installation.</value>
+  </data>
+  <data name="UpdateConsent" xml:space="preserve">
+    <value>Update to version {0} and restart? This release uses server contract {1}.</value>
+  </data>
+  <data name="UpdatePreparing" xml:space="preserve">
+    <value>Downloading and verifying the update package…</value>
+  </data>
+  <data name="UpdateCancelled" xml:space="preserve">
+    <value>The update was cancelled. You can continue working.</value>
+  </data>
+  <data name="UpdateBlocked" xml:space="preserve">
+    <value>Wait for pending transactions or verify transactions with unknown outcomes before updating.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Could not prepare or start the update. Check the release catalogue, installation package and operator guide.</value>
+  </data>
+  <data name="UpdateStartupBlocked" xml:space="preserve">
+    <value>The application is open or an update is incomplete. Use the installed launcher or follow the recovery guide.</value>
+  </data>
+  <data name="UiLanguage" xml:space="preserve">
+    <value>UI language</value>
+  </data>
+  <data name="UiLanguageActive" xml:space="preserve">
+    <value>Current language: {0}</value>
+  </data>
+  <data name="UiLanguageSaved" xml:space="preserve">
+    <value>Saved for next start: {0}</value>
+  </data>
+  <data name="UiLanguageChoice" xml:space="preserve">
+    <value>Choose UI language</value>
+  </data>
+  <data name="UiLanguageNextStart" xml:space="preserve">
+    <value>Close and reopen the application normally to apply the saved language.</value>
+  </data>
+  <data name="UiLanguageUnavailable" xml:space="preserve">
+    <value>The Windows user data folder is unavailable. The language cannot be saved.</value>
+  </data>
+  <data name="UiLanguageRecovered" xml:space="preserve">
+    <value>The saved language could not be read. The application uses Tiếng Việt.</value>
+  </data>
+  <data name="UiLanguageSavedRecovered" xml:space="preserve">
+    <value>The saved language could not be read. The next start defaults to Tiếng Việt until you save a valid choice.</value>
+  </data>
+  <data name="UiLanguageWriteFailed" xml:space="preserve">
+    <value>Could not save the language. Check write permissions for the user data folder and try again.</value>
+  </data>
+  <data name="UiLanguageConfirmed" xml:space="preserve">
+    <value>{0} saved for next start.</value>
+  </data>
+  <data name="ToolkitOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ToolkitYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ToolkitNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="ToolkitToday" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ToolkitCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ToolkitCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ToolkitPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ToolkitSelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="ToolkitMinimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="ToolkitMaximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="ToolkitRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="ToolkitHelp" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="RibbonMinimize" xml:space="preserve">
+    <value>Minimize the Ribbon</value>
+  </data>
+  <data name="RibbonCustomizeToolbar" xml:space="preserve">
+    <value>Customize Quick Access Toolbar</value>
+  </data>
+  <data name="RibbonToolbarAbove" xml:space="preserve">
+    <value>Show Quick Access Toolbar above the Ribbon</value>
+  </data>
+  <data name="RibbonToolbarBelow" xml:space="preserve">
+    <value>Show Quick Access Toolbar below the Ribbon</value>
+  </data>
+  <data name="UiPreferences" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
+  <data name="SystemMenuRestore" xml:space="preserve">
+    <value>&amp;Restore</value>
+  </data>
+  <data name="SystemMenuMove" xml:space="preserve">
+    <value>&amp;Move</value>
+  </data>
+  <data name="SystemMenuSize" xml:space="preserve">
+    <value>&amp;Size</value>
+  </data>
+  <data name="SystemMenuMinimize" xml:space="preserve">
+    <value>Mi&amp;nimize</value>
+  </data>
+  <data name="SystemMenuMaximize" xml:space="preserve">
+    <value>Ma&amp;ximize</value>
+  </data>
+  <data name="SystemMenuClose" xml:space="preserve">
+    <value>&amp;Close</value>
+  </data>
+</root>

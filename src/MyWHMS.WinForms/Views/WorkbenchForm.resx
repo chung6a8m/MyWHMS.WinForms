@@ -658,7 +658,7 @@
     <value>Mẫu điều khiển</value>
   </data>
   <data name="previewPage.ToolTipTitle" xml:space="preserve">
-    <value>Page ToolTip</value>
+    <value>Mẫu điều khiển</value>
   </data>
   <data name="&gt;&gt;previewPage.Name" xml:space="preserve">
     <value>previewPage</value>
@@ -711,7 +711,7 @@ Bạn có thể thử nhập liệu, chuyển trang và chọn các dòng chỉ 
     <value>Thông tin</value>
   </data>
   <data name="informationPage.ToolTipTitle" xml:space="preserve">
-    <value>Page ToolTip</value>
+    <value>Thông tin về mẫu</value>
   </data>
   <data name="&gt;&gt;informationPage.Name" xml:space="preserve">
     <value>informationPage</value>

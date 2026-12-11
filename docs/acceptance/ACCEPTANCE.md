@@ -51,18 +51,18 @@ These cases own the Designer portion of WF-BASE-05 and affected WF-BASE-03/07 an
 
 ## WF-L10N-01 — English/Vietnamese client UI
 
-Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The WF-DESIGN-01 resource-ownership prerequisite is now satisfied in its accepted scope. See the [specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md), [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md), [laptop procedure](WF-L10N-01-LAPTOP.md) and [evidence](evidence/WF-L10N-01.md). These documents are added to PR #13 by Owner direction; they do not claim the language selector or translations are implemented.
+Design approved on 2026-12-11 (Asia/Bangkok). The implementation candidate uses the accepted WF-DESIGN-01 resource ownership. The [specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md), [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md), [laptop procedure](WF-L10N-01-LAPTOP.md) and [evidence](evidence/WF-L10N-01.md) define the checks and record open qualification. PR #13 contains the original planning dossier.
 
-| Case | Observable acceptance | Initial status |
+| Case | Observable acceptance | Candidate result |
 | --- | --- | --- |
-| L10N-01 | Language entry and authorization independence: local selector before login, without backend or administration permission. | NOT_VERIFIED |
-| L10N-02 | Preference lifecycle and fixed session culture: active/saved next-start values, honest save failure, no in-session culture mutation. | NOT_VERIFIED |
-| L10N-03 | Complete translated resource contract: genuine English text across delivered client-owned UI; exact keys/format placeholders, mnemonics and accessible names; dirty Designer Save/reopen in both `(Default)` and `en-US`; fallback cannot pass completeness. | NOT_VERIFIED |
-| L10N-04 | Packaged resources and startup diagnostics: hash-verified staged en-US satellite inspected independently of test output, actual resource lookup and both-language useful failure text; existing exits, no-window and incomplete-dependency behavior. | NOT_VERIFIED |
-| L10N-05 | Restart round trip and recovery defaults: VI→EN→VI, per-user persistence/isolation and safe vi-VN default for missing/corrupt/unsupported preferences. | NOT_VERIFIED |
-| L10N-06 | Editor and operation safety: selection does not close/rebuild editors or lose pending input; normal dirty/in-flight/uncertain close guards remain effective. | NOT_VERIFIED |
-| L10N-07 | Business format and wire invariance: existing numeric/date/ID semantics and invariant requests are preserved under both UI languages. | NOT_VERIFIED |
-| L10N-08 | Visual/accessibility qualification and evidence: both-language representative layouts/themes/DPI, longer labels and exact execution/package/CI provenance with explicit limits. | NOT_VERIFIED |
+| L10N-01 | Language entry and authorization independence: local selector before login, without backend or administration permission. | PASS in staged and hosted scope |
+| L10N-02 | Preference lifecycle and fixed session culture: active/saved next-start values, honest save failure, no in-session culture mutation. | PASS in staged and hosted scope |
+| L10N-03 | Complete translated resource contract: genuine English text across delivered client-owned UI; exact keys/format placeholders, mnemonics and accessible names; dirty Designer Save/reopen in both `(Default)` and `en-US`; fallback cannot pass completeness. | English Designer save BLOCKED; compiled and runtime checks executed |
+| L10N-04 | Packaged resources and startup diagnostics: hash-verified staged en-US satellite inspected independently of test output, actual resource lookup and both-language useful failure text; existing exits, no-window and incomplete-dependency behavior. | PASS in staged and archive scope |
+| L10N-05 | Restart round trip and recovery defaults: VI→EN→VI, per-user persistence/isolation and safe vi-VN default for missing/corrupt/unsupported preferences. | Round trip PASS; second Windows account NOT_VERIFIED |
+| L10N-06 | Editor and operation safety: selection does not close/rebuild editors or lose pending input; normal dirty/in-flight/uncertain close guards remain effective. | Dirty editor and in-flight checks executed; live uncertain variant NOT_VERIFIED |
+| L10N-07 | Business format and wire invariance: existing numeric/date/ID semantics and invariant requests are preserved under both UI languages. | Bilingual HttpFixture checks executed |
+| L10N-08 | Visual/accessibility qualification and evidence: both-language representative layouts/themes/DPI, longer labels and exact execution/package/CI provenance with explicit limits. | Observed layout checks executed; broader visual qualification open |
 
 This owns a bounded G-WORKBENCH subset and affects WF-BASE-03/07/08, WF-UI-01..05/09/10, WF-EDIT-02/06, WF-API-07, existing recovery guards and WF-UPD resource/preference persistence. Qualify the actual delta; no whole gate closes merely because the selector works. The `en-US` fallback check in the preceding Designer-only stage becomes an actual-English expectation after WF-L10N-01; continue testing neutral fallback with an unsupported culture separately. The historical Designer FAIL and unrelated open cases remain unchanged.
 

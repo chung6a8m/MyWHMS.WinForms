@@ -1,0 +1,598 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PurchaseMenu" xml:space="preserve">
+    <value>Purchasing and inventory</value>
+  </data>
+  <data name="SalesMenu" xml:space="preserve">
+    <value>Sales and delivery</value>
+  </data>
+  <data name="SalesOrderList" xml:space="preserve">
+    <value>Sales orders</value>
+  </data>
+  <data name="SalesOrderEditor" xml:space="preserve">
+    <value>Sales order</value>
+  </data>
+  <data name="SalesDeliveryList" xml:space="preserve">
+    <value>Deliveries</value>
+  </data>
+  <data name="SalesDeliveryEditor" xml:space="preserve">
+    <value>Delivery</value>
+  </data>
+  <data name="SalesSourceOrder" xml:space="preserve">
+    <value>Source sales order</value>
+  </data>
+  <data name="SalesSourceLine" xml:space="preserve">
+    <value>Source sales order line</value>
+  </data>
+  <data name="SalesSourceClosed" xml:space="preserve">
+    <value>The source sales order is closed for delivery.</value>
+  </data>
+  <data name="SalesNoSourceLines" xml:space="preserve">
+    <value>The order has no reserved lines eligible for delivery.</value>
+  </data>
+  <data name="SalesInvalidHeader" xml:space="preserve">
+    <value>Check the warehouse, date, customer or source sales order. The document needs at least one line.</value>
+  </data>
+  <data name="SalesActionClose" xml:space="preserve">
+    <value>Close sales order</value>
+  </data>
+  <data name="SalesChangeParent" xml:space="preserve">
+    <value>Changing the source sales order removes the current delivery lines. Continue?</value>
+  </data>
+  <data name="SalesRelatedRefresh" xml:space="preserve">
+    <value>Related sales order data has changed. Select Reload to retrieve the current status and source lines.</value>
+  </data>
+  <data name="PurchaseReservedQuantity" xml:space="preserve">
+    <value>Reserved (base units)</value>
+  </data>
+  <data name="PurchaseDeliveredQuantity" xml:space="preserve">
+    <value>Delivered (base units)</value>
+  </data>
+  <data name="PurchaseReleasedQuantity" xml:space="preserve">
+    <value>Released (base units)</value>
+  </data>
+  <data name="PurchaseStockValue" xml:space="preserve">
+    <value>Inventory value change</value>
+  </data>
+  <data name="PurchaseUnitCost" xml:space="preserve">
+    <value>Issue unit cost</value>
+  </data>
+  <data name="SalesStockCurrency" xml:space="preserve">
+    <value>Posting currency {0}</value>
+  </data>
+  <data name="PurchaseOrderList" xml:space="preserve">
+    <value>Purchase orders</value>
+  </data>
+  <data name="PurchaseReceiptList" xml:space="preserve">
+    <value>Goods receipts</value>
+  </data>
+  <data name="PurchaseInventory" xml:space="preserve">
+    <value>Inventory inquiry and reports</value>
+  </data>
+  <data name="PurchaseReportPurchasing" xml:space="preserve">
+    <value>Purchasing report</value>
+  </data>
+  <data name="PurchaseReportSales" xml:space="preserve">
+    <value>Sales report</value>
+  </data>
+  <data name="PurchaseReportDashboard" xml:space="preserve">
+    <value>Warehouse overview</value>
+  </data>
+  <data name="OutputDashboardSection" xml:space="preserve">
+    <value>Overview section</value>
+  </data>
+  <data name="OutputSummary" xml:space="preserve">
+    <value>Warehouse summary</value>
+  </data>
+  <data name="OutputClassifications" xml:space="preserve">
+    <value>Partner categories</value>
+  </data>
+  <data name="OutputRecentPurchases" xml:space="preserve">
+    <value>Recent purchase order lines</value>
+  </data>
+  <data name="OutputRecentSales" xml:space="preserve">
+    <value>Recent sales order lines</value>
+  </data>
+  <data name="OutputPartner" xml:space="preserve">
+    <value>Partner</value>
+  </data>
+  <data name="OutputCurrency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="OutputUnitPrice" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="OutputInventoryValue" xml:space="preserve">
+    <value>Inventory value ({0})</value>
+  </data>
+  <data name="OutputUnvalued" xml:space="preserve">
+    <value>Unvalued items</value>
+  </data>
+  <data name="OutputStockItems" xml:space="preserve">
+    <value>Stock items</value>
+  </data>
+  <data name="OutputOpenPurchases" xml:space="preserve">
+    <value>Open purchase orders</value>
+  </data>
+  <data name="OutputOpenSales" xml:space="preserve">
+    <value>Open sales orders</value>
+  </data>
+  <data name="OutputPostedMovements" xml:space="preserve">
+    <value>Posted movements</value>
+  </data>
+  <data name="OutputDetailExcel" xml:space="preserve">
+    <value>Export current details to Excel</value>
+  </data>
+  <data name="OutputReceiptExcel" xml:space="preserve">
+    <value>Export warehouse receipt to Excel</value>
+  </data>
+  <data name="OutputNoReceiptHistory" xml:space="preserve">
+    <value>This document has no warehouse receipt history.</value>
+  </data>
+  <data name="OutputRevision" xml:space="preserve">
+    <value>Revision</value>
+  </data>
+  <data name="OutputTabularPreview" xml:space="preserve">
+    <value>Preview table for printing</value>
+  </data>
+  <data name="OutputPrinterFailed" xml:space="preserve">
+    <value>Could not open the print preview with the current printer.</value>
+  </data>
+  <data name="OutputDownload" xml:space="preserve">
+    <value>Download file</value>
+  </data>
+  <data name="OutputFiles" xml:space="preserve">
+    <value>Files (*.*)|*.*</value>
+  </data>
+  <data name="OutputSelectWarehouse" xml:space="preserve">
+    <value>Select a warehouse again to run the report.</value>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>Document attachments</value>
+  </data>
+  <data name="OutputOwnerKind" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="OutputPreview" xml:space="preserve">
+    <value>Preview image</value>
+  </data>
+  <data name="OutputUpload" xml:space="preserve">
+    <value>Add file</value>
+  </data>
+  <data name="OutputInspect" xml:space="preserve">
+    <value>Check outcome</value>
+  </data>
+  <data name="OutputFileSize" xml:space="preserve">
+    <value>Size (bytes)</value>
+  </data>
+  <data name="OutputFileDate" xml:space="preserve">
+    <value>Upload date (UTC)</value>
+  </data>
+  <data name="OutputOwnerFiles" xml:space="preserve">
+    <value>{0} · {1} attachments</value>
+  </data>
+  <data name="OutputAttachmentTypes" xml:space="preserve">
+    <value>Attachments (*.pdf;*.png;*.jpg;*.jpeg;*.docx;*.xlsx)|*.pdf;*.png;*.jpg;*.jpeg;*.docx;*.xlsx</value>
+  </data>
+  <data name="OutputFileSaved" xml:space="preserve">
+    <value>File saved.</value>
+  </data>
+  <data name="OutputFileFailed" xml:space="preserve">
+    <value>Could not read, preview or save the selected file.</value>
+  </data>
+  <data name="OutputConfirmRemove" xml:space="preserve">
+    <value>Remove attachment “{0}” from the document?</value>
+  </data>
+  <data name="OutputAttachmentUnknown" xml:space="preserve">
+    <value>The file submission outcome is unknown. Check the current attachment list. The application retains the request in this session to prevent duplicate submission.</value>
+  </data>
+  <data name="OutputRemovalObserved" xml:space="preserve">
+    <value>The selected file is no longer listed on the document.</value>
+  </data>
+  <data name="SupportMenu" xml:space="preserve">
+    <value>Personal and support</value>
+  </data>
+  <data name="PersonalProfile" xml:space="preserve">
+    <value>Personal profile</value>
+  </data>
+  <data name="ProfileFirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="ProfileLastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="ProfileCompany" xml:space="preserve">
+    <value>Company display name</value>
+  </data>
+  <data name="ProfileAvatar" xml:space="preserve">
+    <value>Profile picture</value>
+  </data>
+  <data name="ProfileUploadAvatar" xml:space="preserve">
+    <value>Change profile picture</value>
+  </data>
+  <data name="ProfileImageTypes" xml:space="preserve">
+    <value>PNG or JPEG images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value>
+  </data>
+  <data name="PersonalUnknown" xml:space="preserve">
+    <value>The save outcome is unknown. Check the data on the server. The request remains in this session.</value>
+  </data>
+  <data name="PersonalCurrentMatch" xml:space="preserve">
+    <value>The current server data matches the requested result.</value>
+  </data>
+  <data name="PersonalTodo" xml:space="preserve">
+    <value>Personal to-do list</value>
+  </data>
+  <data name="TodoCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="TodoProgress" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="TodoAddItem" xml:space="preserve">
+    <value>Add task</value>
+  </data>
+  <data name="TodoRemoveItem" xml:space="preserve">
+    <value>Remove task</value>
+  </data>
+  <data name="TodoConfirmDelete" xml:space="preserve">
+    <value>Delete the to-do list “{0}”?</value>
+  </data>
+  <data name="AdministrationMenu" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>User accounts</value>
+  </data>
+  <data name="UserWarehouseGrant" xml:space="preserve">
+    <value>User warehouse access</value>
+  </data>
+  <data name="UserRole" xml:space="preserve">
+    <value>User roles</value>
+  </data>
+  <data name="RolePermission" xml:space="preserve">
+    <value>Role permissions</value>
+  </data>
+  <data name="UserPermission" xml:space="preserve">
+    <value>User permissions</value>
+  </data>
+  <data name="AdminPermission" xml:space="preserve">
+    <value>Permission key</value>
+  </data>
+  <data name="AdminInherited" xml:space="preserve">
+    <value>Inherited from role</value>
+  </data>
+  <data name="AdminAllow" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="AdminDeny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="AdminDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="AdminChooseTarget" xml:space="preserve">
+    <value>Select a user account or role</value>
+  </data>
+  <data name="AdminRefresh" xml:space="preserve">
+    <value>Reload the current permissions before updating if needed.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Server languages</value>
+  </data>
+  <data name="Translation" xml:space="preserve">
+    <value>Server translations</value>
+  </data>
+  <data name="AdminLanguageCode" xml:space="preserve">
+    <value>Language code</value>
+  </data>
+  <data name="AdminTranslationKey" xml:space="preserve">
+    <value>Translation key</value>
+  </data>
+  <data name="AdminCustomText" xml:space="preserve">
+    <value>Custom translation</value>
+  </data>
+  <data name="AdminOriginalText" xml:space="preserve">
+    <value>{0} · Original: {1} · Current: {2}</value>
+  </data>
+  <data name="PurchaseOrderEditor" xml:space="preserve">
+    <value>Purchase order</value>
+  </data>
+  <data name="PurchaseReceiptEditor" xml:space="preserve">
+    <value>Goods receipt</value>
+  </data>
+  <data name="PurchaseTab" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="PurchaseDraftTab" xml:space="preserve">
+    <value>{0} · Draft {1}</value>
+  </data>
+  <data name="PurchaseOpen" xml:space="preserve">
+    <value>Open document</value>
+  </data>
+  <data name="PurchaseDate" xml:space="preserve">
+    <value>Document date</value>
+  </data>
+  <data name="PurchaseState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="PurchaseRowRange" xml:space="preserve">
+    <value>Rows {0}–{1}</value>
+  </data>
+  <data name="PurchaseStateDraft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="PurchaseStateConfirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="PurchaseStateClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="PurchaseStateCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="PurchaseStatePosted" xml:space="preserve">
+    <value>Posted</value>
+  </data>
+  <data name="PurchaseStateReversed" xml:space="preserve">
+    <value>Reversed</value>
+  </data>
+  <data name="PurchaseSourceOrder" xml:space="preserve">
+    <value>Source purchase order</value>
+  </data>
+  <data name="PurchaseSourceClosed" xml:space="preserve">
+    <value>The source purchase order is closed for receiving.</value>
+  </data>
+  <data name="PurchaseFrom" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="PurchaseTo" xml:space="preserve">
+    <value>To date</value>
+  </data>
+  <data name="PurchaseAllWarehouses" xml:space="preserve">
+    <value>All authorized warehouses</value>
+  </data>
+  <data name="PurchaseInvalidDates" xml:space="preserve">
+    <value>Enter a valid date range in dd/MM/yyyy format.</value>
+  </data>
+  <data name="PurchaseReportStock" xml:space="preserve">
+    <value>Current inventory</value>
+  </data>
+  <data name="PurchaseReportMovements" xml:space="preserve">
+    <value>Movement summary</value>
+  </data>
+  <data name="PurchaseReportTransactions" xml:space="preserve">
+    <value>Inventory entries</value>
+  </data>
+  <data name="PurchaseReason" xml:space="preserve">
+    <value>Reversal reason</value>
+  </data>
+  <data name="PurchaseReasonRequired" xml:space="preserve">
+    <value>Enter a reversal reason of up to 250 characters without control characters.</value>
+  </data>
+  <data name="PurchaseAddLine" xml:space="preserve">
+    <value>Add line</value>
+  </data>
+  <data name="PurchaseRemoveLine" xml:space="preserve">
+    <value>Remove line</value>
+  </data>
+  <data name="PurchaseLineId" xml:space="preserve">
+    <value>Line ID</value>
+  </data>
+  <data name="PurchaseProduct" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="PurchaseSourceLine" xml:space="preserve">
+    <value>Source purchase order line</value>
+  </data>
+  <data name="PurchaseUnit" xml:space="preserve">
+    <value>Unit of measure</value>
+  </data>
+  <data name="PurchaseQuantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="PurchasePrice" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="PurchaseBaseQuantity" xml:space="preserve">
+    <value>Base quantity</value>
+  </data>
+  <data name="PurchaseFactor" xml:space="preserve">
+    <value>Conversion factor</value>
+  </data>
+  <data name="PurchaseLineAmount" xml:space="preserve">
+    <value>Line amount</value>
+  </data>
+  <data name="PurchaseReceivedQuantity" xml:space="preserve">
+    <value>Received (base units)</value>
+  </data>
+  <data name="PurchaseReceivedAmount" xml:space="preserve">
+    <value>Received value</value>
+  </data>
+  <data name="PurchaseUnfulfilledQuantity" xml:space="preserve">
+    <value>Remaining (base units)</value>
+  </data>
+  <data name="PurchaseUnfulfilledAmount" xml:space="preserve">
+    <value>Remaining value</value>
+  </data>
+  <data name="PurchaseAcquisitionAmount" xml:space="preserve">
+    <value>Receipt value</value>
+  </data>
+  <data name="PurchaseAcquisitionUnitCost" xml:space="preserve">
+    <value>Receipt unit cost</value>
+  </data>
+  <data name="PurchasePickResult" xml:space="preserve">
+    <value>Select a result in the cell or press Esc to keep the previous value.</value>
+  </data>
+  <data name="PurchaseInvalidNumber" xml:space="preserve">
+    <value>Enter a valid number with up to 13 whole digits and 6 decimal places. Use a decimal comma.</value>
+  </data>
+  <data name="PurchaseInvalidHeader" xml:space="preserve">
+    <value>Check the warehouse, document date, vendor or source purchase order. The document needs at least one line.</value>
+  </data>
+  <data name="PurchaseInvalidLine" xml:space="preserve">
+    <value>Check the item or source line, unit of measure, quantity and unit price where applicable.</value>
+  </data>
+  <data name="PurchaseActionConfirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="PurchaseActionCancel" xml:space="preserve">
+    <value>Cancel document</value>
+  </data>
+  <data name="PurchaseActionClose" xml:space="preserve">
+    <value>Close purchase order</value>
+  </data>
+  <data name="PurchaseActionPost" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="PurchaseActionReverse" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="PurchaseConfirmAction" xml:space="preserve">
+    <value>Perform “{0}” on this document?</value>
+  </data>
+  <data name="PurchaseDiscardReload" xml:space="preserve">
+    <value>Discard unsaved changes and reload the document from the server?</value>
+  </data>
+  <data name="PurchaseChangeParent" xml:space="preserve">
+    <value>Changing the source purchase order removes the current receipt lines. Continue?</value>
+  </data>
+  <data name="PurchaseRevision" xml:space="preserve">
+    <value>Revision {0}</value>
+  </data>
+  <data name="PurchaseTotals" xml:space="preserve">
+    <value>Subtotal {0} · Tax {1} · Total {2} {3}</value>
+  </data>
+  <data name="PurchaseBookedLines" xml:space="preserve">
+    <value>The server returned amounts for {0} lines</value>
+  </data>
+  <data name="PurchaseSaved" xml:space="preserve">
+    <value>The server acknowledged the action.</value>
+  </data>
+  <data name="PurchaseSavedRefresh" xml:space="preserve">
+    <value>The server acknowledged the action. Select Reload to retrieve the current revision.</value>
+  </data>
+  <data name="PurchaseUnknown" xml:space="preserve">
+    <value>The action outcome is unknown. Check the status on the server. This page retains the original request.</value>
+  </data>
+  <data name="PurchaseUnknownCreate" xml:space="preserve">
+    <value>The create outcome is unknown and no document ID is available. Check the list or ask an administrator. This page retains the original request and prevents another create.</value>
+  </data>
+  <data name="PurchaseStillUnknown" xml:space="preserve">
+    <value>The server revision is unchanged. The original action's outcome is still unknown.</value>
+  </data>
+  <data name="PurchaseCompare" xml:space="preserve">
+    <value>A newer document revision is available on the server. You can accept the current server data.</value>
+  </data>
+  <data name="PurchaseComparisonDetails" xml:space="preserve">
+    <value>Server revision {0} · {1}.</value>
+  </data>
+  <data name="PurchaseUseServer" xml:space="preserve">
+    <value>Use server data</value>
+  </data>
+  <data name="PurchaseAcceptComparison" xml:space="preserve">
+    <value>Accept the current server revision and discard the retained data? This step cannot identify which action produced that revision.</value>
+  </data>
+  <data name="PurchaseReconciled" xml:space="preserve">
+    <value>The current server revision has been loaded.</value>
+  </data>
+  <data name="PurchaseRetry" xml:space="preserve">
+    <value>Resend original request</value>
+  </data>
+  <data name="PurchaseRetryAvailable" xml:space="preserve">
+    <value>The outcome is unknown. You can choose to resend the exact original request.</value>
+  </data>
+  <data name="PurchaseRejected" xml:space="preserve">
+    <value>The server rejected the action. Check the business requirements and try again.</value>
+  </data>
+  <data name="PurchaseCommitted" xml:space="preserve">
+    <value>The server confirms the original action completed.</value>
+  </data>
+  <data name="PurchaseSuperseded" xml:space="preserve">
+    <value>The original request conflicts with the current server state.</value>
+  </data>
+  <data name="PurchaseErrorPurchaseOrderRevisionConflict" xml:space="preserve">
+    <value>The purchase order revision changed. Check the retained edits before reloading.</value>
+  </data>
+  <data name="PurchaseErrorInventoryDocumentRevisionConflict" xml:space="preserve">
+    <value>The document revision changed. Check the retained edits before reloading.</value>
+  </data>
+  <data name="PurchaseErrorSalesOrderRevisionConflict" xml:space="preserve">
+    <value>The sales order revision changed. Check the retained edits before reloading.</value>
+  </data>
+  <data name="PurchaseErrorSalesOrderPendingDeliveries" xml:space="preserve">
+    <value>Resolve draft or confirmed deliveries before closing the sales order.</value>
+  </data>
+  <data name="PurchaseErrorSalesOrderTransitionInvalid" xml:space="preserve">
+    <value>The current sales order status does not allow this action.</value>
+  </data>
+  <data name="PurchaseErrorSalesCurrencyMismatch" xml:space="preserve">
+    <value>The current company currency differs from the confirmed sales order currency.</value>
+  </data>
+  <data name="PurchaseErrorPurchaseOrderPendingReceipts" xml:space="preserve">
+    <value>Resolve draft or confirmed receipts before closing the purchase order.</value>
+  </data>
+  <data name="PurchaseErrorPurchaseOrderTransitionInvalid" xml:space="preserve">
+    <value>The current purchase order status or receiving activity prevents this action.</value>
+  </data>
+  <data name="PurchaseErrorPurchaseQuantityExceeded" xml:space="preserve">
+    <value>The receipt quantity exceeds the remaining order quantity.</value>
+  </data>
+  <data name="PurchaseErrorPurchaseReceiptReversalOrder" xml:space="preserve">
+    <value>Reverse the latest effective receipt on each line first.</value>
+  </data>
+  <data name="PurchaseErrorPurchaseCurrencyMismatch" xml:space="preserve">
+    <value>The current company currency differs from the confirmed purchase order currency.</value>
+  </data>
+  <data name="PurchaseNoSourceLines" xml:space="preserve">
+    <value>The order has no lines eligible for receipt.</value>
+  </data>
+  <data name="PurchaseCommandAmounts" xml:space="preserve">
+    <value>Amounts posted by the server for this action</value>
+  </data>
+  <data name="PurchaseOutcomeCheckBlocked" xml:space="preserve">
+    <value>Your current permissions or warehouse access prevent an outcome check. This page retains the original request until access is restored.</value>
+  </data>
+  <data name="PurchaseRelatedRefresh" xml:space="preserve">
+    <value>Related purchase order data has changed. Select Reload to retrieve the current status and source lines.</value>
+  </data>
+  <data name="PurchaseOpenCanonical" xml:space="preserve">
+    <value>Open document tab</value>
+  </data>
+  <data name="PurchaseLinkedTab" xml:space="preserve">
+    <value>Create confirmation</value>
+  </data>
+  <data name="PurchaseLinkedReceipt" xml:space="preserve">
+    <value>The server confirmed creation. An editor tab for this document is already open. Open that tab to continue.</value>
+  </data>
+  <data name="PurchaseDocumentId" xml:space="preserve">
+    <value>Document ID</value>
+  </data>
+  <data name="PurchaseRevisionField" xml:space="preserve">
+    <value>Revision</value>
+  </data>
+  <data name="PurchaseSubmittedValues" xml:space="preserve">
+    <value>Submitted values</value>
+  </data>
+  <data name="PurchaseReviewComparison" xml:space="preserve">
+    <value>Compare data</value>
+  </data>
+  <data name="PurchaseServerValues" xml:space="preserve">
+    <value>Current server values</value>
+  </data>
+  <data name="PurchaseComparisonLine" xml:space="preserve">
+    <value>Line {0} · {1}</value>
+  </data>
+  <data name="PurchaseDirtyRevisionChanged" xml:space="preserve">
+    <value>The server revision has changed. Your edits are retained in this tab. Select Reload for options to retrieve the current revision.</value>
+  </data>
+</root>

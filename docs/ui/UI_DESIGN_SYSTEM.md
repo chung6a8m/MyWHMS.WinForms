@@ -85,9 +85,9 @@ Do not create a separate scroll container for every small group. Avoid deeply ne
 
 At a narrow window size, reduce optional whitespace and allow the intended scroll behavior. Do not shrink the body font, hide required fields, or place the Save action outside the reachable client area. Record a practical minimum window size from the qualified showcase instead of claiming arbitrary responsiveness.
 
-## Client UI language — approved WF-L10N-01
+## Client UI language — WF-L10N-01
 
-The approved [WF-L10N-01 specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) extends the initial Vietnamese UI to `Tiếng Việt` (`vi-VN`) and `English` (`en-US`). Implementation is PLANNED; follow the [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) after WF-DESIGN-01 resource isolation. The local language command is available before login and is separate from backend Language/Translation administration.
+The approved [WF-L10N-01 specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) extends the initial Vietnamese UI to `Tiếng Việt` (`vi-VN`) and `English` (`en-US`). From the Ribbon, open **Tùy chọn → Ngôn ngữ giao diện** or **Preferences → UI language**. The command is available before sign-in. Backend Language/Translation administration keeps its own settings.
 
 Show both the active language and the saved language for the next start. Saving the preference changes only the allowed per-user token; keep the running UI language fixed and show an explicit next-start confirmation. A failed save must not report success or change the recorded pending value. Use the normal exit flow later; this first version adds no restart button and never recreates open editors to translate them. Each new process initializes UI culture before the first resource/control/DI consumption through a bounded BCL-only startup path.
 

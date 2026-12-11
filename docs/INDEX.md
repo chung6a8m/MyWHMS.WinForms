@@ -15,7 +15,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 
 ## Approved client language follow-up
 
-**WF-L10N-01: design approved; implementation PLANNED; L10N-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13 alongside the separate WF-DESIGN-01 dossier. The accepted WF-DESIGN-01 resource ownership satisfies the implementation prerequisite; English/Vietnamese selection is a new client feature, not existing backend translation administration.
+**WF-L10N-01: implemented; qualification open.** The Owner requested these documents on PR #13 alongside the separate WF-DESIGN-01 dossier. The accepted WF-DESIGN-01 resource ownership satisfies the implementation prerequisite; English/Vietnamese selection is a local client preference. The evidence tracks it separately from backend translation administration.
 
 | Document | Purpose |
 | --- | --- |

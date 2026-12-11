@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="UnconfiguredStatus" xml:space="preserve">
+    <value>No server is configured. You can still try the controls below.</value>
+  </data>
+  <data name="ConfiguredStatus" xml:space="preserve">
+    <value>A server is configured. This preview neither connects nor sends data.</value>
+  </data>
+  <data name="InvalidArguments" xml:space="preserve">
+    <value>Invalid startup arguments. Usage: MyWHMS.WinForms.exe --probe-output &lt;file-path&gt;.</value>
+  </data>
+  <data name="ProbeFailure" xml:space="preserve">
+    <value>The application check could not finish. Check the required files and write permissions for the report.</value>
+  </data>
+  <data name="StartupFailure" xml:space="preserve">
+    <value>The application could not start. Check the installation files, configuration and write permissions for the user data folder.</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>MyWHMS — Startup failed</value>
+  </data>
+  <data name="ConfigurationInvalidJson" xml:space="preserve">
+    <value>Could not read the configuration in {0}. Correct the JSON syntax, check {1} and reopen the application.</value>
+  </data>
+  <data name="ConfigurationInvalidEndpoint" xml:space="preserve">
+    <value>The server address in {1} in {0} is invalid. Enter a full HTTP or HTTPS address without a username, password, query (?) or fragment (#), or remove the setting to try the UI without a server.</value>
+  </data>
+  <data name="ConfigurationTooLarge" xml:space="preserve">
+    <value>The file {0} exceeds the 64 KiB configuration limit. Keep only the settings you need, check {1} and reopen the application.</value>
+  </data>
+  <data name="ConfigurationUnreadable" xml:space="preserve">
+    <value>Could not read {0}. Check read permissions and the {1} setting, then reopen the application.</value>
+  </data>
+</root>

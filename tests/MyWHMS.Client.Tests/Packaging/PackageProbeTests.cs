@@ -5,9 +5,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using MyWHMS.Client.Tests.Bootstrap;
+using MyWHMS.WinForms;
+using MyWHMS.WinForms.Bootstrap;
 using Xunit;
 
 namespace MyWHMS.Client.Tests.Packaging;
@@ -19,6 +23,11 @@ public sealed class PackageProbeTests
         "Tham số khởi động không hợp lệ. Dùng: MyWHMS.WinForms.exe --probe-output <đường-dẫn-tệp>.";
     private const string ProbeFailure =
         "Không thể hoàn tất kiểm tra ứng dụng. Kiểm tra các tệp phụ thuộc và quyền ghi tệp báo cáo.";
+    private const string InvalidArgumentsEnglish =
+        "Invalid startup arguments. Usage: MyWHMS.WinForms.exe --probe-output <file-path>.";
+    private const string ProbeFailureEnglish =
+        "The application check could not finish. Check the required files and write permissions for the report.";
+    private const string SatellitePath = "en-US/MyWHMS.WinForms.resources.dll";
 
     private static readonly string[] RequiredAssemblies =
     [
@@ -152,7 +161,7 @@ public sealed class PackageProbeTests
             PackageProbeHarness.AssertBoundedDiagnosticExit(result);
             Assert.NotEqual(0, result.ExitCode);
             Assert.NotEqual(64, result.ExitCode);
-            AssertDiagnostic(run, ProbeFailure);
+            AssertDiagnostic(run, result, ProbeFailure, ProbeFailureEnglish);
             Assert.False(File.Exists(run.ReportPath), "A missing required dependency must not produce a success report.");
             Assert.Equal(before, PackageProbeHarness.Snapshot(run.PackageDirectory));
             Assert.True(File.Exists(Path.Combine(run.PackageDirectory, "Krypton.Workspace.dll")),
@@ -183,7 +192,7 @@ public sealed class PackageProbeTests
 
             PackageProbeHarness.AssertBoundedDiagnosticExit(result);
             Assert.Equal(64, result.ExitCode);
-            AssertDiagnostic(run, InvalidArguments);
+            AssertDiagnostic(run, result, InvalidArguments, InvalidArgumentsEnglish);
             Assert.False(File.Exists(run.ReportPath));
             Assert.False(File.Exists(secondReportPath));
             Assert.Empty(Directory.GetFileSystemEntries(run.WorkingDirectory));
@@ -204,14 +213,43 @@ public sealed class PackageProbeTests
 
         PackageProbeHarness.AssertBoundedDiagnosticExit(result);
         Assert.Equal(64, result.ExitCode);
-        AssertDiagnostic(run, InvalidArguments);
+        AssertDiagnostic(run, result, InvalidArguments, InvalidArgumentsEnglish);
         Assert.False(File.Exists(run.ReportPath));
         Assert.Empty(Directory.GetFileSystemEntries(run.WorkingDirectory));
         Assert.Equal(before, PackageProbeHarness.Snapshot(run.PackageDirectory));
     }
 
-    private static void AssertDiagnostic(PackageProbeHarness run, string expected) =>
-        Assert.Equal(expected, File.ReadAllText(Path.Combine(run.ResultsDirectory, "stderr.txt"), Encoding.UTF8).TrimEnd());
+    [Fact]
+    public void StagedEnglishSatelliteIsAuthenticAndRequired()
+    {
+        using var run = new PackageProbeHarness("english-satellite");
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(run.PackageDirectory, "mywhms-package.json")));
+        var entry = Assert.Single(manifest.RootElement.GetProperty("files").EnumerateArray(),
+            item => item.GetProperty("path").GetString() == SatellitePath);
+        var expectedHash = entry.GetProperty("sha256").GetString();
+        AssertEnglishSatellite(run.PackageDirectory, expectedHash);
+
+        var clone = run.ClonePackage();
+        File.Delete(Path.Combine(clone, SatellitePath));
+        var missing = Assert.Throws<Xunit.Sdk.TrueException>(() => AssertEnglishSatellite(clone, expectedHash));
+        Assert.Contains("The staged English satellite is missing.", missing.Message);
+        AssertEnglishSatellite(run.PackageDirectory, expectedHash);
+    }
+
+    private static void AssertEnglishSatellite(string directory, string? expectedHash)
+    {
+        var path = Path.Combine(directory, SatellitePath);
+        Assert.True(File.Exists(path), "The staged English satellite is missing.");
+        var bytes = File.ReadAllBytes(path);
+        using var hash = SHA256.Create();
+        Assert.Equal(expectedHash, BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant());
+        ClientLocalizationResourceTests.VerifySatellite(typeof(Program).Assembly, Assembly.Load(bytes));
+    }
+
+    private static void AssertDiagnostic(PackageProbeHarness run, PackageProbeHarness.LaunchResult result,
+        string vietnamese, string english) =>
+        Assert.Equal(result.UiCulture == UiLanguagePreferenceStore.English ? english : vietnamese,
+            File.ReadAllText(Path.Combine(run.ResultsDirectory, "stderr.txt"), Encoding.UTF8).TrimEnd());
 
     private static void AssertSuccessfulProbe(PackageProbeHarness run, string packageDirectory,
         PackageProbeHarness.LaunchResult result)
@@ -244,7 +282,7 @@ public sealed class PackageProbeTests
     private static bool IsUserStateOrSecretPath(string relativePath)
     {
         return relativePath.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(part =>
-            Regex.IsMatch(part, @"^(client\.settings\.json|appsettings\.Local\.json|user\.config|logs?|drafts?|layouts?(\.(json|xml))?|local-state|trial-data|cookies?(\.(json|dat))?|credentials?(\.json)?|secrets?(\.json)?|\.(env.*|git))$",
+            Regex.IsMatch(part, @"^(ui-language\.txt|client\.settings\.json|appsettings\.Local\.json|user\.config|logs?|drafts?|layouts?(\.(json|xml))?|local-state|trial-data|cookies?(\.(json|dat))?|credentials?(\.json)?|secrets?(\.json)?|\.(env.*|git))$",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
             || Regex.IsMatch(part, @"\.(log(\..*)?|secrets\.json|pfx|p12|pem|key|sqlite|sqlite3|db|bak|user)$",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));

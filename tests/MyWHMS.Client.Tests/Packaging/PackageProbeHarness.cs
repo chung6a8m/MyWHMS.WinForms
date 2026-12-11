@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using MyWHMS.WinForms.Bootstrap;
 using Xunit;
 
 namespace MyWHMS.Client.Tests.Packaging;
@@ -58,6 +59,8 @@ internal sealed class PackageProbeHarness : IDisposable
 
     internal LaunchResult Launch(string packageDirectory, params string[] arguments)
     {
+        var store = UiLanguageStartup.UserStore();
+        var uiCulture = store.Load(out bool recovered);
         var executable = Path.Combine(packageDirectory, "MyWHMS.WinForms.exe");
         Assert.True(File.Exists(executable), "The explicitly staged application executable is required.");
         var startInfo = new ProcessStartInfo
@@ -125,7 +128,10 @@ internal sealed class PackageProbeHarness : IDisposable
                 captureComplete && stdout.CompletedWithoutError && stderr.CompletedWithoutError,
                 stdout.SecretObserved || stderr.SecretObserved,
                 stdout.TotalCharacters,
-                stderr.TotalCharacters);
+                stderr.TotalCharacters,
+                uiCulture);
+
+            var cultureAfter = store.Load(out bool recoveredAfter);
 
             // Unrecognized console text is redacted as a whole, including partial/truncated lines.
             // The counters and process outcome remain useful even for an unexpected runtime error.
@@ -149,10 +155,15 @@ internal sealed class PackageProbeHarness : IDisposable
                 stderrCharacters = stderr.TotalCharacters,
                 stdoutTruncated = stdout.Truncated,
                 stderrTruncated = stderr.Truncated,
+                expectedUiCulture = uiCulture,
+                preferenceRecovered = recovered,
+                preferenceChanged = cultureAfter != uiCulture || recoveredAfter != recovered,
                 os = Environment.OSVersion.VersionString,
                 testProcessArchitecture = Environment.Is64BitProcess ? "X64" : "X86",
                 frameworkRuntime = Environment.Version.ToString()
             }, new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
+            Assert.True(cultureAfter == uiCulture && recoveredAfter == recovered,
+                "The Windows user language preference changed during the launch.");
             return result;
         }
     }
@@ -302,7 +313,7 @@ internal sealed class PackageProbeHarness : IDisposable
     internal sealed class LaunchResult
     {
         internal LaunchResult(int? exitCode, bool timedOut, bool windowObserved, bool captureComplete,
-            bool secretObserved, long stdoutCharacters, long stderrCharacters)
+            bool secretObserved, long stdoutCharacters, long stderrCharacters, string uiCulture)
         {
             ExitCode = exitCode;
             TimedOut = timedOut;
@@ -311,6 +322,7 @@ internal sealed class PackageProbeHarness : IDisposable
             SecretObserved = secretObserved;
             StdoutCharacters = stdoutCharacters;
             StderrCharacters = stderrCharacters;
+            UiCulture = uiCulture;
         }
 
         internal int? ExitCode { get; }
@@ -320,6 +332,7 @@ internal sealed class PackageProbeHarness : IDisposable
         internal bool SecretObserved { get; }
         internal long StdoutCharacters { get; }
         internal long StderrCharacters { get; }
+        internal string UiCulture { get; }
     }
 
     private sealed class BoundedCapture
@@ -329,7 +342,10 @@ internal sealed class PackageProbeHarness : IDisposable
         [
             "Tham số khởi động không hợp lệ. Dùng: MyWHMS.WinForms.exe --probe-output <đường-dẫn-tệp>.",
             "Không thể hoàn tất kiểm tra ứng dụng. Kiểm tra các tệp phụ thuộc và quyền ghi tệp báo cáo.",
-            "Không thể khởi động ứng dụng. Kiểm tra các tệp cài đặt, cấu hình và quyền ghi thư mục dữ liệu người dùng."
+            "Không thể khởi động ứng dụng. Kiểm tra các tệp cài đặt, cấu hình và quyền ghi thư mục dữ liệu người dùng.",
+            "Invalid startup arguments. Usage: MyWHMS.WinForms.exe --probe-output <file-path>.",
+            "The application check could not finish. Check the required files and write permissions for the report.",
+            "The application could not start. Check the installation files, configuration and write permissions for the user data folder."
         ];
         private readonly object gate = new object();
         private readonly StringBuilder captured = new StringBuilder();

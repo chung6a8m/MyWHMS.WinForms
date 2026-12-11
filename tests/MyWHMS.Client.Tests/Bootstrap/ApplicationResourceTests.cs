@@ -31,7 +31,7 @@ public sealed class ApplicationResourceTests
 
     [Theory]
     [InlineData("vi-VN")]
-    [InlineData("en-US")]
+    [InlineData("fr-FR")]
     public void UiCultureFallback_PreservesDefaultMessages(string culture)
     {
         var original = CultureInfo.CurrentUICulture;
@@ -49,6 +49,23 @@ public sealed class ApplicationResourceTests
         }
     }
 
+    [Fact]
+    public void EnglishCulture_UsesActualEnglishAtRuntime()
+    {
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+            Assert.Equal("No server is configured. You can still try the controls below.", ApplicationText.Get("UnconfiguredStatus"));
+            Assert.Equal("The application check could not finish. Check the required files and write permissions for the report.",
+                ApplicationText.Get("ProbeFailure"));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
+    }
+
     [Theory]
     [InlineData(ClientConfigurationError.InvalidJson, "Sửa cú pháp JSON")]
     [InlineData(ClientConfigurationError.InvalidEndpoint, "Nhập địa chỉ HTTP hoặc HTTPS đầy đủ")]
@@ -56,13 +73,21 @@ public sealed class ApplicationResourceTests
     [InlineData(ClientConfigurationError.Unreadable, "Kiểm tra quyền đọc")]
     public void ConfigurationErrors_FormatSourceKeyAndGuidance(ClientConfigurationError error, string guidance)
     {
-        var message = Program.FormatConfigurationError(new ClientConfigurationException(ConfigurationSource.User, error));
-
-        Assert.Contains("client.settings.json", message);
-        Assert.Contains("Server:BaseUrl", message);
-        Assert.Contains(guidance, message);
-        Assert.DoesNotContain("{0}", message);
-        Assert.DoesNotContain("{1}", message);
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("vi-VN");
+            var message = Program.FormatConfigurationError(new ClientConfigurationException(ConfigurationSource.User, error));
+            Assert.Contains("client.settings.json", message);
+            Assert.Contains("Server:BaseUrl", message);
+            Assert.Contains(guidance, message);
+            Assert.DoesNotContain("{0}", message);
+            Assert.DoesNotContain("{1}", message);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
     }
 
     private static readonly (string Key, string Value)[] ExpectedMessages =
