@@ -367,4 +367,22 @@
   <data name="UiPreferences" xml:space="preserve">
     <value>Preferences</value>
   </data>
+  <data name="SystemMenuRestore" xml:space="preserve">
+    <value>&amp;Restore</value>
+  </data>
+  <data name="SystemMenuMove" xml:space="preserve">
+    <value>&amp;Move</value>
+  </data>
+  <data name="SystemMenuSize" xml:space="preserve">
+    <value>&amp;Size</value>
+  </data>
+  <data name="SystemMenuMinimize" xml:space="preserve">
+    <value>Mi&amp;nimize</value>
+  </data>
+  <data name="SystemMenuMaximize" xml:space="preserve">
+    <value>Ma&amp;ximize</value>
+  </data>
+  <data name="SystemMenuClose" xml:space="preserve">
+    <value>&amp;Close</value>
+  </data>
 </root>

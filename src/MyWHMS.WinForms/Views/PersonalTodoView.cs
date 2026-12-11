@@ -219,7 +219,7 @@ internal sealed class PersonalTodoView : AppUserControl, IAsyncEditor
         {
             await send();
             Finish();
-            if (Current(context)) status.Text = T("Saved");
+            if (Current(context)) status.Text = T("MasterSavedServer");
         }
         catch (SupportOutcomeUnknownException)
         {

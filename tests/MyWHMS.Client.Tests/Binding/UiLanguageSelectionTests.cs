@@ -29,6 +29,8 @@ public sealed class UiLanguageSelectionTests
             var preference = new UiLanguagePreferenceStore(root);
             Assert.True(preference.TrySave(active));
             Assert.Equal(signedOut, Find<KryptonLabel>(shell, "shellSessionStatus").Text);
+            Assert.Equal(active == "vi-VN" ? "&Di chuyển" : "&Move",
+                KryptonGlobalToolkitStrings.Win32SystemMenuStrings.Move);
             var selector = button("UiLanguage");
             Assert.True(selector.Enabled);
             var activeLabel = active == "vi-VN" ? "Ngôn ngữ đang dùng: Tiếng Việt" : "Current language: English";

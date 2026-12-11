@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 
@@ -80,17 +81,9 @@ internal sealed class UiLanguagePreferenceStore
                 stream.Flush(flushToDisk: true);
             }
 
-            if (File.Exists(destination))
-                File.Replace(temporary, destination, null);
-            else
-            {
-                try { File.Move(temporary, destination); }
-                catch (IOException) when (File.Exists(destination))
-                {
-                    // Another instance created the preference after the existence check.
-                    File.Replace(temporary, destination, null);
-                }
-            }
+            // Rename within the same directory, without a copy or delete-before-rename fallback.
+            const uint replaceExisting = 1;
+            if (!MoveFileExW(temporary, destination, replaceExisting)) return false;
             ownsTemporary = false;
             return true;
         }
@@ -110,4 +103,7 @@ internal sealed class UiLanguagePreferenceStore
 
     private static bool IsStorageError(Exception error) =>
         error is IOException or UnauthorizedAccessException or SecurityException or ArgumentException or NotSupportedException;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern bool MoveFileExW(string existingPath, string newPath, uint flags);
 }

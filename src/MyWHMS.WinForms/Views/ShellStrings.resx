@@ -179,4 +179,22 @@
   <data name="UiPreferences" xml:space="preserve">
     <value>Tùy chọn</value>
   </data>
+  <data name="SystemMenuRestore" xml:space="preserve">
+    <value>&amp;Khôi phục</value>
+  </data>
+  <data name="SystemMenuMove" xml:space="preserve">
+    <value>&amp;Di chuyển</value>
+  </data>
+  <data name="SystemMenuSize" xml:space="preserve">
+    <value>Đổi kíc&amp;h thước</value>
+  </data>
+  <data name="SystemMenuMinimize" xml:space="preserve">
+    <value>&amp;Thu nhỏ</value>
+  </data>
+  <data name="SystemMenuMaximize" xml:space="preserve">
+    <value>&amp;Phóng to</value>
+  </data>
+  <data name="SystemMenuClose" xml:space="preserve">
+    <value>Đón&amp;g</value>
+  </data>
 </root>

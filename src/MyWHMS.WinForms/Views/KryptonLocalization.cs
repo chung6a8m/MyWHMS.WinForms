@@ -36,6 +36,14 @@ internal static class KryptonLocalization
         controlBox.Close = T("CloseWindow");
         controlBox.Help = T("ToolkitHelp");
 
+        var systemMenu = KryptonGlobalToolkitStrings.Win32SystemMenuStrings;
+        systemMenu.Restore = T("SystemMenuRestore");
+        systemMenu.Move = T("SystemMenuMove");
+        systemMenu.Size = T("SystemMenuSize");
+        systemMenu.Minimize = T("SystemMenuMinimize");
+        systemMenu.Maximize = T("SystemMenuMaximize");
+        systemMenu.Close = T("SystemMenuClose");
+
         var ribbon = KryptonGlobalToolkitStrings.GeneralRibbonStrings;
         ribbon.Minimize = T("RibbonMinimize");
         ribbon.CustomizeQuickAccessToolbar = T("RibbonCustomizeToolbar");

@@ -146,7 +146,7 @@ internal sealed class AccessAssignmentView : AppUserControl, IAsyncEditor
                 await api.SaveAsync(context, kind, id, original, proposed, page.Lifetime);
                 Finish(proposed);
                 accepted = true;
-                if (Current(context)) status.Text = T("Saved");
+                if (Current(context)) status.Text = T("MasterSavedServer");
             }
             catch (SupportOutcomeUnknownException)
             {

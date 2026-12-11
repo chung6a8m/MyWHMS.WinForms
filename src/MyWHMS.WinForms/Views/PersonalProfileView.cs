@@ -127,7 +127,7 @@ internal sealed class PersonalProfileView : AppUserControl, IAsyncEditor
         {
             await send();
             Finish();
-            if (Current(context)) status.Text = T("Saved");
+            if (Current(context)) status.Text = T("MasterSavedServer");
         }
         catch (SupportOutcomeUnknownException)
         {
