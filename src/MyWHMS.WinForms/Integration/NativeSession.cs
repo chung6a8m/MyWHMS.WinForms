@@ -198,7 +198,8 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         return reply;
     }
 
-    internal async Task<T> ReadAsync<T>(SessionContext expected, Func<NativeTransport, string, Task<T>> read)
+    internal async Task<T> ReadAsync<T>(SessionContext expected, Func<NativeTransport, string, Task<T>> read,
+        bool warehouseReadScopeMayHideRecord = false)
     {
         NativeTransport client;
         long startingRevision;
@@ -218,7 +219,7 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         }
         catch (BackendException error)
         {
-            SuspendIfCurrent(client, startingRevision, error);
+            SuspendIfCurrent(client, startingRevision, error, warehouseReadScopeMayHideRecord: warehouseReadScopeMayHideRecord);
             throw;
         }
         catch (ObjectDisposedException)
@@ -227,7 +228,8 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         }
     }
 
-    private void SuspendIfCurrent(NativeTransport client, long startingRevision, BackendException error, bool fullRefresh = false)
+    private void SuspendIfCurrent(NativeTransport client, long startingRevision, BackendException error,
+        bool fullRefresh = false, bool warehouseReadScopeMayHideRecord = false)
     {
         lock (sync)
         {
@@ -237,6 +239,8 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
                 BackendFailure.Expired or BackendFailure.Inactive or BackendFailure.AccountChanged or
                     BackendFailure.Antiforgery => error.Failure,
                 BackendFailure.Denied when error.Code is "AccessDenied" or "WarehouseScopeDenied" => BackendFailure.AuthorizationStale,
+                BackendFailure.Unavailable when warehouseReadScopeMayHideRecord && error.Code == "EntityNotFound" =>
+                    BackendFailure.AuthorizationStale,
                 BackendFailure.Protocol when fullRefresh => BackendFailure.AuthorizationStale,
                 _ => (BackendFailure?)null
             };

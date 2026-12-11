@@ -1,12 +1,15 @@
 ﻿using System;
+using System.Linq;
 using Krypton.Navigator;
+using MyWHMS.WinForms.Integration;
 using MyWHMS.WinForms.ViewModels;
 using static MyWHMS.WinForms.Views.ShellText;
 
 namespace MyWHMS.WinForms.Views;
 
 // One scoped owner per page, including its control tree and subscriptions.
-internal sealed class PageContent(DocumentCatalog documents, MasterCatalog masters) : IDisposable
+internal sealed class PageContent(DocumentCatalog documents, MasterCatalog masters, IClientSession clientSession,
+    IPurchasingMasterApi masterApi) : IDisposable
 {
     internal KryptonPage Tab { get; } = new();
     internal AppUserControl View { get; private set; } = null!;
@@ -24,6 +27,8 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             "Master" => new MasterView(masters, canLeave, save),
             "BindingNative" => new BindingPreviewView(session),
             "Document" => new DocumentView(documents, session.Id, save),
+            _ when session.Owner is { } owner => new PurchasingMasterView(session,
+                MasterDefinitions.All.First(definition => definition.Key == session.Kind), owner, clientSession, masterApi),
             _ => throw new ArgumentOutOfRangeException(nameof(session), session.Kind, "Unknown page kind.")
         };
         if (View is IEditorView editor)
@@ -32,13 +37,19 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             changed = notify;
             editor.Changed += changed;
         }
+        if (View is PurchasingMasterView purchasing)
+        {
+            session.AsyncEditor = purchasing;
+            changed = notify;
+            purchasing.Changed += changed;
+        }
         Tab.Controls.Add(View);
     }
 
     internal void RefreshState(PageSession session)
     {
         if (session.Kind == "Document" && session.Id != null) Tab.Text = T("Document", session.Id);
-        Tab.Text = Tab.Text.TrimEnd(' ', '*') + (session.Editor?.IsDirty == true ? " *" : "");
+        Tab.Text = Tab.Text.TrimEnd(' ', '*') + (session.IsDirty ? " *" : "");
         if (View is DocumentView document) document.SaveButton.Enabled = session.CanSave;
         if (View is MasterView master) master.SaveButton.Enabled = session.CanSave;
     }
@@ -46,6 +57,7 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
     public void Dispose()
     {
         if (View is IEditorView editor) editor.Changed -= changed;
+        if (View is PurchasingMasterView purchasing) purchasing.Changed -= changed;
         Tab.Tag = null;
         Tab.Dispose();
     }
