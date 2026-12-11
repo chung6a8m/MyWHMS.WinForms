@@ -262,6 +262,8 @@ internal sealed class ShellForm : AppForm
         var previous = ribbonImages;
         ribbonImages = new UiIconImages(icons, theme.Dark, pixels);
         foreach (var pair in ribbonIcons) pair.Key.ImageSmall = ribbonImages.Get(pair.Value);
+        if (bindingLoad.KryptonCommand is { } command)
+            command.ImageSmall = bindingLoad.ImageSmall;
         previous?.Dispose();
     }
 
@@ -464,12 +466,22 @@ internal sealed class ShellForm : AppForm
         var trial = Active != null && pages.TryGetValue(Active, out var entry)
             ? entry.Content.View as BindingPreviewView
             : null;
-        bindingLoad.KryptonCommand = trial?.LoadUiCommand;
-        bindingLoad.Enabled = trial != null;
+        SetRibbonLoadCommand(trial?.LoadRibbonCommand);
         var state = Active?.Blocked == true ? "Blocked" : Active?.IsDirty == true ? "Dirty" : "Ready";
         var caption = tabs.SelectedPage?.Text ?? T("Home");
         status.Text = Active?.Owner != null ? T("MasterStatus", caption, T(state))
             : T("Status", caption, T(state), T("Notice"));
+    }
+
+    private void SetRibbonLoadCommand(KryptonCommand? command)
+    {
+        if (bindingLoad.KryptonCommand == command) return;
+        var previous = bindingLoad.KryptonCommand;
+        // Krypton uses the bound command image in place of the button image.
+        if (command != null) command.ImageSmall = bindingLoad.ImageSmall;
+        bindingLoad.KryptonCommand = command;
+        bindingLoad.Enabled = command != null;
+        if (previous != null) previous.ImageSmall = null;
     }
 
     private async void NewActive()
@@ -588,11 +600,8 @@ internal sealed class ShellForm : AppForm
     private void Release(PageSession page)
     {
         var entry = pages[page];
-        if (entry.Content.View is BindingPreviewView trial && bindingLoad.KryptonCommand == trial.LoadUiCommand)
-        {
-            bindingLoad.KryptonCommand = null;
-            bindingLoad.Enabled = false;
-        }
+        if (entry.Content.View is BindingPreviewView trial && bindingLoad.KryptonCommand == trial.LoadRibbonCommand)
+            SetRibbonLoadCommand(null);
         pages.Remove(page);
         workspace.Close(page);
         tabs.Pages.Remove(entry.Content.Tab);

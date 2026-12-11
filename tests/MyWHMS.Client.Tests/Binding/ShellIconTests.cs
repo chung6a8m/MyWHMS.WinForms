@@ -93,6 +93,15 @@ public sealed class ShellIconTests
                 shell.WindowState = FormWindowState.Normal;
             }
 
+            button("BindingNative").PerformClick();
+            var load = button("BindingRibbonLoad");
+            Assert.NotNull(load.KryptonCommand?.ImageSmall);
+            Assert.True(load.KryptonCommand!.Enabled);
+            shell.WindowState = FormWindowState.Maximized;
+            Capture(shell, $"{culture}-binding-active");
+            button("Documents").PerformClick();
+            Assert.Null(load.KryptonCommand);
+            shell.WindowState = FormWindowState.Normal;
             var oldProduct = Assert.Single(leaves, node => Equals(node.Tag, "Product"));
             var refresh = http.Reply(Grants(["Services/MasterData/Product/List", "Services/Administration/Language/List"]));
             Exception? refreshError = null;
