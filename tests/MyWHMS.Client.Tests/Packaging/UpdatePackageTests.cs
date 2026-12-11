@@ -87,12 +87,55 @@ public sealed class UpdatePackageTests : IDisposable
             Assert.Equal(active, File.ReadAllText(activePointer));
             installation.AcceptStartedRelease();
             Assert.Equal(candidate, File.ReadAllText(activePointer));
-            Assert.Equal(active, File.ReadAllText(Path.Combine(root, "previous.txt")));
+            Assert.Equal(active, File.ReadAllText(Path.Combine(root, candidate + ".previous")));
             Assert.False(File.Exists(Path.Combine(root, "pending.json")));
         }
         using var restarted = UpdateInstallation.Open(candidateDirectory)!;
         Assert.False(restarted.IsStartingUpdate);
         Assert.Equal(priorBytes, File.ReadAllBytes(priorExe));
+    }
+
+    [Fact]
+    public async Task CommittedMarkerCanBeRetriedWithoutBlockingStartupOrAllowingAnotherUpdate()
+    {
+        var file = CreatePackage("");
+        var old = Guid.NewGuid().ToString("N");
+        var candidate = Guid.NewGuid().ToString("N");
+        var priorDirectory = Directory.CreateDirectory(Path.Combine(root, "versions", old)).FullName;
+        var candidateDirectory = Directory.CreateDirectory(Path.Combine(root, "versions", candidate)).FullName;
+        File.WriteAllText(Path.Combine(root, UpdateInstallation.ActiveName), old);
+        var extractor = new VerifiedUpdatePackage(Trust(file));
+        await extractor.ExtractPackageAsync(file, candidateDirectory, cancellationToken: TestContext.Current.CancellationToken);
+        using (var prior = UpdateInstallation.Open(priorDirectory)!)
+        {
+            prior.SetPending(new PendingRelease { Slot = candidate, Version = Version.ToString(), Files = extractor.Files });
+            Assert.Throws<InvalidOperationException>(prior.EnsureCanPrepare);
+        }
+        var pendingPath = Path.Combine(root, UpdateInstallation.PendingName);
+        using (var preventDeletion = File.Open(pendingPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            using (var starting = UpdateInstallation.Open(candidateDirectory)!)
+            {
+                starting.AcceptStartedRelease();
+                Assert.Equal(candidate, starting.ReadActiveSlot());
+                Assert.True(File.Exists(pendingPath));
+            }
+            using var launched = UpdateInstallation.Open(candidateDirectory)!;
+            Assert.False(launched.IsStartingUpdate);
+            Assert.Throws<InvalidOperationException>(launched.EnsureCanPrepare);
+        }
+        using (var launched = UpdateInstallation.Open(candidateDirectory)!)
+        {
+            Assert.False(File.Exists(pendingPath));
+            launched.EnsureCanPrepare();
+        }
+
+        using (var launched = UpdateInstallation.Open(candidateDirectory)!)
+        {
+            launched.SetPending(new PendingRelease { Slot = candidate, Version = Version.ToString(), Files = extractor.Files });
+            launched.EnsureCanPrepare();
+            Assert.False(File.Exists(pendingPath));
+        }
     }
 
     [Fact]

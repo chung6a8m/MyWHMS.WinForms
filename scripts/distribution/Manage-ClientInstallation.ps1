@@ -20,7 +20,6 @@ if ($root -notmatch '^[a-zA-Z]:\\[^\\]' -or $root -eq $data -or
 }
 $versions = Join-Path $root 'versions'
 $activeFile = Join-Path $root 'active.txt'
-$previousFile = Join-Path $root 'previous.txt'
 $pendingFile = Join-Path $root 'pending.json'
 $exeName = 'MyWHMS.WinForms.exe'
 $backend = '4609ccafcf424718c17a11169769c552f1392ed1'
@@ -57,6 +56,20 @@ function Get-Executable([string]$ReleaseSlot) {
     Assert-PlainPath $executable
     if (![IO.File]::Exists($executable)) { throw 'The selected release is missing.' }
     $executable
+}
+
+function Get-PreviousSlot([string]$ActiveSlot) {
+    $link = Join-Path $root "$ActiveSlot.previous"
+    Assert-PlainPath $link
+    if (![IO.File]::Exists($link)) {
+        # Compatibility for an installation created before rollback links were scoped to slots.
+        $link = Join-Path $root 'previous.txt'
+        Assert-PlainPath $link
+    }
+    if ([IO.File]::Exists($link)) {
+        $previous = Read-Slot $link
+        if ($previous -cne $ActiveSlot -and [IO.Directory]::Exists((Join-Path $versions $previous))) { $previous }
+    }
 }
 
 function Assert-PlainTree([string]$Path) {
@@ -193,16 +206,23 @@ try {
         Write-Output $activeExe
     } elseif ($Action -eq 'RestorePrevious') {
         if ([IO.File]::Exists($pendingFile)) { throw 'Resolve the pending update first.' }
-        $previous = Read-Slot $previousFile
+        $previous = Get-PreviousSlot (Read-Slot $activeFile)
+        if (!$previous) { throw 'No retained previous release is available.' }
         $previousExe = Get-Executable $previous
         Set-Slot $activeFile $previous
         Write-Output $previousExe
     } else {
-        if (!$Slot -or [IO.File]::Exists($pendingFile) -or $Slot -eq (Read-Slot $activeFile) -or
-            ([IO.File]::Exists($previousFile) -and $Slot -eq (Read-Slot $previousFile))) {
+        if (!$Slot -or [IO.File]::Exists($pendingFile)) {
             throw 'Specify an inactive, unretained release slot with no update pending.'
         }
+        $active = Read-Slot $activeFile
+        if ($Slot -eq $active -or $Slot -eq (Get-PreviousSlot $active)) {
+            throw 'Specify an inactive, unretained release slot with no update pending.'
+        }
+        $link = Join-Path $root "$Slot.previous"
+        Assert-PlainPath $link
         Remove-ReleaseSlot $Slot
+        [IO.File]::Delete($link)
     }
 } catch {
     if ($newSlot -and ![IO.File]::Exists($activeFile) -and [IO.Directory]::Exists((Join-Path $versions $newSlot))) {

@@ -13,6 +13,7 @@ internal sealed class UpdateInstallation : IDisposable
     internal const string Product = "MyWHMS.WinForms";
     internal const string Executable = Product + ".exe";
     internal const string BackendRevision = "4609ccafcf424718c17a11169769c552f1392ed1";
+    internal const string ActiveName = "active.txt";
     internal const string PendingName = "pending.json";
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private readonly FileStream lease;
@@ -46,7 +47,7 @@ internal sealed class UpdateInstallation : IDisposable
         var versions = path.Parent;
         var root = versions?.Parent;
         if (!IsSlot(path.Name) || versions?.Name != "versions" || root == null
-            || !(File.Exists(Path.Combine(root.FullName, "active.txt")) || File.Exists(Path.Combine(root.FullName, "instance.lock"))))
+            || !(File.Exists(Path.Combine(root.FullName, ActiveName)) || File.Exists(Path.Combine(root.FullName, "instance.lock"))))
             return null;
 
         CheckPath(path.FullName);
@@ -55,12 +56,11 @@ internal sealed class UpdateInstallation : IDisposable
         var installation = new UpdateInstallation(root.FullName, path.Name, OpenLease(lockPath, path.Name));
         try
         {
-            var active = installation.ReadSlot("active.txt");
+            var active = installation.ReadActiveSlot();
             var pending = installation.ReadPending();
             if (path.Name == active && (pending == null || pending.Slot == active))
             {
-                // Activation is atomic. A prior process can stop after switching the pointer.
-                if (pending != null) installation.ClearPending();
+                if (pending != null) installation.TryClearCommittedPending();
             }
             else if (pending?.Slot == path.Name)
             {
@@ -103,9 +103,9 @@ internal sealed class UpdateInstallation : IDisposable
             ? JsonSerializer.Deserialize<PendingRelease>(ReadText(pendingPath, 128 * 1024))?.Slot : null;
     }
 
-    internal string ReadSlot(string name)
+    internal string ReadActiveSlot()
     {
-        var slotPath = Path.Combine(Root, name);
+        var slotPath = Path.Combine(Root, ActiveName);
         CheckPath(slotPath);
         var value = ReadText(slotPath, 64);
         return IsSlot(value) ? value : throw new InvalidDataException("Invalid release pointer.");
@@ -113,8 +113,11 @@ internal sealed class UpdateInstallation : IDisposable
 
     internal void EnsureCanPrepare()
     {
-        if (IsStartingUpdate || ReadPending() != null)
+        if (IsStartingUpdate)
             throw new InvalidOperationException("An update is pending.");
+        var pending = ReadPending();
+        if (pending != null && (pending.Slot != slot || !TryClearCommittedPending()))
+            throw new InvalidOperationException("Resolve the pending update before preparing another release.");
         // Preserve active and rollback versions. The recovery tool can retire older slots.
         if (Directory.EnumerateDirectories(Versions).Count() >= 5)
             throw new InvalidOperationException("Retire inactive release directories before updating.");
@@ -140,12 +143,20 @@ internal sealed class UpdateInstallation : IDisposable
     internal void AcceptStartedRelease()
     {
         if (startingRelease == null) return;
-        WriteAtomic("previous.txt", ReadSlot("active.txt"));
-        WriteAtomic("active.txt", slot);
+        // Publish the candidate's rollback link first. The active slot selects which link is live.
+        // A failed active-pointer replacement leaves the old slot and its rollback link selected.
+        WriteAtomic(slot + ".previous", ReadActiveSlot());
+        WriteAtomic(ActiveName, slot);
         startingRelease = null;
-        try { ClearPending(); }
-        catch (IOException) { /* The committed pointer takes precedence on the next launch. */ }
-        catch (UnauthorizedAccessException) { }
+        TryClearCommittedPending();
+    }
+
+    private bool TryClearCommittedPending()
+    {
+        // Once committed, marker cleanup is best effort on launch and retried before another update.
+        try { ClearPending(); return true; }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
     }
 
     private void WriteAtomic(string name, string contents)

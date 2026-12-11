@@ -130,7 +130,7 @@ internal sealed class ShellForm : AppForm
         Button(settings, "LayoutSave", () => SaveLayout(true));
         Button(settings, "Reset", ResetLayout);
         Button(settings, "SessionTitle", OpenSession);
-        if (updater != null) Button(Group("UpdateTitle"), "UpdateCheck", ApplyUpdate);
+        if (updater != null) Button(Group("UpdateTitle"), "UpdateCheck", ApplyUpdate).ShortcutKeys = Keys.Control | Keys.Shift | Keys.U;
 
         tabs.Button.CloseButtonAction = CloseButtonAction.None;
         tabs.Button.CloseButtonDisplay = ButtonDisplay.ShowEnabled;

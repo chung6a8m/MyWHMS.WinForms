@@ -14,7 +14,7 @@ internal sealed class UpdateProgressDialog : AppForm
 
     private UpdateProgressDialog(string message, CancellationTokenSource cancellation)
     {
-        Text = T("UpdateTitle");
+        Text = message;
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = MinimizeBox = MaximizeBox = false;
         ClientSize = new Size(450, 116);
