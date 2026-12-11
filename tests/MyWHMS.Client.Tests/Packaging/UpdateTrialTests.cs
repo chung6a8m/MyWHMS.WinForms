@@ -204,8 +204,13 @@ public sealed class UpdateTrialTests
     {
         using var process = Process.Start(new ProcessStartInfo("powershell.exe",
             $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Action {action} -InstallRoot \"{root}\"")
-        { UseShellExecute = false, CreateNoWindow = true })!;
+        {
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        })!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
         Assert.True(process.WaitForExit(15000));
-        Assert.Equal(0, process.ExitCode);
+        Assert.True(process.ExitCode == 0, action + ": " + output.GetAwaiter().GetResult() + error.GetAwaiter().GetResult());
     }
 }

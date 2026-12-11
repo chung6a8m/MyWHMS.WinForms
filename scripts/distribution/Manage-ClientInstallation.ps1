@@ -46,7 +46,7 @@ function Set-Slot([string]$Path, [string]$Value) {
     $temporary = Join-Path $root ([guid]::NewGuid().ToString('N') + '.tmp')
     try {
         [IO.File]::WriteAllText($temporary, $Value)
-        if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, $null) }
+        if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, [NullString]::Value) }
         else { [IO.File]::Move($temporary, $Path) }
     } finally { [IO.File]::Delete($temporary) }
 }
