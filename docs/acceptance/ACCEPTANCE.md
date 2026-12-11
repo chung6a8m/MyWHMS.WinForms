@@ -34,18 +34,18 @@ Do not declare a whole gate PASS while an applicable case is FAIL, BLOCKED or NO
 
 ## WF-DESIGN-01 — Designer resource preservation
 
-Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The [specification](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md#6-acceptance-matrix) defines these bounded cases; the [laptop procedure](WF-DESIGN-01-LAPTOP.md) supplies actual IDE steps and the [evidence record](evidence/WF-DESIGN-01.md) separates source review, historical failure and new execution. The known WF-05 save-preservation FAIL remains visible. All new candidate checks below are NOT_VERIFIED.
+Implemented in draft PR #14 and verified on the Windows 11 and Visual Studio 2022 environment recorded in the evidence. Owner acceptance and merge are pending. The historical WF-05 save-preservation FAIL remains visible. [Specification](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md#6-acceptance-matrix) · [Laptop procedure](WF-DESIGN-01-LAPTOP.md) · [Execution evidence](evidence/WF-DESIGN-01.md)
 
-| Case | Observable acceptance | Initial status |
+| Case | Observable acceptance | Result on recorded candidate |
 | --- | --- | --- |
-| DES-01 | Supported Visual Studio opens WorkbenchForm with committed metadata and representative Krypton controls. | NOT_VERIFIED |
-| DES-02 | Two dirty edit/Save/close/reopen cycles retain application-owned key/value/placeholder data and persist the intended layout edits. | NOT_VERIFIED |
-| DES-03 | The post-save assembly resolves all ten original runtime messages, configuration formats and UI-culture/neutral fallback. | NOT_VERIFIED |
-| DES-04 | Local constructors and the actual preview preserve configured/unconfigured status, captions, accessibility names and collection contents. | NOT_VERIFIED |
-| DES-05 | Shared font/DPI convention, layout/scrolling, Reset/bindings and disposal survive serialization. | NOT_VERIFIED |
-| DES-06 | The matching stage emits useful localized diagnostic text with correct exits, no modal window and retained incomplete-dependency behavior. | NOT_VERIFIED |
-| DES-07 | Locked build, affected tests and configured PR CI pass on their recorded inputs; interactive Designer is separately proved. | NOT_VERIFIED |
-| DES-08 | Evidence distinguishes actual tested SHA, dirty trial patch/digest, IDE observations, build/package identities and PR CI. | NOT_VERIFIED |
+| DES-01 | Supported Visual Studio opens WorkbenchForm with committed metadata and representative Krypton controls. | PASS |
+| DES-02 | Two dirty edit/Save/close/reopen cycles retain application-owned key/value/placeholder data and persist the intended layout edits. | PASS |
+| DES-03 | The post-save assembly resolves all ten original runtime messages, configuration formats and UI-culture/neutral fallback. | PASS |
+| DES-04 | Local constructors and the actual preview preserve configured/unconfigured status, captions, accessibility names and collection contents. | PASS |
+| DES-05 | Shared font/DPI convention, layout/scrolling, Reset/bindings and disposal survive serialization. | PASS at 96 DPI, with the recorded minimum-size layout |
+| DES-06 | The matching stage emits useful localized diagnostic text with correct exits, no modal window and retained incomplete-dependency behavior. | PASS |
+| DES-07 | Locked build, affected tests and configured PR CI pass on their recorded inputs; interactive Designer is separately proved. | PASS |
+| DES-08 | Evidence distinguishes actual tested SHA, dirty trial patch/digest, IDE observations, build/package identities and PR CI. | PASS |
 
 These cases own the Designer portion of WF-BASE-05 and affected WF-BASE-03/07 and WF-UI-02/04/05/10 subsets. A narrow PASS does not close other G-FOUNDATION cases or qualify an untested Windows/VS/DPI environment. Application resource checks require real nonempty expected messages; an empty-string or key-name fallback is not proof that the resource exists.
 
