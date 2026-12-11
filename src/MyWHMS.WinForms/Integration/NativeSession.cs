@@ -139,7 +139,7 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         }
         catch (BackendException error)
         {
-            SuspendIfCurrent(client, startingRevision, error);
+            SuspendIfCurrent(client, startingRevision, error, fullRefresh: request.Full);
             throw;
         }
         catch (ObjectDisposedException)
@@ -227,7 +227,7 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         }
     }
 
-    private void SuspendIfCurrent(NativeTransport client, long startingRevision, BackendException error)
+    private void SuspendIfCurrent(NativeTransport client, long startingRevision, BackendException error, bool fullRefresh = false)
     {
         lock (sync)
         {
@@ -237,6 +237,7 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
                 BackendFailure.Expired or BackendFailure.Inactive or BackendFailure.AccountChanged or
                     BackendFailure.Antiforgery => error.Failure,
                 BackendFailure.Denied when error.Code is "AccessDenied" or "WarehouseScopeDenied" => BackendFailure.AuthorizationStale,
+                BackendFailure.Protocol when fullRefresh => BackendFailure.AuthorizationStale,
                 _ => (BackendFailure?)null
             };
             if (reason == null) return;

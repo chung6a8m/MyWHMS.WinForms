@@ -267,6 +267,39 @@ public sealed class NativeSessionTests
     }
 
     [Fact]
+    public async Task InvalidFullContextRetiresOldPermissionsUntilExplicitRecovery()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var token = TestContext.Current.CancellationToken;
+        Login(fixture);
+        var original = await session.SignInAsync("fixture", "test-only", token);
+        Assert.True(original.HasPermission("Warehouse:View"));
+        Assert.NotEmpty(original.Warehouses);
+
+        var invalid = fixture.Reply(FullContext(Context.Replace("[{\"Id\":2,\"Name\":\"Kho Hà Nội\"}]", "null")));
+        await ExpectError(BackendFailure.Protocol, () => session.RefreshAsync(true, token));
+        Assert.Equal(original.Binding.Account, (await invalid).Headers["X-MyWHMS-Account"]);
+        Assert.Null(session.Context);
+        Assert.Equal(BackendFailure.AuthorizationStale, session.Suspension);
+        Assert.True(session.HasAccount);
+        Assert.True(session.CanRefresh);
+        var reads = new PurchasingReads(session);
+        await ExpectError(BackendFailure.ObsoleteContext,
+            () => reads.FindAsync(original, LookupKind.Warehouse, null, 0, 10, token));
+
+        var recovery = fixture.Reply(FullContext(Context.Replace("\"Warehouse:View\":true", "\"Warehouse:View\":false")
+            .Replace("[{\"Id\":2,\"Name\":\"Kho Hà Nội\"}]", "[]")));
+        var refreshed = await session.RefreshAsync(true, token);
+        Assert.Equal(original.Binding.Account, (await recovery).Headers["X-MyWHMS-Account"]);
+        Assert.Same(original.Binding, refreshed.Binding);
+        Assert.Same(refreshed, session.Context);
+        Assert.Null(session.Suspension);
+        Assert.False(refreshed.HasPermission("Warehouse:View"));
+        Assert.Empty(refreshed.Warehouses);
+    }
+
+    [Fact]
     public async Task RecoveryCannotSwapAccountsAndDisconnectRetiresOldLeases()
     {
         using var fixture = new HttpFixture();
