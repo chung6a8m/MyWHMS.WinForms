@@ -125,10 +125,152 @@ public sealed class PurchasingDocumentTests
         await editor.RefreshAsync(false);
         Assert.True(editor.CanAcceptComparison);
         Assert.True(editor.BlocksClose);
-        editor.AcceptComparison();
+        editor.AcceptComparison(editor.Comparison!);
         Assert.Equal("2,000000", editor.Lines[0].Quantity);
         Assert.False(editor.IsDirty);
         Assert.False(editor.BlocksClose);
+    }
+
+    [Fact]
+    public async Task PostedReceiptRetiresTheParentFulfillmentEvenWhenItsRevisionIsUnchanged()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var api = new PurchasingDocuments(session);
+        var order = new PurchaseEditor(PurchaseKind.Order, "9007199254740993", context.Binding, session, api, CancellationToken.None);
+        var receipt = new PurchaseEditor(PurchaseKind.Receipt, "9007199254741001", context.Binding, session, api, CancellationToken.None);
+        var confirmed = OrderRow.Replace("\"State\":1", "\"State\":2");
+        _ = fixture.Reply(HttpFixture.Json(Detail(confirmed)));
+        await order.RefreshAsync(false);
+        _ = fixture.Reply(HttpFixture.Json(ConfirmedReceipt));
+        await receipt.RefreshAsync(false);
+        Assert.True(order.CanTransition(PurchaseAction.Cancel));
+        receipt.OrderChanged += id => order.InvalidateDependency(id);
+        var write = fixture.Reply(HttpFixture.Json("{}"));
+        await receipt.TransitionAsync(PurchaseAction.Post);
+        Assert.EndsWith("/PurchaseReceipt/Post", (await write).Line);
+        Assert.True(receipt.BlocksClose);
+        Assert.False(order.CanTransition(PurchaseAction.Cancel));
+        Assert.False(order.CanTransition(PurchaseAction.Close));
+        var received = OrderLines.Replace("\"UnfulfilledQuantity\":\"2.000000\"",
+            "\"UnfulfilledQuantity\":\"0.000000\",\"ReceivedQuantity\":\"2.000000\"");
+        _ = fixture.Reply(HttpFixture.Json(Detail(confirmed, received)));
+        await order.RefreshAsync(false);
+        Assert.Equal("3", order.Snapshot!.Entity!.Revision);
+        Assert.False(order.CanTransition(PurchaseAction.Cancel));
+        Assert.True(order.CanTransition(PurchaseAction.Close));
+        Assert.True(receipt.BlocksClose);
+    }
+
+    [Fact]
+    public async Task RelatedOrderChangeRetiresAnInFlightSourceReadAndKeepsDirtyReceiptLines()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var editor = new PurchaseEditor(PurchaseKind.Receipt, null, context.Binding, session,
+            new PurchasingDocuments(session), CancellationToken.None);
+        var order = JsonSerializer.Deserialize<PurchaseDocument>(OrderRow)!;
+        var confirmed = OrderRow.Replace("\"State\":1", "\"State\":2");
+        _ = fixture.Reply(HttpFixture.Json(Detail(confirmed)));
+        await editor.SelectSourceAsync(order);
+        var edited = editor.AddLine()!;
+        Assert.True(editor.SelectLineSource(edited, "9007199254740995"));
+        edited.Quantity = "1,250000";
+        Assert.True(editor.CanSave);
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var read = fixture.Reply(HttpFixture.Json(Detail(confirmed)), release.Task);
+        var refreshing = editor.RefreshAsync(false, sourceOnly: true);
+        await read;
+        Assert.False(editor.InvalidateDependency("9007199254740994"));
+        Assert.True(editor.InvalidateDependency(order.Id));
+        release.SetResult(true);
+        await refreshing;
+        Assert.False(editor.SourceReady);
+        Assert.False(editor.CanSave);
+        Assert.Equal("1,250000", Assert.Single(editor.Lines).Quantity);
+        Assert.Equal("9007199254740995", edited.SourceId);
+        _ = fixture.Reply(HttpFixture.Json(Detail(confirmed.Replace("\"State\":2", "\"State\":3"))));
+        await editor.RefreshAsync(false, sourceOnly: true);
+        Assert.False(editor.CanSave);
+        Assert.Equal("1,250000", Assert.Single(editor.Lines).Quantity);
+    }
+
+    [Fact]
+    public async Task UnrelatedOrderChangeDoesNotRetireTheFirstReceiptRead()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var editor = new PurchaseEditor(PurchaseKind.Receipt, "9007199254741001", context.Binding, session,
+            new PurchasingDocuments(session), CancellationToken.None, sourceOrderHint: "9007199254740993");
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var response = fixture.Reply(HttpFixture.Json(ConfirmedReceipt), release.Task);
+        var initialRead = editor.RefreshAsync(false);
+        await response;
+        Assert.False(editor.InvalidateDependency("9007199254740994"));
+        release.SetResult(true);
+        await initialRead;
+        Assert.Equal("9007199254740993", editor.SourceId);
+        Assert.True(editor.CanTransition(PurchaseAction.Post));
+    }
+
+    [Fact]
+    public async Task ReceiptComparisonShowsChangedSourceIdWithTheSameProductAndUnitLabels()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var editor = new PurchaseEditor(PurchaseKind.Receipt, "9007199254741001", context.Binding, session,
+            new PurchasingDocuments(session), CancellationToken.None);
+        var draft = ConfirmedReceipt.Replace("\"State\":2", "\"State\":1");
+        _ = fixture.Reply(HttpFixture.Json(draft));
+        _ = fixture.Reply(HttpFixture.Json(Detail(OrderRow.Replace("\"State\":1", "\"State\":2"))));
+        await editor.RefreshAsync(false);
+        editor.Lines[0].Quantity = "3,000000";
+        _ = fixture.Reply(HttpFixture.Json("{}"));
+        await editor.Save.ExecuteAsync(null);
+        var remote = draft.Replace("\"Revision\":\"4\"", "\"Revision\":\"5\"")
+            .Replace("\"PurchaseOrderLineId\":\"9007199254740995\"", "\"PurchaseOrderLineId\":\"9007199254740997\"");
+        _ = fixture.Reply(HttpFixture.Json(remote));
+        await editor.RefreshAsync(false);
+        var comparison = Assert.IsType<PurchaseComparison>(editor.Comparison);
+        var source = Assert.Single(comparison.Rows, row => row.Field == "PurchaseSourceLine" && row.LineId == "9007199254741002");
+        Assert.Equal("9007199254740995", source.Submitted);
+        Assert.Equal("9007199254740997", source.Current);
+        editor.AcceptComparison(comparison);
+        Assert.Equal("9007199254740997", Assert.Single(editor.Lines).SourceId);
+        Assert.False(editor.BlocksClose);
+    }
+
+    [Fact]
+    public async Task PurchaseOrderComparisonShowsTaxOnlyDifferenceAndExpiresAfterFailedRead()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var editor = new PurchaseEditor(PurchaseKind.Order, "9007199254740993", context.Binding, session,
+            new PurchasingDocuments(session), CancellationToken.None);
+        _ = fixture.Reply(HttpFixture.Json(Detail()));
+        await editor.RefreshAsync(false);
+        editor.TaxId = 19;
+        _ = fixture.Reply(HttpFixture.Json("{}"));
+        await editor.Save.ExecuteAsync(null);
+        var remote = OrderRow.Replace("\"Revision\":\"3\"", "\"Revision\":\"4\",\"TaxId\":23");
+        _ = fixture.Reply(HttpFixture.Json(Detail(remote)));
+        await editor.RefreshAsync(false);
+        var comparison = Assert.IsType<PurchaseComparison>(editor.Comparison);
+        var tax = Assert.Single(comparison.Rows, row => row.Field == "MasterPageTax");
+        Assert.Equal("19", tax.Submitted);
+        Assert.Equal("23", tax.Current);
+        _ = fixture.Reply(HttpFixture.Json("{}"));
+        await editor.RefreshAsync(false);
+        Assert.Null(editor.Comparison);
+        editor.AcceptComparison(comparison);
+        Assert.Equal(19, editor.TaxId);
+        Assert.True(editor.BlocksClose);
+        Assert.False(editor.CanSave);
     }
 
     [Fact]

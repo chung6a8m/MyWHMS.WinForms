@@ -252,14 +252,14 @@ internal sealed class ShellForm : AppForm
         ShowPage(workspace.Open("Document", id), id.HasValue ? T("Document", id.Value) : T("Draft", ++draftNumber));
     }
 
-    private void OpenPurchase(PurchaseKind kind, string? id)
+    private void OpenPurchase(PurchaseKind kind, string? id, string? sourceOrderHint = null)
     {
         var context = session.Context;
         if (context == null || !PurchasingDocuments.Allows(context, kind, "Retrieve") ||
             (id == null && (!PurchasingDocuments.Allows(context, kind, "Create") || context.Warehouses.Count == 0))) return;
         var key = kind == PurchaseKind.Order ? "PurchaseOrderEditor" : "PurchaseReceiptEditor";
         var page = workspace.OpenPurchasing(key, context.Binding, id, singleton: false);
-        ShowPage(page, id == null ? T("PurchaseDraftTab", T(key), ++draftNumber) : T(key));
+        ShowPage(page, id == null ? T("PurchaseDraftTab", T(key), ++draftNumber) : T(key), sourceOrderHint);
     }
 
     private async void PurchaseChanged(PurchaseKind kind)
@@ -270,7 +270,16 @@ internal sealed class ShellForm : AppForm
         await Task.WhenAll(lists.Select(list => list.RefreshAsync()));
     }
 
-    private void ShowPage(PageSession page, string caption)
+    private void PurchaseOrderChanged(PageSession origin, string orderId)
+    {
+        if (disposing) return;
+        foreach (var entry in pages)
+            if (!ReferenceEquals(entry.Key, origin) && ReferenceEquals(entry.Key.Owner, origin.Owner) &&
+                entry.Value.Content.View is PurchaseEditorView editor)
+                editor.InvalidateDependency(orderId);
+    }
+
+    private void ShowPage(PageSession page, string caption, string? sourceOrderHint = null)
     {
         if (!pages.TryGetValue(page, out var entry))
         {
@@ -279,7 +288,8 @@ internal sealed class ShellForm : AppForm
             {
                 var content = scope.ServiceProvider.GetRequiredService<PageContent>();
                 content.Initialize(page, caption, id => OpenDocument(id), () => Resolve(new[] { page }),
-                    SaveActive, (_, _) => Changed(page), OpenPurchase, PurchaseChanged);
+                    SaveActive, (_, _) => Changed(page), OpenPurchase, PurchaseChanged,
+                    orderId => PurchaseOrderChanged(page, orderId), sourceOrderHint);
                 entry = (scope, content);
                 pages.Add(page, entry);
                 content.RefreshState(page);
@@ -293,6 +303,7 @@ internal sealed class ShellForm : AppForm
                 throw;
             }
         }
+        if (entry.Content.View is PurchaseEditorView purchasing) purchasing.ProjectPurchaseLink();
         tabs.SelectedPage = entry.Content.Tab;
         UpdateCommands();
     }
@@ -300,8 +311,12 @@ internal sealed class ShellForm : AppForm
     private void Changed(PageSession page)
     {
         if (disposing || !pages.TryGetValue(page, out var entry)) return;
-        if (entry.Content.View is PurchaseEditorView purchasing && page.PurchaseId == null && purchasing.DocumentId is { } purchaseId)
-            page.PurchaseId = purchaseId;
+        if (entry.Content.View is PurchaseEditorView purchasing && page.PurchaseId == null &&
+            page.LinkedPurchaseId == null && purchasing.DocumentId is { } purchaseId)
+        {
+            workspace.PromotePurchase(page, purchaseId);
+            purchasing.ProjectPurchaseLink();
+        }
         if (entry.Content.View is DocumentView document && document.DocumentId is int id && !document.IsDirty)
         {
             if (page.Id == null && !workspace.Promote(page, id))

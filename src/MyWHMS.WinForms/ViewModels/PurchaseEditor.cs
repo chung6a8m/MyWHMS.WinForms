@@ -32,12 +32,13 @@ internal sealed class PurchaseEditor : ObservableObject
     private readonly IClientSession session;
     private readonly IPurchasingDocuments api;
     private readonly CancellationToken lifetime;
+    private readonly string? sourceOrderHint;
     private readonly HashSet<string> issuedIds = new(StringComparer.Ordinal);
     private (int Warehouse, int Vendor, int? Tax, string? Source, string Date) savedHeader;
     private (string, int, string?, int, string, string)[] savedLines = [];
     private SessionContext? sourceContext;
     private PurchaseDetail? source;
-    private PurchaseDetail? comparison;
+    private PurchaseComparison? comparison;
     private PurchaseAcknowledgement? acknowledgement;
     private PurchasingCommand? pending;
     private BackendException? stockRejection;
@@ -46,10 +47,13 @@ internal sealed class PurchaseEditor : ObservableObject
     private bool accessRestricted;
     private bool revisionConflict;
     private bool busy;
+    private bool detailStale;
+    private bool sourceStale;
+    private long dependencyGeneration;
     private long nextLine = 1;
 
     internal PurchaseEditor(PurchaseKind kind, string? id, SessionBinding owner, IClientSession session,
-        IPurchasingDocuments api, CancellationToken lifetime)
+        IPurchasingDocuments api, CancellationToken lifetime, string? sourceOrderHint = null)
     {
         Kind = kind;
         Id = id;
@@ -57,6 +61,7 @@ internal sealed class PurchaseEditor : ObservableObject
         this.session = session;
         this.api = api;
         this.lifetime = lifetime;
+        this.sourceOrderHint = sourceOrderHint;
         Date = DateTime.Today.ToString("d", Culture);
         savedHeader = Header;
         Save = new AsyncRelayCommand(SaveCoreAsync, () => CanSave);
@@ -90,6 +95,7 @@ internal sealed class PurchaseEditor : ObservableObject
     internal IAsyncRelayCommand Retry { get; }
     internal event Action? Replaced;
     internal event Action? ServerChanged;
+    internal event Action<string>? OrderChanged;
 
     internal SessionContext? Context => session.Context is { } current && ReferenceEquals(current.Binding, owner)
         ? current : null;
@@ -98,19 +104,23 @@ internal sealed class PurchaseEditor : ObservableObject
         (BoundWarehouse == 0 || PurchasingDocuments.InScope(context, BoundWarehouse));
     internal bool CanRead => !accessRestricted && MayRetrieve;
     internal bool Busy => busy;
+    internal bool DependencyStale => detailStale || sourceStale;
+    internal bool RevisionConflict => revisionConflict;
+    internal bool LinkedToAnotherTab { get; private set; }
     internal bool BlocksClose => busy || pending != null;
     internal bool IsDirty => Header != savedHeader || !Lines.Select(line => line.Values).SequenceEqual(savedLines);
-    internal bool CanEdit => !busy && pending == null && !requiresRead && CanRead &&
+    internal bool CanEdit => !LinkedToAnotherTab && !busy && pending == null && !requiresRead && CanRead &&
         (Id == null || Snapshot?.Entity?.State == 1) &&
         PurchasingDocuments.Allows(Context, Kind, Id == null ? "Create" : "Update");
     internal bool SourceReady => source?.Entity?.State == (int)PurchaseOrderState.Confirmed &&
         ReferenceEquals(sourceContext, Context) && PurchasingDocuments.InScope(Context, WarehouseId);
     internal bool HasSourceLines => SourceReady && source!.Lines!.Any(IsEligibleSource);
-    internal bool SaveAllowed => CanEdit && !revisionConflict && (IsOrder || SourceReady);
+    internal bool SaveAllowed => CanEdit && !revisionConflict && (IsOrder ? !detailStale : SourceReady);
     internal bool CanSave => SaveAllowed && IsDirty;
     internal bool CanRefresh => !busy && MayRetrieve && pending is not { IsStock: true } &&
         (Id != null || pending == null && !IsOrder && SourceId != null);
-    internal bool CanAcceptComparison => !busy && CanRead && comparison != null && pending != null;
+    internal bool CanAcceptComparison => !busy && CanRead && comparison != null && pending != null &&
+        ReferenceEquals(comparison.Context, Context);
     internal bool CanInspect => !busy && pending is { IsStock: true } command && CanInspectCommand(Context, command);
     internal bool OutcomeCheckBlocked => Context is { } context && pending is { } command &&
         (command.IsStock ? !CanInspectCommand(context, command) : !MayRetrieve);
@@ -138,6 +148,34 @@ internal sealed class PurchaseEditor : ObservableObject
         comparison = null;
         retryAllowed = false;
         Notify();
+    }
+
+    internal bool InvalidateDependency(string orderId)
+    {
+        var relatedOrder = IsOrder ? Id : SourceId ?? sourceOrderHint;
+        if (!Live || relatedOrder != orderId)
+            return false;
+        dependencyGeneration++;
+        detailStale = Id != null;
+        sourceStale = !IsOrder && SourceId != null;
+        sourceContext = null;
+        source = null;
+        comparison = null;
+        retryAllowed = false;
+        Notify();
+        return true;
+    }
+
+    internal void SetLinkedToAnotherTab(bool linked)
+    {
+        if (LinkedToAnotherTab == linked) return;
+        LinkedToAnotherTab = linked;
+        Notify();
+    }
+
+    private void NotifyOrderChanged()
+    {
+        if ((IsOrder ? Id : SourceId) is { } orderId) OrderChanged?.Invoke(orderId);
     }
 
     internal PurchaseDraftLine? AddLine()
@@ -169,6 +207,7 @@ internal sealed class PurchaseEditor : ObservableObject
             SourceNumber = order.Number;
             WarehouseId = order.WarehouseId;
             source = null;
+            sourceStale = false;
             Lines.Clear();
             Replaced?.Invoke();
         }
@@ -201,7 +240,7 @@ internal sealed class PurchaseEditor : ObservableObject
 
     internal bool CanTransition(PurchaseAction action)
     {
-        if (busy || pending != null || requiresRead || revisionConflict || IsDirty || !CanRead ||
+        if (LinkedToAnotherTab || busy || pending != null || requiresRead || detailStale || revisionConflict || IsDirty || !CanRead ||
             Snapshot?.Entity is not { } row || !PurchasingDocuments.Allows(Context, Kind, action.ToString()))
             return false;
         if (!IsOrder)
@@ -296,6 +335,7 @@ internal sealed class PurchaseEditor : ObservableObject
             CaptureBaseline();
             LastSaveSucceeded = true;
             Notify();
+            NotifyOrderChanged();
             try { await LoadCurrentAsync("PurchaseSaved"); }
             finally { if (Live) ServerChanged?.Invoke(); }
         }
@@ -303,6 +343,7 @@ internal sealed class PurchaseEditor : ObservableObject
         {
             if (!isRetry) stockRejection = error.Rejection;
             Status = Id == null ? "PurchaseUnknownCreate" : "PurchaseUnknown";
+            NotifyOrderChanged();
         }
         catch (BackendException error)
         {
@@ -314,14 +355,16 @@ internal sealed class PurchaseEditor : ObservableObject
         finally { End(); }
     }
 
-    internal async Task RefreshAsync(bool discardEdits, bool sourceOnly = false)
+    internal async Task RefreshAsync(bool discardEdits, bool sourceOnly = false, bool preserveEdits = false)
     {
         if (!CanRefresh || pending is { IsStock: true }) return;
-        if (!sourceOnly && pending == null && IsDirty && !discardEdits && !requiresRead)
+        bool preserving = !discardEdits && pending == null && !requiresRead && (IsDirty || preserveEdits);
+        if (!sourceOnly && preserving)
         {
-            if (IsOrder || SourceId == null) return;
-            sourceOnly = true;
+            sourceOnly = !IsOrder && SourceId != null;
+            if (!sourceOnly && (!detailStale || Snapshot == null)) return;
         }
+        comparison = null;
         Begin();
         try
         {
@@ -329,43 +372,71 @@ internal sealed class PurchaseEditor : ObservableObject
                 await LoadSourceAsync();
             else if (pending is { } command)
             {
+                var context = Context!;
                 var current = await ReadCurrentAsync();
-                if (!Live) return;
-                comparison = Identity(current.Entity?.Revision) > Identity(command.Request.Revision) ? current : null;
+                RequireCurrent(context);
+                if (Identity(current.Entity?.Revision) > Identity(command.Request.Revision))
+                    comparison = new PurchaseComparison(command, Snapshot?.Entity?.State ?? 1, current, context);
                 Status = comparison == null ? "PurchaseStillUnknown" : "PurchaseCompare";
+            }
+            else if (preserving)
+            {
+                var current = await ReadCurrentAsync();
+                if (current.Entity!.Revision == Snapshot!.Entity!.Revision)
+                {
+                    Snapshot = current;
+                    detailStale = false;
+                }
+                else
+                {
+                    revisionConflict = true;
+                    Status = "PurchaseDirtyRevisionChanged";
+                }
             }
             else
                 await LoadCurrentAsync("");
         }
-        catch (BackendException error) { Record(error); }
+        catch (BackendException error)
+        {
+            if (pending != null) Status = "PurchaseStillUnknown";
+            Record(error);
+        }
         catch (OperationCanceledException) when (!Live) { }
         finally { End(); }
     }
 
-    internal void AcceptComparison()
+    internal void AcceptComparison(PurchaseComparison expected)
     {
-        if (!CanAcceptComparison) return;
-        Accept(comparison!);
+        if (!CanAcceptComparison || !ReferenceEquals(comparison, expected)) return;
+        Accept(expected.Detail);
         comparison = null;
         pending = null;
+        if (!IsOrder && Snapshot?.Entity?.State == (int)PurchaseReceiptState.Draft)
+        {
+            sourceContext = null;
+            sourceStale = true;
+        }
         Status = "PurchaseReconciled";
+        NotifyOrderChanged();
         ServerChanged?.Invoke();
         Notify();
     }
 
-    internal string? ComparisonRevision => comparison?.Entity?.Revision;
-    internal int? ComparisonState => comparison?.Entity?.State;
-    internal PurchaseDetail? Comparison => CanAcceptComparison ? comparison : null;
+    internal string? ComparisonRevision => Comparison?.Detail.Entity?.Revision;
+    internal int? ComparisonState => Comparison?.Detail.Entity?.State;
+    internal PurchaseComparison? Comparison => CanAcceptComparison ? comparison : null;
 
     private async Task InspectCoreAsync()
     {
         if (!CanInspect || pending is not { } command || Context is not { } context) return;
         retryAllowed = false;
+        var generation = dependencyGeneration;
         Begin();
         try
         {
             var status = await api.InspectAsync(context, command, lifetime);
             RequireCurrent(context);
+            RequireDependencyGeneration(generation);
             if (status == "Unknown" && stockRejection == null)
             {
                 retryAllowed = true;
@@ -379,6 +450,7 @@ internal sealed class PurchaseEditor : ObservableObject
                 if (status != "Unknown")
                 {
                     requiresRead = true;
+                    NotifyOrderChanged();
                     ServerChanged?.Invoke();
                     await LoadCurrentAsync(Status);
                 }
@@ -396,6 +468,7 @@ internal sealed class PurchaseEditor : ObservableObject
     private async Task<PurchaseDetail> ReadCurrentAsync()
     {
         var context = MayRetrieve ? Context! : throw new BackendException(BackendFailure.Denied);
+        var generation = dependencyGeneration;
         PurchaseDetail result;
         try { result = await api.RetrieveAsync(context, Kind, Id!, lifetime); }
         catch (BackendException error) when (error.Failure is BackendFailure.Unavailable or BackendFailure.Denied)
@@ -404,6 +477,7 @@ internal sealed class PurchaseEditor : ObservableObject
             throw;
         }
         RequireCurrent(context);
+        RequireDependencyGeneration(generation);
         accessRestricted = false;
         return result;
     }
@@ -433,10 +507,13 @@ internal sealed class PurchaseEditor : ObservableObject
         source = null;
         if (SourceId == null) return;
         var context = Context ?? throw new BackendException(BackendFailure.Denied);
+        var generation = dependencyGeneration;
         var detail = await api.RetrieveAsync(context, PurchaseKind.Order, SourceId, lifetime);
         RequireCurrent(context);
+        RequireDependencyGeneration(generation);
         source = detail;
         sourceContext = context;
+        sourceStale = false;
         Status = !SourceReady ? "PurchaseSourceClosed" : HasSourceLines ? "" : "PurchaseNoSourceLines";
     }
 
@@ -445,7 +522,7 @@ internal sealed class PurchaseEditor : ObservableObject
         Snapshot = detail;
         var row = detail.Entity!;
         acknowledgement = null;
-        requiresRead = revisionConflict = false;
+        requiresRead = revisionConflict = detailStale = false;
         WarehouseId = row.WarehouseId;
         VendorId = row.VendorId;
         VendorName = row.VendorName;
@@ -479,6 +556,11 @@ internal sealed class PurchaseEditor : ObservableObject
     {
         lifetime.ThrowIfCancellationRequested();
         if (!ReferenceEquals(context, Context)) throw new BackendException(BackendFailure.ObsoleteContext);
+    }
+
+    private void RequireDependencyGeneration(long generation)
+    {
+        if (generation != dependencyGeneration) throw new BackendException(BackendFailure.ObsoleteContext);
     }
 
     internal void Show(string key)

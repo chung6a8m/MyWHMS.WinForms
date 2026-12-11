@@ -29,7 +29,8 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
     private readonly KryptonTextBox date = Field("PurchaseDate");
     private readonly KryptonComboBox warehouse = new()
     {
-        Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, DisplayMember = nameof(SessionWarehouse.Name)
+        Name = "purchaseWarehouse", Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList,
+        DisplayMember = nameof(SessionWarehouse.Name)
     };
     private readonly KryptonTextBox vendor = Field("MasterPageVendor", readOnly: true);
     private readonly KryptonTextBox tax = Field("MasterPageTax", readOnly: true);
@@ -45,22 +46,23 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
     private readonly KryptonButton refresh = Button("MasterReload", "purchaseRefresh");
     private readonly KryptonButton inspect = Button("MasterCheckOutcome", "purchaseInspect");
     private readonly KryptonButton retry = Button("PurchaseRetry", "purchaseRetry");
-    private readonly KryptonButton accept = Button("PurchaseUseServer");
+    private readonly KryptonButton accept = Button("PurchaseReviewComparison");
     private readonly KryptonButton amounts = Button("PurchaseCommandAmounts");
+    private readonly KryptonButton openCanonical = Button("PurchaseOpenCanonical");
     private readonly Dictionary<PurchaseAction, KryptonButton> transitions = new();
     private WinFormsDispatcher? dispatcher;
     private SessionContext? observed;
     private bool projecting;
 
     internal PurchaseEditorView(PageSession page, PurchaseKind kind, SessionBinding owner, IClientSession session,
-        IPurchasingDocuments documents, IPurchasingMasterApi masters, IPurchasingReads reads)
+        IPurchasingDocuments documents, IPurchasingMasterApi masters, IPurchasingReads reads, string? sourceOrderHint)
     {
         this.page = page;
         this.session = session;
         this.documents = documents;
         this.masters = masters;
         this.reads = reads;
-        model = new PurchaseEditor(kind, page.PurchaseId, owner, session, documents, page.Lifetime);
+        model = new PurchaseEditor(kind, page.PurchaseId, owner, session, documents, page.Lifetime, sourceOrderHint);
         grid = new PurchaseLinesGrid(model, page.Lifetime, LookupAsync);
         var header = new TableLayoutPanel
         {
@@ -95,8 +97,8 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
             reason.MaxLength = 250;
             reason.CueHint.CueHintText = T("PurchaseReason");
         }
-        var recovery = new KryptonTableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, ColumnCount = 5 };
-        foreach (var item in new[] { refresh, inspect, retry, accept, amounts }) recovery.Controls.Add(item);
+        var recovery = new KryptonTableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, ColumnCount = 6 };
+        foreach (var item in new[] { refresh, inspect, retry, accept, amounts, openCanonical }) recovery.Controls.Add(item);
         body.Controls.Add(grid);
         body.Controls.Add(workflow);
         body.Controls.Add(scroll);
@@ -109,6 +111,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         model.PropertyChanged += (_, _) => Project();
         model.Replaced += grid.ReplaceLines;
         model.ServerChanged += NotifyServerChanged;
+        model.OrderChanged += id => OrderChanged?.Invoke(id);
         grid.Edited += model.Notify;
         grid.CurrentCellChanged += (_, _) =>
         {
@@ -155,8 +158,12 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         retry.Click += async (_, _) => await ExecuteAsync(model.Retry);
         accept.Click += (_, _) =>
         {
-            if (model.Comparison is { } comparison && ReviewComparison(comparison) && model.CanAcceptComparison)
-                model.AcceptComparison();
+            if (model.Comparison is { } comparison && ReviewComparison(comparison))
+                model.AcceptComparison(comparison);
+        };
+        openCanonical.Click += (_, _) =>
+        {
+            if (model.CanRead && page.LinkedPurchaseId is { } id) OpenCanonical?.Invoke(id);
         };
         amounts.Click += (_, _) =>
         {
@@ -171,9 +178,16 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
 
     internal event EventHandler? Changed;
     internal event Action<PurchaseKind>? ServerChanged;
+    internal event Action<string>? OrderChanged;
+    internal event Action<string>? OpenCanonical;
     internal string? DocumentId => model.Id;
     internal string? DocumentNumber => model.CanRead ? model.Number : null;
     internal PurchaseKind Kind => model.Kind;
+    internal void InvalidateDependency(string orderId)
+    {
+        if (model.InvalidateDependency(orderId)) grid.InvalidateLookup();
+    }
+    internal void ProjectPurchaseLink() => model.SetLinkedToAnotherTab(page.LinkedPurchaseId != null);
     public bool IsDirty => model.IsDirty || grid.Pending;
     public bool BlocksClose => model.BlocksClose;
     public bool CanSave => model.SaveAllowed && IsDirty && !model.Save.IsRunning;
@@ -239,16 +253,19 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
     private bool Ask(string question) => KryptonMessageBox.Show(FindForm(), question, T("MasterPurchasing"),
         KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Question) == DialogResult.Yes;
 
-    private bool ReviewComparison(PurchaseDetail comparison)
+    private bool ReviewComparison(PurchaseComparison comparison)
     {
-        var row = comparison.Entity!;
-        var header = string.Join(" · ", row.Number, row.WarehouseName, !string.IsNullOrEmpty(row.VendorName)
-            ? row.VendorName : row.PurchaseOrderNumber, row.Date.ToString("d", model.Culture), T("PurchaseRevision", row.Revision));
-        return Review(T("MasterCheckOutcome"), header + Environment.NewLine + T("PurchaseAcceptComparison"),
-            [T("PurchaseLineId"), T("PurchaseProduct"), T("PurchaseUnit"), T("PurchaseQuantity"), T("PurchasePrice")],
-            comparison.Lines!.Select(line => new[] { line.LineId, line.ProductName, line.UnitName,
-                PurchasingFormat.DisplayDecimal(line.Quantity, model.Culture),
-                PurchasingFormat.DisplayDecimal(line.UnitPrice, model.Culture) }), acceptVersion: true);
+        var row = comparison.Detail.Entity!;
+        string Value(PurchaseComparisonRow field, string? value) =>
+            field.Field == "PurchaseState" && int.TryParse(value, out int state)
+                ? PurchaseBrowseView.State(model.Kind, state) : value ?? "—";
+        return Review(T("MasterCheckOutcome"), row.Number + Environment.NewLine + T("PurchaseAcceptComparison"),
+            [T("MasterFieldName"), T("PurchaseSubmittedValues"), T("PurchaseServerValues")],
+            comparison.Rows.Select(field => new[]
+            {
+                field.LineId == null ? T(field.Field) : T("PurchaseComparisonLine", field.LineId, T(field.Field)),
+                Value(field, field.Submitted), Value(field, field.Current)
+            }), acceptVersion: true);
     }
 
     private bool Review(string title, string message, string[] columns, IEnumerable<string[]> rows, bool acceptVersion)
@@ -258,6 +275,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         var list = new KryptonListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true };
         foreach (var column in columns) list.Columns.Add(column, Math.Max(120, TextRenderer.MeasureText(column, Font).Width + 22));
         list.Items.AddRange(rows.Select(row => new ListViewItem(row)).ToArray());
+        if (acceptVersion) list.Columns[0].Width = 330;
         var close = Button(acceptVersion ? "Cancel" : "CloseWindow");
         close.Dock = DockStyle.Bottom;
         close.DialogResult = DialogResult.Cancel;
@@ -287,6 +305,11 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         if (!model.CanRefresh) return;
         if (!model.BlocksClose && IsDirty && model.Id != null)
         {
+            if (model.DependencyStale && !model.RevisionConflict)
+            {
+                await model.RefreshAsync(discardEdits: false, preserveEdits: true);
+                return;
+            }
             if (!Ask(T("PurchaseDiscardReload")))
             {
                 if (!model.IsOrder) await model.RefreshAsync(discardEdits: false, sourceOnly: true);
@@ -394,6 +417,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
             retry.Visible = retry.Enabled = model.CanRetry;
             accept.Visible = accept.Enabled = model.CanAcceptComparison;
             amounts.Visible = amounts.Enabled = model.CanRead && model.LastAcknowledgement?.Amounts is { Length: > 0 };
+            openCanonical.Visible = openCanonical.Enabled = model.CanRead && model.LinkedToAnotherTab;
             var notice = model.Busy ? T("MasterLoading") : model.Status.Length > 0 ? T(model.Status) : "";
             if (model.ComparisonRevision is { } rev && model.ComparisonState is int state)
                 notice += " " + T("PurchaseComparisonDetails", rev, PurchaseBrowseView.State(model.Kind, state));
@@ -401,7 +425,9 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
                 ? T("PurchaseError" + code) : model.Error is { } error ? T("Session" + error) : "";
             if (!model.CanRead) failure = T("MasterSessionRequired");
             if (model.OutcomeCheckBlocked) failure = T("PurchaseOutcomeCheckBlocked");
-            feedback.Text = string.Join(" ", new[] { notice, failure }.Where(value => value.Length > 0));
+            var dependency = model.DependencyStale ? T("PurchaseRelatedRefresh") : "";
+            var link = model.LinkedToAnotherTab ? T("PurchaseLinkedReceipt") : "";
+            feedback.Text = string.Join(" ", new[] { notice, failure, dependency, link }.Where(value => value.Length > 0));
             Changed?.Invoke(this, EventArgs.Empty);
         }
         finally { projecting = false; }

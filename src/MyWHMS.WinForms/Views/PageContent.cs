@@ -15,10 +15,12 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
     internal AppUserControl View { get; private set; } = null!;
     private EventHandler? changed;
     private Action<PurchaseKind>? purchaseChanged;
+    private Action<string>? orderChanged;
     private string caption = "";
 
     internal void Initialize(PageSession session, string caption, Action<int> open, Func<bool> canLeave, Action save, EventHandler notify,
-        Action<PurchaseKind, string?> openPurchase, Action<PurchaseKind> purchaseChanged)
+        Action<PurchaseKind, string?, string?> openPurchase, Action<PurchaseKind> purchaseChanged,
+        Action<string> orderChanged, string? sourceOrderHint)
     {
         this.caption = caption;
         Tab.UniqueName = session.Key.ToString("N");
@@ -40,7 +42,7 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
                 }, listOwner, clientSession, purchasingDocuments, purchasingReads, session.Lifetime),
             "PurchaseOrderEditor" or "PurchaseReceiptEditor" when session.Owner is { } editorOwner =>
                 new PurchaseEditorView(session, session.Kind == "PurchaseOrderEditor" ? PurchaseKind.Order : PurchaseKind.Receipt,
-                    editorOwner, clientSession, purchasingDocuments, masterApi, purchasingReads),
+                    editorOwner, clientSession, purchasingDocuments, masterApi, purchasingReads, sourceOrderHint),
             _ when session.Owner is { } owner => new PurchasingMasterView(session,
                 MasterDefinitions.All.First(definition => definition.Key == session.Kind), owner, clientSession, masterApi),
             _ => throw new ArgumentOutOfRangeException(nameof(session), session.Kind, "Unknown page kind.")
@@ -59,8 +61,8 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
         }
         if (View is PurchaseBrowseView browse && browse.Kind is { } kind)
         {
-            browse.Opened += document => openPurchase(kind, document.Id);
-            browse.NewRequested += () => openPurchase(kind, null);
+            browse.Opened += document => openPurchase(kind, document.Id, document.PurchaseOrderId);
+            browse.NewRequested += () => openPurchase(kind, null, null);
         }
         if (View is PurchaseEditorView purchase)
         {
@@ -69,6 +71,9 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             purchase.Changed += changed;
             purchase.ServerChanged += purchaseChanged;
             this.purchaseChanged = purchaseChanged;
+            purchase.OrderChanged += orderChanged;
+            this.orderChanged = orderChanged;
+            purchase.OpenCanonical += id => openPurchase(purchase.Kind, id, null);
         }
         Tab.Controls.Add(View);
     }
@@ -77,8 +82,11 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
     {
         if (session.Kind == "Document" && session.Id != null) Tab.Text = T("Document", session.Id);
         if (View is PurchaseEditorView purchase)
+        {
             Tab.Text = purchase.DocumentNumber is { } number ? T("PurchaseTab", number) :
                 purchase.DocumentId != null ? T(session.Kind) : caption;
+            if (session.LinkedPurchaseId != null) Tab.Text += " · " + T("PurchaseLinkedTab");
+        }
         Tab.Text = Tab.Text.TrimEnd(' ', '*') + (session.IsDirty ? " *" : "");
         if (View is DocumentView document) document.SaveButton.Enabled = session.CanSave;
         if (View is MasterView master) master.SaveButton.Enabled = session.CanSave;
@@ -92,6 +100,7 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
         {
             purchase.Changed -= changed;
             purchase.ServerChanged -= purchaseChanged;
+            purchase.OrderChanged -= orderChanged;
         }
         Tab.Tag = null;
         Tab.Dispose();

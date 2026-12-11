@@ -90,4 +90,15 @@
   <data name="PurchaseNoSourceLines" xml:space="preserve"><value>Đơn mua không còn dòng đủ điều kiện để nhập.</value></data>
   <data name="PurchaseCommandAmounts" xml:space="preserve"><value>Giá trị máy chủ đã ghi nhận cho thao tác</value></data>
   <data name="PurchaseOutcomeCheckBlocked" xml:space="preserve"><value>Quyền hoặc phạm vi kho hiện tại không cho phép kiểm tra kết quả. Trang vẫn giữ yêu cầu gốc và chờ khôi phục quyền truy cập.</value></data>
+  <data name="PurchaseRelatedRefresh" xml:space="preserve"><value>Dữ liệu liên quan đến đơn mua đã thay đổi. Chọn Đọc lại để lấy trạng thái và các dòng nguồn hiện tại.</value></data>
+  <data name="PurchaseOpenCanonical" xml:space="preserve"><value>Mở tab chứng từ</value></data>
+  <data name="PurchaseLinkedTab" xml:space="preserve"><value>Xác nhận tạo</value></data>
+  <data name="PurchaseLinkedReceipt" xml:space="preserve"><value>Máy chủ đã xác nhận tạo. Chứng từ đã có một tab chỉnh sửa. Mở tab chứng từ để tiếp tục.</value></data>
+  <data name="PurchaseDocumentId" xml:space="preserve"><value>ID chứng từ</value></data>
+  <data name="PurchaseRevisionField" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="PurchaseSubmittedValues" xml:space="preserve"><value>Khi gửi yêu cầu</value></data>
+  <data name="PurchaseReviewComparison" xml:space="preserve"><value>Đối chiếu dữ liệu</value></data>
+  <data name="PurchaseServerValues" xml:space="preserve"><value>Hiện tại trên máy chủ</value></data>
+  <data name="PurchaseComparisonLine" xml:space="preserve"><value>Dòng {0} · {1}</value></data>
+  <data name="PurchaseDirtyRevisionChanged" xml:space="preserve"><value>Phiên bản trên máy chủ đã thay đổi. Các chỉnh sửa đang được giữ trong tab. Chọn Đọc lại để xem tùy chọn tải phiên bản hiện tại.</value></data>
 </root>
