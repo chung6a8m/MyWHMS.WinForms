@@ -89,4 +89,5 @@
   <data name="PurchaseErrorPurchaseCurrencyMismatch" xml:space="preserve"><value>Tiền tệ công ty hiện tại khác tiền tệ đơn mua đã xác nhận.</value></data>
   <data name="PurchaseNoSourceLines" xml:space="preserve"><value>Đơn mua không còn dòng đủ điều kiện để nhập.</value></data>
   <data name="PurchaseCommandAmounts" xml:space="preserve"><value>Giá trị máy chủ đã ghi nhận cho thao tác</value></data>
+  <data name="PurchaseOutcomeCheckBlocked" xml:space="preserve"><value>Quyền hoặc phạm vi kho hiện tại không cho phép kiểm tra kết quả. Trang vẫn giữ yêu cầu gốc và chờ khôi phục quyền truy cập.</value></data>
 </root>

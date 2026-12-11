@@ -111,14 +111,18 @@ internal sealed class PurchaseEditor : ObservableObject
     internal bool CanRefresh => !busy && MayRetrieve && pending is not { IsStock: true } &&
         (Id != null || pending == null && !IsOrder && SourceId != null);
     internal bool CanAcceptComparison => !busy && CanRead && comparison != null && pending != null;
-    internal bool CanInspect => !busy && pending is { IsStock: true } command &&
-        PurchasingDocuments.Allows(Context, Kind, "Inspect" + command.Action) &&
-        PurchasingDocuments.InScope(Context, command.WarehouseId);
+    internal bool CanInspect => !busy && pending is { IsStock: true } command && CanInspectCommand(Context, command);
+    internal bool OutcomeCheckBlocked => Context is { } context && pending is { } command &&
+        (command.IsStock ? !CanInspectCommand(context, command) : !MayRetrieve);
     internal bool CanRetry => CanInspect && retryAllowed && pending is { } command &&
         PurchasingDocuments.Allows(Context, Kind, command.Action.ToString());
 
     private (int, int, int?, string?, string) Header => (WarehouseId, VendorId, TaxId, SourceId, Date);
     private bool Live => !lifetime.IsCancellationRequested;
+
+    private static bool CanInspectCommand(SessionContext? context, PurchasingCommand command) =>
+        PurchasingDocuments.Allows(context, command.Kind, "Inspect" + command.Action) &&
+        PurchasingDocuments.InScope(context, command.WarehouseId);
 
     internal void Notify()
     {

@@ -238,6 +238,30 @@ public sealed class PurchasingDocumentTests
         Assert.False(editor.CanTransition(PurchaseAction.Post));
     }
 
+    [Fact]
+    public async Task RevokedInspectionPermissionReportsTheBlockAndKeepsTheOriginalOperation()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var editor = new PurchaseEditor(PurchaseKind.Receipt, "9007199254741001", context.Binding, session,
+            new PurchasingDocuments(session), CancellationToken.None);
+        _ = fixture.Reply(HttpFixture.Json(ConfirmedReceipt));
+        await editor.RefreshAsync(false);
+        _ = fixture.Reply(HttpFixture.Json("{}"));
+        await editor.TransitionAsync(PurchaseAction.Post);
+        Assert.True(editor.CanInspect);
+
+        _ = fixture.Reply(HttpFixture.Json(Context.Replace("\"Warehouse:Post\":true", "\"Warehouse:Post\":false"),
+            headers: "Set-Cookie: CSRF-TOKEN=new%2Ftoken; Path=/client\r\n"));
+        await session.RefreshAsync(full: true, CancellationToken.None);
+        editor.AuthorizationChanged();
+        Assert.True(editor.CanRead);
+        Assert.False(editor.CanInspect);
+        Assert.True(editor.OutcomeCheckBlocked);
+        Assert.True(editor.BlocksClose);
+    }
+
     private const string ConfirmedReceipt = """
         {"Entity":{"Id":"9007199254741001","Revision":"4","Number":"GR-1","State":2,"WarehouseId":2,
         "WarehouseName":"Kho Hà Nội","PurchaseOrderId":"9007199254740993","PurchaseOrderNumber":"PO-01",

@@ -400,6 +400,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
             string failure = model.ErrorCode is { } code && T("PurchaseError" + code) != "PurchaseError" + code
                 ? T("PurchaseError" + code) : model.Error is { } error ? T("Session" + error) : "";
             if (!model.CanRead) failure = T("MasterSessionRequired");
+            if (model.OutcomeCheckBlocked) failure = T("PurchaseOutcomeCheckBlocked");
             feedback.Text = string.Join(" ", new[] { notice, failure }.Where(value => value.Length > 0));
             Changed?.Invoke(this, EventArgs.Empty);
         }
