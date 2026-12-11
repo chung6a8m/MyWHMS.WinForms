@@ -12,10 +12,16 @@ public sealed class ClientBootstrapper : IDisposable
     private readonly ClientLogging logging;
     private readonly ClientTheme theme;
     private readonly ServiceProvider services;
+    private readonly UpdateInstallation? installation;
     private bool disposed;
 
     public ClientBootstrapper(string installationDirectory, string userDataDirectory)
+        : this(installationDirectory, userDataDirectory, null) { }
+
+    internal ClientBootstrapper(string installationDirectory, string userDataDirectory, UpdateInstallation? installation,
+        Func<IApplicationUpdater>? updater = null)
     {
+        this.installation = installation;
         logging = ClientLogging.Create(installationDirectory, userDataDirectory);
         try
         {
@@ -40,6 +46,9 @@ public sealed class ClientBootstrapper : IDisposable
             registrations.AddSingleton<DocumentCatalog>();
             registrations.AddSingleton(new MasterCatalog(ShellText.T("Warehouse1"), ShellText.T("Warehouse2"), ShellText.T("Warehouse3")));
             registrations.AddScoped<PageContent>();
+            if (updater != null) registrations.AddSingleton<IApplicationUpdater>(_ => updater());
+            else if (installation != null)
+                registrations.AddSingleton<IApplicationUpdater>(_ => new OnovaApplicationUpdater(installation, userDataDirectory));
             registrations.AddSingleton<ShellForm>();
             services = registrations.BuildServiceProvider();
         }
@@ -69,7 +78,10 @@ public sealed class ClientBootstrapper : IDisposable
         try
         {
             logging.Write(ClientLogEvent.Startup);
-            Application.Run(services.GetRequiredService<ShellForm>());
+            var shell = services.GetRequiredService<ShellForm>();
+            if (installation?.IsStartingUpdate == true)
+                shell.Shown += (_, _) => installation.AcceptStartedRelease();
+            Application.Run(shell);
         }
         catch (Exception)
         {

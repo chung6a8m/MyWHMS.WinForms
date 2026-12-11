@@ -220,7 +220,7 @@ public sealed class ShellTests
 
     internal static void RunShellAsync(
         Func<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>, Task> inspect,
-        TimeSpan? timeout = null, Uri? server = null)
+        TimeSpan? timeout = null, Uri? server = null, Func<MyWHMS.WinForms.ViewModels.IApplicationUpdater>? updater = null)
     {
         var bound = timeout ?? TimeSpan.FromSeconds(30);
         Exception? failure = null;
@@ -237,7 +237,7 @@ public sealed class ShellTests
                     File.WriteAllText(Path.Combine(root, "client.settings.json"),
                         System.Text.Json.JsonSerializer.Serialize(new { Server = new { BaseUrl = server.AbsoluteUri } }));
                 }
-                using var client = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, root);
+                using var client = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, root, null, updater);
                 using var timer = new System.Windows.Forms.Timer { Interval = (int)bound.TotalMilliseconds };
                 bool finished = false;
                 ShellForm? fixture = null;

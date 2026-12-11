@@ -1,10 +1,10 @@
 ﻿# Per-user distribution and update contract
 
-Status: **PLANNED / NOT_VERIFIED**. Implements OWN-WF-07 and OWN-WF-08 while preserving OWN-WF-03. See [Owner decisions](../decisions/OWNER_DECISIONS.md), [recovery contract](RECOVERY_CONTRACT.md) and [WF-UPD acceptance cases](../acceptance/ACCEPTANCE.md).
+Status: **IMPLEMENTED / REVIEW PENDING**. Implements OWN-WF-07 and OWN-WF-08 while preserving OWN-WF-03. See the [operator guide](WF-06-OPERATOR.md), [WF-06 evidence](../acceptance/evidence/WF-06.md), [Owner decisions](../decisions/OWNER_DECISIONS.md), [recovery contract](RECOVERY_CONTRACT.md) and [WF-UPD acceptance cases](../acceptance/ACCEPTANCE.md).
 
 ## Deployment shape
 
-Release the `net48` client for qualified Windows 10/11 x64 targets. Application files live in a directory writable by the current Windows account. A proposed default is `%LOCALAPPDATA%\Programs\MyWHMS.WinForms`; the implementation must record the actual installed/staging paths and ownership. Do not require administrator privileges merely to replace files in that per-user location.
+Release the `net48` client for qualified Windows 10/11 x64 targets. The default per-user installation root is `%LOCALAPPDATA%\Programs\MyWHMS.WinForms`. A versioned directory holds each complete binary set and an active pointer selects the startup version. The installer and updater run with the current account's ordinary permissions.
 
 Settings, layout and logs live under a separate per-user application-data root, such as `%LOCALAPPDATA%\MyWHMS.WinForms`, and are not overwritten with the binary package. Profiles separate server/account context as described by the architecture. Persistent preferences must not contain an editor ViewModel, unsaved line values, authentication cookies, passwords or a mutation queue. Runtime credentials and unsaved business state remain in memory for this baseline.
 
@@ -30,7 +30,7 @@ No update path automatically resends business commands. After process restart, r
 
 ## Release trust and compatibility
 
-The release increment must choose and document an approved package source/resolver and a concrete authenticity/integrity mechanism before calling its channel qualified. A release from this repository or an explicitly configured trusted feed is a candidate source, not automatic authorization to download from any URL in a manifest.
+The operator provisions an approved local catalog with the product, architecture, version, backend revision, exact package URI and SHA-256. The authenticated release approval process supplies the trust anchor for the catalog. The resolver accepts that exact local file or HTTPS URI, with redirects and cookies disabled. The extractor checks the pinned digest, archive bounds, release metadata and executable identity before Onova can start replacement. See the [operator guide](WF-06-OPERATOR.md).
 
 Bind the accepted package to the intended product, version, architecture and publisher/source under that mechanism. If a signed manifest or package is used, verify it against the configured trust anchor; do not assume Onova provides that verification. A digest from an unauthenticated source alone does not establish publisher authenticity. Reject malformed or mismatched packages before modifying live binaries. Record the exact mechanism and both successful and rejected-package outcomes.
 
@@ -42,11 +42,11 @@ Release publication and deployment require the authorization supplied for that r
 
 Preparation failures or cancellation leave the current installation usable. Keep staging/recovery cleanup limited to owned paths and use bounded retention. Do not delete settings or unrelated files to make an update succeed.
 
-Before a release is accepted for normal use, prove recovery from an interrupted or failed replacement using either a retained qualified prior package or an equivalent explicit restore procedure. State which file-replacement stages were exercised. Do not claim an in-place multi-file update is atomic or that Onova automatically rolls back. The chosen implementation must restore a coherent release, not a mixture of old and new assemblies.
+Onova copies into a fresh directory while the last active release stays intact. The new process verifies the copied file inventory before opening the Workbench. Successful startup updates a single active pointer. Recovery abandons an unsuccessful pending attempt or explicitly selects the retained previous release after a successful activation. The [trial evidence](../acceptance/evidence/WF-06.md) identifies the exercised file-copy and startup cases.
 
 Configuration/layout schema changes must have a compatible recovery policy. Keep them out of binary replacement and avoid destructive migration that makes the documented previous-version recovery impossible. Corrupt layout can reset to a visible default; it must not trigger broad deletion of user data.
 
-The updater coordinator must handle multiple processes using the same installation. A second apply request waits or reports the existing operation. A process that cannot safely close its live work prevents replacement; no bypass is inferred from the package manager's ability to wait for exits.
+The coordinator grants a single exclusive installation lease to the running Workbench and serializes recovery and pruning against that lease. A competing instance receives a startup message. The updater waits for the outgoing process to release a file gate after Workbench shutdown. A persistent marker contains only the candidate slot, version and hashes.
 
 ## Evidence required for WF-06
 

@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
     <PackageReference Include="Krypton.Toolkit" />
     <PackageReference Include="Krypton.Navigator" />
     <PackageReference Include="Krypton.Docking" />

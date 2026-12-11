@@ -12,7 +12,7 @@ public static class DependencyProbe
 {
     // This is a finite output-assembly allowlist, not discovery of arbitrary loaded assemblies.
     // The NuGet package pins are verified separately against the committed lockfile.
-    private static readonly string[] RequiredAssemblies =
+    internal static IReadOnlyList<string> RequiredAssemblies { get; } =
     [
         "Krypton.Toolkit", "Krypton.Navigator", "Krypton.Docking", "Krypton.Ribbon", "Krypton.Workspace",
         "Krypton.Interop", "Krypton.Resources", "System.Resources.Extensions",
