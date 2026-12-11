@@ -103,6 +103,32 @@ public sealed class NativeSessionTests
     }
 
     [Fact(Timeout = 30000)]
+    public async Task RecoveryDoesNotJoinARefreshStartedBeforeAuthorizationWasRetired()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var token = TestContext.Current.CancellationToken;
+        Login(fixture);
+        var original = await session.SignInAsync("fixture", "test-only", token);
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oldRequest = fixture.Reply(FullContext(), release.Task);
+        var oldRefresh = session.RefreshAsync(true, token);
+        await oldRequest;
+
+        _ = fixture.Reply(HttpFixture.Json("""{"Error":{"Code":"WarehouseScopeDenied"}}""", 400));
+        await ExpectError(BackendFailure.Denied,
+            () => new PurchasingReads(session).FindAsync(original, LookupKind.Warehouse, null, 0, 10, token));
+        var recoveryRequest = fixture.Reply(FullContext(Context.Replace("[{\"Id\":2,\"Name\":\"Kho Hà Nội\"}]", "[]")));
+        var recovery = session.RefreshAsync(true, token);
+        Assert.False(recoveryRequest.IsCompleted);
+        release.SetResult(true);
+
+        await ExpectError(BackendFailure.ObsoleteContext, () => oldRefresh);
+        Assert.Empty((await recovery).Warehouses);
+        Assert.Contains("refreshWarehouseScope=true", (await recoveryRequest).Line);
+    }
+
+    [Fact(Timeout = 30000)]
     public async Task AntiforgeryRefreshRecoversOnceWithoutReplayingTheFailedCall()
     {
         using var fixture = new HttpFixture();

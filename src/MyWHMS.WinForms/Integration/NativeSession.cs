@@ -96,28 +96,29 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
             if (disposed || transport == null || binding == null ||
                 (context == null && (!full || !RefreshCanRecover)))
                 throw new BackendException(suspension ?? BackendFailure.ObsoleteContext);
-            if (refresh == null || (full && !refresh.Full))
+            if (refresh == null || refresh.Revision != revision || (full && !refresh.Full))
             {
-                // Queue one full refresh after any passive check; concurrent callers join its task.
+                // Keep token updates ordered, including a recovery queued behind an obsolete refresh.
                 var preceding = refresh?.Result;
-                refresh = new RefreshRequest(full);
-                refresh.Result = RefreshCoreAsync(refresh, transport, binding, revision, preceding);
+                refresh = new RefreshRequest(full, revision);
+                refresh.Result = RefreshCoreAsync(refresh, transport, binding, preceding);
             }
             return WaitForRefreshAsync(refresh.Result!, token);
         }
     }
 
     private async Task<SessionContext> RefreshCoreAsync(RefreshRequest request, NativeTransport client,
-        SessionBinding owner, long startingRevision, Task<SessionContext>? preceding)
+        SessionBinding owner, Task<SessionContext>? preceding)
     {
         // Let the shared task be assigned before any completion can clear its slot.
         await Task.Yield();
+        long startingRevision = request.Revision;
         try
         {
             if (preceding != null)
             {
                 try { await preceding.ConfigureAwait(false); }
-                catch (BackendException) { } // The current version determines whether the passive result retired this context.
+                catch (BackendException) { } // The current version determines whether the preceding result retired this context.
             }
             lock (sync) EnsureCurrent(client, startingRevision);
             var reply = await QueryStatusAsync(client, request.Full, owner.Account, CancellationToken.None).ConfigureAwait(false);
@@ -281,9 +282,10 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         revision++;
     }
 
-    private sealed class RefreshRequest(bool full)
+    private sealed class RefreshRequest(bool full, long revision)
     {
         internal bool Full { get; } = full;
+        internal long Revision { get; } = revision;
         internal Task<SessionContext>? Result { get; set; }
     }
 }
