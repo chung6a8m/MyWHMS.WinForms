@@ -73,9 +73,19 @@ Do not create a separate scroll container for every small group. Avoid deeply ne
 
 At a narrow window size, reduce optional whitespace and allow the intended scroll behavior. Do not shrink the body font, hide required fields, or place the Save action outside the reachable client area. Record a practical minimum window size from the qualified showcase instead of claiming arbitrary responsiveness.
 
+## Client UI language — approved WF-L10N-01
+
+The approved [WF-L10N-01 specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) extends the initial Vietnamese UI to `Tiếng Việt` (`vi-VN`) and `English` (`en-US`). Implementation is PLANNED; follow the [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) after WF-DESIGN-01 resource isolation. The local language command is available before login and is separate from backend Language/Translation administration.
+
+Show both the active language and the saved language for the next start. Saving the preference changes only the allowed per-user token; keep the running UI language fixed and show an explicit next-start confirmation. A failed save must not report success or change the recorded pending value. Use the normal exit flow later; this first version adds no restart button and never recreates open editors to translate them. Each new process initializes UI culture before the first resource/control/DI consumption through a bounded BCL-only startup path.
+
+Neutral resources remain Vietnamese; `.en-US.resx` supplies genuine English for all delivered client-owned captions, commands, validation, status and startup messages. Preserve Designer ownership of Form properties. Required-key/placeholder tests inspect the English resource set without neutral fallback, and deployed checks must find the English satellite. Localized text includes meaningful accessibility names and format guidance; data values and backend-owned report content retain their source contract.
+
+UI language controls text lookup through `CurrentUICulture`; it does not select regional number/date formats or change `CurrentCulture`, explicit editor culture rules or invariant API data. For example, English guidance must still explain the existing comma-decimal and `dd/MM/yyyy` input conventions where those editors require them. Check longer text in both languages at the existing minimum sizes, palettes and recorded DPI; keep the central 10.5pt font and reachable actions. [L10N acceptance and evidence](../acceptance/evidence/WF-L10N-01.md).
+
 ## Text, validation and focus
 
-User-facing business text starts in Vietnamese and uses localization resources. Code identifiers remain English. Provide meaningful captions and accessible names for icon-only actions. The permission/state reason for a disabled business command should be available where it helps the user act.
+User-facing business text starts in Vietnamese and uses localization resources; the approved WF-L10N-01 follow-up above adds English within its declared delivered-client scope. Code identifiers remain English. Provide meaningful captions and accessible names for icon-only actions. The permission/state reason for a disabled business command should be available where it helps the user act.
 
 Validation has a field message and, when several fields are invalid, a concise summary. A failed save preserves values, selection and the relevant error. Focus the first actionable invalid field without moving the user into an unrelated tab. Server messages are mapped to safe user-facing errors; raw stack traces and complete request/response payloads are not UI content or log diagnostics.
 

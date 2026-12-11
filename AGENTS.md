@@ -8,6 +8,12 @@ The Owner approved the [WF-DESIGN-01 design](docs/superpowers/specs/2026-12-11-w
 
 For new work, keep application-owned runtime messages in standalone resources, separate from Form/UserControl Designer resources. The planned migration covers all ten runtime messages currently in WorkbenchForm.resx, including Program startup diagnostics. Preserve BCL-only early error access, local Designer construction, existing font/DPI ownership and binding disposal. Review Designer-owned keys semantically, and require real dirty Save/reopen plus post-save build/runtime evidence before claiming Designer preservation PASS. Do not repair keys automatically after each Save or infer interactive qualification from CI.
 
+## WF-L10N-01 approved follow-up
+
+The Owner approved [WF-L10N-01](docs/superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) and requested its documentation on [PR #13](https://github.com/chung6a8m/MyWHMS.WinForms/pull/13). Read the [plan](docs/superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md), [laptop procedure](docs/acceptance/WF-L10N-01-LAPTOP.md) and [evidence](docs/acceptance/evidence/WF-L10N-01.md). Design approval covers the English/Vietnamese client UI proposal; implementation remains PLANNED and L10N-01..08 remain NOT_VERIFIED. Implement after WF-DESIGN-01 resource ownership is qualified; sharing this planning PR does not combine the product acceptance scopes.
+
+Provide local `Tiếng Việt` / `English` choices before login, independent of backend Language/Translation administration. Persist only the allowed UI-culture token per Windows user; apply it once on the next start, before resources/control construction and through a BCL-only early path. Display active versus saved next-start language; selecting a language must not rebuild tabs, force a restart or change the running culture. Keep existing business numeric/date parsing, `CurrentCulture` behavior and invariant wire data. Require real English resources and exact packaged-culture checks: neutral fallback is a recovery behavior, never evidence of translation completeness. WF-L10N-01 supersedes the pre-localization `en-US` fallback expectation in WF-DESIGN-01 tests, while preserving neutral Vietnamese values and Designer ownership.
+
 ## Binding product choices
 
 - Independent client repository `chung6a8m/MyWHMS.WinForms`; backend `chung6a8m/MyWHMS`. Target **net48**, Windows 10/11 **x64**. Do not copy the backend runtime/business SQL layer into the desktop.

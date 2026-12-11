@@ -12,6 +12,10 @@ The Owner approved the WF-DESIGN-01 proposal and requested that the necessary do
 
 This planning PR changes Markdown documentation only. It does not execute the product remediation, claim successful Designer behavior or confer implementation acceptance/merge authorization. WF-05 stays MERGED / OWNER_ACCEPTED / CLOSED for its delivered first-flow scope; this follow-up owns the separate Designer defect.
 
+## Subsequent localization dependency
+
+The Owner subsequently approved WF-L10N-01 and requested its planning documents on PR #13. The [localization evidence](WF-L10N-01.md) records that separate scope and its initial NOT_VERIFIED cases. WF-DESIGN-01 establishes resource ownership first; adding English later changes the `en-US` test expectation from neutral fallback to genuine translation. Neutral Vietnamese values, Designer preservation and all historical tested identities remain unchanged. No implementation or runtime acceptance follows from putting both dossiers on the same planning PR.
+
 ## Source and historical evidence
 
 | Item | Actual identity / result | Boundary |

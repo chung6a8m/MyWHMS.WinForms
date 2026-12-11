@@ -13,6 +13,17 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-DESIGN-01 laptop procedure](acceptance/WF-DESIGN-01-LAPTOP.md) | Two actual dirty Designer saves, post-save resource/runtime/package checks and raw evidence capture. |
 | [WF-DESIGN-01 evidence](acceptance/evidence/WF-DESIGN-01.md) | Owner design direction, historical failure, planned impact and honest initial dispositions. |
 
+## Approved client language follow-up
+
+**WF-L10N-01: design approved; implementation PLANNED; L10N-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13 alongside the separate WF-DESIGN-01 dossier. Resource ownership is the implementation prerequisite; English/Vietnamese selection is a new client feature, not existing backend translation administration.
+
+| Document | Purpose |
+| --- | --- |
+| [WF-L10N-01 specification](superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) | Language choices, next-start behavior, resource ownership, data-format boundary and L10N-01..08. |
+| [WF-L10N-01 implementation plan](superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) | Minimal preference/startup/UI seams, full resource coverage, focused tests and packaged-language verification. |
+| [WF-L10N-01 laptop procedure](acceptance/WF-L10N-01-LAPTOP.md) | Real VI→EN→VI restart, pre-login access, dirty/uncertain-state safety, formatting and translated layout observations. |
+| [WF-L10N-01 evidence](acceptance/evidence/WF-L10N-01.md) | Owner direction, source findings, implementation impact and initial NOT_VERIFIED register. |
+
 ## Decisions and design
 
 | Document | Purpose |

@@ -59,10 +59,19 @@ The following are semantic responsibilities for later interfaces, not invented b
 | Unsaved header/line edits, validation, original source revision | Memory until saved, discarded or process ends | Editor scope |
 | In-flight/uncertain command original tuple | Memory during the live process; never an implicit durable queue | Owning editor/use-case scope |
 | Dock geometry, window size, column preference, theme selection | Per Windows user, versioned nonbusiness configuration | Layout/settings services |
+| UI language (approved WF-L10N-01; planned) | Allowed vi-VN/en-US preference per Windows user; active culture fixed per process | BCL-only preference/startup seam; local language dialog |
 | Diagnostics | Per Windows user, bounded files without secrets/business payloads | Logging service |
 | Committed document, revision, operation and stock facts | Backend only | MyWHMS |
 
 An editor key is `(ServerProfileId, AccountId, DocumentType, DocumentId-or-DraftId)`. This backend is single-company/multi-warehouse; no fictitious tenant abstraction is required. Each saved document has one editable tab per active context. Multiple unsaved documents receive independent in-memory draft IDs. Replace a temporary identity after successful create without opening a duplicate tab.
+
+## Approved client-language extension
+
+[WF-L10N-01](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) is an approved, still-planned extension after WF-DESIGN-01. It keeps one bounded UI-language token at `%LOCALAPPDATA%\MyWHMS.WinForms\ui-language.txt`, independent of server configuration and strict layout JSON. Custom installations can retain WF-06's separate server/layout directories; this preference follows the Windows account across those installations. Resolve an absolute user-data path before reading; an unavailable path or invalid preference falls back safely to `vi-VN` without reading the working directory or preventing startup.
+
+A BCL-only early seam selects the allowed UI culture once before argument error messages or optional UI dependencies can initialize. It sets only `CurrentUICulture` and `DefaultThreadCurrentUICulture`; existing number/date formatting and wire contracts remain intact. Pass the resulting active/pending language state into composition; do not let resource-consuming constructors run first. Local tests inject temporary preference directories. The shell exposes the language dialog even while logged out; a successful atomic preference save affects the next process, while this process's resource language and live editor objects remain fixed.
+
+The [implementation plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) defines exact future files and tests. No backend culture endpoint, new configuration framework, live retranslation service, editor serialization or automatic restart is required. The per-user preference is nonbusiness state under OWN-WF-03, not an extension of the draft-persistence boundary.
 
 ## Async and interaction rules
 

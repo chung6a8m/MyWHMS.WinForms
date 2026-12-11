@@ -67,6 +67,8 @@ Verify the built assembly contains `MyWHMS.WinForms.Resources.ApplicationStrings
 
 The neutral messages remain Vietnamese. A `vi-VN` read and fallback from an unsupported UI culture must return the existing neutral text. This is fallback qualification, not new English localization. Restore culture after tests and isolate culture-changing assertions.
 
+The Owner subsequently approved [WF-L10N-01](2026-12-11-wf-l10n-01-client-languages.md), documented on the same PR but implemented after this resource-ownership work. `en-US` is unsupported only at the Designer-only stage. Once WF-L10N-01 adds English resources, update its expectations to real English and use another unsupported culture (for example `fr-FR`) for neutral-fallback checks. Preserve the original neutral values and Designer ownership; English translation coverage belongs to L10N-01..08.
+
 ## 4. Designer-owned data and project metadata
 
 `WorkbenchForm.resx` remains available for resources represented by the Form/control graph. `InitializeComponent` remains the Designer's layout/initialization boundary. Remove its stale read of the migrated `UnconfiguredStatus` key and establish a serializer-supported initial status value, such as a normal `configurationStatus.Text` property resource. Runtime status still comes from `ApplicationText`.

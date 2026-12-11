@@ -9,7 +9,7 @@ Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [roadmap](../roadmap/RO
 | Gate | Owning increments | Cases | Completion evidence |
 | --- | --- | --- | --- |
 | G-FOUNDATION | WF-00; WF-DESIGN-01 for the Designer/resource subset | WF-BASE-*; DES-01..08 subset | Exact toolchain/dependencies, Windows build, Designer/MVVM, configuration/logging, test-runner and packaged-launch evidence |
-| G-WORKBENCH | WF-01 | WF-UI-* | Actual Windows theme/DPI/layout/navigation observations and focused automated assertions |
+| G-WORKBENCH | WF-01; WF-L10N-01 for the client-language subset | WF-UI-*; L10N-01..08 subset | Actual Windows theme/DPI/layout/navigation observations and focused automated assertions |
 | G-EDITOR | WF-01, WF-03, WF-04A/B | WF-EDIT-* | Verified reusable editor first, then real master-data and document bindings |
 | G-API | WF-02 and each endpoint adapter increment | WF-API-* | Real HTTP against the declared disposable backend plus typed-contract tests |
 | G-RECOVERY | Integrated from WF-01/02; whole-flow qualification in WF-05 | WF-REC-* | Session, transport, uncertainty and RAM-only preservation scenarios |
@@ -48,6 +48,23 @@ Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The [speci
 | DES-08 | Evidence distinguishes actual tested SHA, dirty trial patch/digest, IDE observations, build/package identities and PR CI. | NOT_VERIFIED |
 
 These cases own the Designer portion of WF-BASE-05 and affected WF-BASE-03/07 and WF-UI-02/04/05/10 subsets. A narrow PASS does not close other G-FOUNDATION cases or qualify an untested Windows/VS/DPI environment. Application resource checks require real nonempty expected messages; an empty-string or key-name fallback is not proof that the resource exists.
+
+## WF-L10N-01 — English/Vietnamese client UI
+
+Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED after WF-DESIGN-01. See the [specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md), [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md), [laptop procedure](WF-L10N-01-LAPTOP.md) and [evidence](evidence/WF-L10N-01.md). These documents are added to PR #13 by Owner direction; they do not claim the language selector or translations are implemented.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| L10N-01 | Language entry and authorization independence: local selector before login, without backend or administration permission. | NOT_VERIFIED |
+| L10N-02 | Preference lifecycle and fixed session culture: active/saved next-start values, honest save failure, no in-session culture mutation. | NOT_VERIFIED |
+| L10N-03 | Complete translated resource contract: genuine English text across delivered client-owned UI; exact keys/format placeholders, mnemonics and accessible names; fallback cannot pass completeness. | NOT_VERIFIED |
+| L10N-04 | Packaged resources and startup diagnostics: actual en-US satellite/resource lookup and both-language useful failure text; existing exits, no-window and incomplete-dependency behavior. | NOT_VERIFIED |
+| L10N-05 | Restart round trip and recovery defaults: VI→EN→VI, per-user persistence/isolation and safe vi-VN default for missing/corrupt/unsupported preferences. | NOT_VERIFIED |
+| L10N-06 | Editor and operation safety: selection does not close/rebuild editors or lose pending input; normal dirty/in-flight/uncertain close guards remain effective. | NOT_VERIFIED |
+| L10N-07 | Business format and wire invariance: existing numeric/date/ID semantics and invariant requests are preserved under both UI languages. | NOT_VERIFIED |
+| L10N-08 | Visual/accessibility qualification and evidence: both-language representative layouts/themes/DPI, longer labels and exact execution/package/CI provenance with explicit limits. | NOT_VERIFIED |
+
+This owns a bounded G-WORKBENCH subset and affects WF-BASE-03/07/08, WF-UI-01..05/09/10, WF-EDIT-02/06, WF-API-07, existing recovery guards and WF-UPD resource/preference persistence. Qualify the actual delta; no whole gate closes merely because the selector works. The `en-US` fallback check in the preceding Designer-only stage becomes an actual-English expectation after WF-L10N-01; continue testing neutral fallback with an unsupported culture separately. The historical Designer FAIL and unrelated open cases remain unchanged.
 
 ## Workbench and visual system
 

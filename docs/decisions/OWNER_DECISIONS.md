@@ -56,6 +56,16 @@ Uncertain submitted commands are distinct from unsent edits. This baseline keeps
 - Windows worktree text convention: UTF-8 with BOM and CRLF for project text; tooling-sensitive configuration and future web/JSON/YAML files use the exceptions in `.editorconfig`/`.gitattributes`.
 - Public source/docs references are read-only provenance. Do not copy an entire vendor repository or upstream instruction set into runtime code.
 
+## Approved follow-up — WF-L10N-01
+
+Recorded: 2026-12-11 (Asia/Bangkok). The Owner accepted the WF-L10N-01 proposal and explicitly requested the necessary documents be committed on [PR #13](https://github.com/chung6a8m/MyWHMS.WinForms/pull/13). This records the follow-up design approval; code delivery, runtime acceptance and merge retain separate evidence/authorization.
+
+| ID | Approved behavior | Implementation boundary |
+| --- | --- | --- |
+| OWN-WF-L10N-01 | A local English/Vietnamese UI-language choice available before login, persisted per Windows user and effective at the next application start. | Cover current delivered client-owned UI and startup/errors with genuine translations; keep numeric/date/wire contracts and live unsaved data intact. Backend Language/Translation management is independent. |
+
+The [WF-L10N-01 specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) and [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) make this approval concrete. Supported identifiers `vi-VN` / `en-US`, neutral Vietnamese resources plus `.en-US.resx`, a bounded BCL-only preference file and no restart button in the first version are engineering choices within the approved behavior. They do not add a regional-format selector, live retranslation or backend translation synchronization. WF-DESIGN-01 resource preservation precedes implementation qualification. Both increments remain PLANNED / NOT_VERIFIED as recorded in their evidence.
+
 ## Change control and current status
 
 Owner decisions outrank engineering defaults and copied examples. A contradiction must be stated with its concrete effect; do not silently substitute native controls, another framework, persistent drafts or a different authentication system. Routine implementation choices within this baseline do not require another Owner interview.
