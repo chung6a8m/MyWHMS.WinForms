@@ -18,8 +18,14 @@ internal interface IPurchasingDocuments
 
 internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDocuments
 {
-    private static string Path(PurchaseKind kind) =>
-        "Services/Purchasing/" + (kind == PurchaseKind.Order ? "PurchaseOrder/" : "PurchaseReceipt/");
+    private static string Path(PurchaseKind kind) => kind switch
+    {
+        PurchaseKind.Order => "Services/Purchasing/PurchaseOrder/",
+        PurchaseKind.Receipt => "Services/Purchasing/PurchaseReceipt/",
+        PurchaseKind.SalesOrder => "Services/Sales/SalesOrder/",
+        PurchaseKind.Delivery => "Services/Sales/SalesDelivery/",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
 
     internal static bool InScope(SessionContext? context, int warehouse) =>
         context != null && context.Warehouses.Any(item => item.Id == warehouse);
@@ -38,16 +44,21 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
     {
         Demand(Allows(context, kind, "List"));
         if (skip < 0 || take is < 1 or > 100 || skip > int.MaxValue - take ||
-            (confirmedOrders && kind != PurchaseKind.Order))
+            (confirmedOrders && !kind.IsOrder()))
             throw new ArgumentOutOfRangeException(nameof(take));
+        string[] columns = kind switch
+        {
+            PurchaseKind.Order => ["VendorId", "VendorName", "OrderDate"],
+            PurchaseKind.Receipt => ["PurchaseOrderId", "PurchaseOrderNumber", "DocumentDate"],
+            PurchaseKind.SalesOrder => ["CustomerId", "CustomerName", "OrderDate"],
+            _ => ["SalesOrderId", "SalesOrderNumber", "DocumentDate"]
+        };
         var request = new
         {
             ContainsText = search, Skip = skip, Take = take, ExcludeTotalCount = false,
-            Sort = new[] { kind == PurchaseKind.Order ? "OrderDate DESC" : "DocumentDate DESC", "Id DESC" },
+            Sort = new[] { kind.IsOrder() ? "OrderDate DESC" : "DocumentDate DESC", "Id DESC" },
             ColumnSelection = 4,
-            IncludeColumns = kind == PurchaseKind.Order
-                ? new[] { "Id", "Revision", "Number", "WarehouseId", "WarehouseName", "VendorId", "VendorName", "OrderDate", "State" }
-                : new[] { "Id", "Revision", "Number", "WarehouseId", "WarehouseName", "PurchaseOrderId", "PurchaseOrderNumber", "DocumentDate", "State" },
+            IncludeColumns = new[] { "Id", "Revision", "Number", "WarehouseId", "WarehouseName", "State" }.Concat(columns).ToArray(),
             EqualityFilter = confirmedOrders ? new { State = (int)PurchaseOrderState.Confirmed } : null
         };
         return session.ReadAsync(context, (client, account) => client.JsonAsync<PurchaseList>(
@@ -71,8 +82,8 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
         Demand(InScope(context, command.WarehouseId) && Allows(context, command.Kind, command.Action.ToString()));
         var request = command.Request;
         var creating = command.Action == PurchaseAction.Create;
-        if (creating ? request.Id != null || request.Revision != null :
-            Identity(request.Id) == 0 || Identity(request.Revision) is 0 or long.MaxValue)
+        if (!ValidRequest(command) || (creating ? request.Id != null || request.Revision != null :
+            Identity(request.Id) == 0 || Identity(request.Revision) is 0 or long.MaxValue))
             throw new BackendException(BackendFailure.Validation);
 
         bool sent = false;
@@ -97,8 +108,8 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
 
     public async Task<string> InspectAsync(SessionContext context, PurchasingCommand command, CancellationToken token)
     {
-        if (command.Kind != PurchaseKind.Receipt || !command.IsStock || command.Request is not StockRequest)
-            throw new ArgumentException("Inspection requires an original receipt stock operation.", nameof(command));
+        if (!command.IsStock || !ValidRequest(command))
+            throw new ArgumentException("Inspection requires the original stock operation.", nameof(command));
         var action = "Inspect" + command.Action;
         Demand(InScope(context, command.WarehouseId) && Allows(context, command.Kind, action));
         var result = await session.ReadAsync(context, (client, account) => client.JsonAsync<Inspection>(
@@ -110,18 +121,35 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
     private static bool ValidRow(PurchaseDocument? row, SessionContext context, PurchaseKind kind) =>
         row != null && Identity(row.Id) > 0 && Identity(row.Revision) > 0 && !string.IsNullOrWhiteSpace(row.Number) &&
         InScope(context, row.WarehouseId) && row.State >= 1 &&
-        (kind == PurchaseKind.Order ? row.State <= 4 && row.OrderDate.HasValue && row.VendorId > 0 :
-            row.State <= 5 && row.DocumentDate.HasValue && Identity(row.PurchaseOrderId) > 0);
+        (kind.IsOrder() ? row.State <= 4 && row.OrderDate.HasValue && row.PartyId(kind) > 0 :
+            row.State <= 5 && row.DocumentDate.HasValue && Identity(row.SourceOrderId(kind)) > 0);
 
     private static bool ValidDetail(PurchaseDetail detail, PurchaseKind kind) =>
-        (kind == PurchaseKind.Order ? detail.HasOpenReceipts.HasValue : detail.OrderOpen.HasValue) &&
+        (kind.IsOrder() ? (kind.IsSales() ? detail.HasOpenDeliveries.HasValue : detail.HasOpenReceipts.HasValue) :
+            detail.OrderOpen.HasValue) &&
         detail.Lines is { Length: > 0 } lines && lines.All(line => line != null && Identity(line.LineId) > 0 &&
             Positive(line.Quantity) && line.UnitMeasureId > 0 && !string.IsNullOrWhiteSpace(line.ProductName) &&
-            !string.IsNullOrWhiteSpace(line.UnitName) && (kind == PurchaseKind.Order
+            !string.IsNullOrWhiteSpace(line.UnitName) && (kind.IsOrder()
                 ? line.ProductId > 0 && line.UnitPrice is { } price && InputDecimal(price, CultureInfo.InvariantCulture, true) != null
-                : Identity(line.PurchaseOrderLineId) > 0)) &&
+                : Identity(line.SourceLineId(kind)) > 0)) &&
         lines.Select(line => line.LineId).Distinct().Count() == lines.Length &&
-        (kind != PurchaseKind.Receipt || lines.Select(line => line.PurchaseOrderLineId).Distinct().Count() == lines.Length);
+        (kind.IsOrder() || lines.Select(line => line.SourceLineId(kind)).Distinct().Count() == lines.Length);
+
+    private static bool ValidRequest(PurchasingCommand command) => command.Action switch
+    {
+        PurchaseAction.Create or PurchaseAction.Update => command.Kind switch
+        {
+            PurchaseKind.Order => command.Request is OrderSave,
+            PurchaseKind.Receipt => command.Request is ReceiptSave,
+            PurchaseKind.SalesOrder => command.Request is SalesOrderSave,
+            PurchaseKind.Delivery => command.Request is SalesDeliverySave,
+            _ => false
+        },
+        PurchaseAction.Post or PurchaseAction.Reverse =>
+            !command.Kind.IsOrder() && command.Request is StockRequest { OperationId: var operation } && operation != Guid.Empty,
+        PurchaseAction.Close => command.Kind.IsOrder() && command.Request.GetType() == typeof(DocumentRequest),
+        _ => command.Request.GetType() == typeof(DocumentRequest)
+    };
 
     private static bool ValidAcknowledgement(PurchasingCommand command, PurchaseAcknowledgement ack)
     {
@@ -134,8 +162,9 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
             Identity(ack.Revision) != Identity(command.Request.Revision) + 1 || ack.State != state)
             return false;
         if (command.Request is not StockRequest stock) return true;
-        return stock.OperationId != Guid.Empty && stock.OperationId == ack.OperationId && ack.Replayed.HasValue &&
-            command.ReceiptLineIds is { } expected &&
+        if (stock.OperationId != ack.OperationId || !ack.Replayed.HasValue) return false;
+        if (command.Kind == PurchaseKind.Delivery) return true;
+        return command.ReceiptLineIds is { } expected &&
             ack.Amounts is { Length: > 0 } amounts &&
             amounts.All(amount => amount != null && Identity(amount.LineId) > 0 &&
                 ValidAmount(amount.Amount, command.Action == PurchaseAction.Reverse)) &&

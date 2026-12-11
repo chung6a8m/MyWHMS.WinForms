@@ -6,10 +6,18 @@ using System.Text.Json.Serialization;
 
 namespace MyWHMS.WinForms.Integration;
 
-internal enum PurchaseKind { Order, Receipt }
+internal enum PurchaseKind { Order, Receipt, SalesOrder, Delivery }
 internal enum PurchaseAction { Create, Update, Confirm, Cancel, Close, Post, Reverse }
 internal enum PurchaseOrderState { Draft = 1, Confirmed, Closed, Cancelled }
 internal enum PurchaseReceiptState { Draft = 1, Confirmed, Posted, Cancelled, Reversed }
+
+internal static class DocumentKinds
+{
+    internal static bool IsOrder(this PurchaseKind kind) => kind is PurchaseKind.Order or PurchaseKind.SalesOrder;
+    internal static bool IsSales(this PurchaseKind kind) => kind is PurchaseKind.SalesOrder or PurchaseKind.Delivery;
+    internal static PurchaseKind ParentOrder(this PurchaseKind kind) =>
+        kind.IsSales() ? PurchaseKind.SalesOrder : PurchaseKind.Order;
+}
 
 internal static class PurchasingFormat
 {
@@ -77,6 +85,32 @@ internal sealed class ReceiptLineInput(string id, string source, int unit, strin
     public string Quantity { get; } = quantity;
 }
 
+internal sealed class SalesOrderSave(string? id, string? revision, int warehouse, int customer, string date, int? tax,
+    IEnumerable<OrderLineInput> lines) : DocumentRequest(id, revision)
+{
+    public int WarehouseId { get; } = warehouse;
+    public int CustomerId { get; } = customer;
+    public string OrderDate { get; } = date;
+    public int? TaxId { get; } = tax;
+    public IReadOnlyList<OrderLineInput> Lines { get; } = Array.AsReadOnly(lines.ToArray());
+}
+
+internal sealed class SalesDeliverySave(string? id, string? revision, string order, string date,
+    IEnumerable<SalesDeliveryLineInput> lines) : DocumentRequest(id, revision)
+{
+    public string SalesOrderId { get; } = order;
+    public string DocumentDate { get; } = date;
+    public IReadOnlyList<SalesDeliveryLineInput> Lines { get; } = Array.AsReadOnly(lines.ToArray());
+}
+
+internal sealed class SalesDeliveryLineInput(string id, string source, int unit, string quantity)
+{
+    public string LineId { get; } = id;
+    public string SalesOrderLineId { get; } = source;
+    public int UnitMeasureId { get; } = unit;
+    public string Quantity { get; } = quantity;
+}
+
 internal sealed class StockRequest(string id, string revision, Guid operationId, string? reason) : DocumentRequest(id, revision)
 {
     public Guid OperationId { get; } = operationId;
@@ -106,17 +140,25 @@ internal sealed class PurchaseDocument
     public int State { get; set; }
     public int VendorId { get; set; }
     public string VendorName { get; set; } = "";
+    public int CustomerId { get; set; }
+    public string CustomerName { get; set; } = "";
     public int? TaxId { get; set; }
     public DateTime? OrderDate { get; set; }
     public DateTime? DocumentDate { get; set; }
     public string? PurchaseOrderId { get; set; }
     public string? PurchaseOrderNumber { get; set; }
+    public string? SalesOrderId { get; set; }
+    public string? SalesOrderNumber { get; set; }
     public string? ConfirmedCurrency { get; set; }
     public string? TaxRate { get; set; }
     public string? Subtotal { get; set; }
     public string? TaxAmount { get; set; }
     public string? Total { get; set; }
     internal DateTime Date => (OrderDate ?? DocumentDate)!.Value.Date;
+    internal int PartyId(PurchaseKind kind) => kind.IsSales() ? CustomerId : VendorId;
+    internal string PartyName(PurchaseKind kind) => kind.IsSales() ? CustomerName : VendorName;
+    internal string? SourceOrderId(PurchaseKind kind) => kind.IsSales() ? SalesOrderId : PurchaseOrderId;
+    internal string? SourceOrderNumber(PurchaseKind kind) => kind.IsSales() ? SalesOrderNumber : PurchaseOrderNumber;
 }
 
 internal sealed class PurchaseLine
@@ -125,6 +167,7 @@ internal sealed class PurchaseLine
     public int ProductId { get; set; }
     public string ProductName { get; set; } = "";
     public string? PurchaseOrderLineId { get; set; }
+    public string? SalesOrderLineId { get; set; }
     public int UnitMeasureId { get; set; }
     public string UnitName { get; set; } = "";
     public string Quantity { get; set; } = "";
@@ -139,6 +182,12 @@ internal sealed class PurchaseLine
     public string? UnfulfilledAmount { get; set; }
     public string? AcquisitionAmount { get; set; }
     public string? AcquisitionUnitCost { get; set; }
+    public string? DeliveredQuantity { get; set; }
+    public string? ReservedQuantity { get; set; }
+    public string? ReleasedQuantity { get; set; }
+    public string? StockValue { get; set; }
+    public string? UnitCost { get; set; }
+    internal string? SourceLineId(PurchaseKind kind) => kind.IsSales() ? SalesOrderLineId : PurchaseOrderLineId;
 }
 
 internal sealed class PurchaseList
@@ -152,6 +201,7 @@ internal sealed class PurchaseDetail
     public PurchaseDocument? Entity { get; set; }
     public PurchaseLine[]? Lines { get; set; }
     public bool? HasOpenReceipts { get; set; }
+    public bool? HasOpenDeliveries { get; set; }
     public bool? OrderOpen { get; set; }
 }
 

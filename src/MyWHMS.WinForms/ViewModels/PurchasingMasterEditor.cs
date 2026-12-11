@@ -21,6 +21,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
     private readonly Dictionary<string, string> labels = new(StringComparer.Ordinal);
     private MasterRow? saved;
     private MasterChange? unresolved;
+    private int? unresolvedDeleteId;
     private bool hasEditor;
     private bool reading;
     private bool awaitingWarehouseCreateScope;
@@ -49,7 +50,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
     internal int? Id { get; private set; }
     internal Operation Submission { get; private set; }
     internal bool NeedsRefresh { get; private set; }
-    internal int SaveVersion { get; private set; }
+    internal int ChangeVersion { get; private set; }
     internal string? ErrorField { get; private set; }
     internal bool IsDirty => hasEditor && !NeedsRefresh &&
         (Id == null || Definition.Fields.Any(Changed));
@@ -59,9 +60,11 @@ internal sealed class PurchasingMasterEditor : ObservableObject
     internal bool CanStart => !BlocksClose && !reading && Definition.CanSave(Context, null);
     internal bool CanSelect => CanBrowse && !reading && !BlocksClose;
     internal bool CanCheckOutcome => CanShowEditor && Submission == Operation.OutcomeUnknown &&
-        unresolved?.Id is int id && Definition.CanRetrieve(Context, id);
+        (unresolvedDeleteId ?? unresolved?.Id) is int id && Definition.CanRetrieve(Context, id);
     internal bool CanEdit => CanShowEditor && !BlocksClose && !reading && !NeedsRefresh && Definition.CanSave(Context, Id);
     internal bool CanSave => CanEdit && IsDirty;
+    internal bool CanDelete => CanShowEditor && !reading && !BlocksClose && !NeedsRefresh && !IsDirty &&
+        Id is int id && Definition.CanDelete(Context, id);
     internal string Message
     {
         get
@@ -69,7 +72,8 @@ internal sealed class PurchasingMasterEditor : ObservableObject
             string? restriction = !CanBrowse ? T(Context == null ? "MasterSessionRequired" : "SessionDenied")
                 : hasEditor && !CanShowEditor ? T("SessionDenied") : null;
             if (Submission == Operation.OutcomeUnknown)
-                return WithDetail(T(unresolved?.Id.HasValue == true ? "MasterUnknownUpdate" : "MasterUnknownCreate"),
+                return WithDetail(T(unresolvedDeleteId.HasValue ? "MasterUnknownDelete" :
+                    unresolved?.Id.HasValue == true ? "MasterUnknownUpdate" : "MasterUnknownCreate"),
                     restriction ?? message);
             if (NeedsRefresh) return WithDetail(T("MasterSavedNeedsRefresh"), restriction);
             return restriction ?? (message.Length != 0 ? message
@@ -142,11 +146,56 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         return !lifetime.IsCancellationRequested && !IsDirty && !BlocksClose;
     }
 
+    internal async Task DeleteAsync(SessionContext context, int id)
+    {
+        if (!CanDelete || Id != id || !IsCurrent(context)) return;
+        Submission = Operation.InFlight;
+        message = T("MasterDeleting");
+        ErrorField = null;
+        Notify();
+        try
+        {
+            bool alreadyDeleted = await api.DeleteAsync(context, Definition, id, lifetime);
+            if (!lifetime.IsCancellationRequested)
+                ResolveDelete(alreadyDeleted ? "MasterRecordAbsent" : "MasterDeleted");
+        }
+        catch (MasterOutcomeUnknownException)
+        {
+            unresolvedDeleteId = id;
+            Submission = Operation.OutcomeUnknown;
+            message = "";
+        }
+        catch (BackendException error) when (error.Code == "EntityNotFound")
+        {
+            if (!lifetime.IsCancellationRequested) ResolveDelete("MasterRecordAbsent");
+        }
+        catch (BackendException error) when (error.Code == "RelatedRecordExist")
+        {
+            message = T("MasterDeleteReferenced");
+        }
+        catch (BackendException error) { ReportError(error); }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        finally
+        {
+            if (Submission == Operation.InFlight) Submission = Operation.None;
+            Notify();
+        }
+    }
+
+    private void ResolveDelete(string status)
+    {
+        Adopt(null);
+        hasEditor = false;
+        message = T(status);
+        ChangeVersion++;
+    }
+
     // The native master endpoints do not correlate a read to a specific submitted write.
     // This read reports the current server values while retaining the original command.
     internal async Task<string?> CheckOutcomeAsync()
     {
-        if (!CanCheckOutcome || Context is not { } context || unresolved?.Id is not int id) return null;
+        if (!CanCheckOutcome || Context is not { } context || (unresolvedDeleteId ?? unresolved?.Id) is not int id)
+            return null;
         Submission = Operation.Reconciling;
         message = "";
         Notify();
@@ -154,10 +203,21 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         {
             var row = await api.RetrieveAsync(context, Definition, id, lifetime);
             if (!IsCurrent(context)) return null;
-            return string.Join(Environment.NewLine, Definition.Fields.Where(field => unresolved.Fields.ContainsKey(field.Name))
+            if (unresolvedDeleteId.HasValue)
+            {
+                message = T("MasterDeleteStillPresent");
+                return null;
+            }
+            var fields = unresolved!.Fields;
+            return string.Join(Environment.NewLine, Definition.Fields.Where(field => fields.ContainsKey(field.Name))
                 .Select(field => T("MasterOutcomeField", T("MasterField" + field.Name),
-                    Convert.ToString(unresolved.Fields[field.Name], CultureInfo.CurrentCulture) ?? "",
+                    Convert.ToString(fields[field.Name], CultureInfo.CurrentCulture) ?? "",
                     Convert.ToString(field.Read(row), CultureInfo.CurrentCulture) ?? "")));
+        }
+        catch (BackendException error) when (unresolvedDeleteId.HasValue && error.Code == "EntityNotFound" && IsCurrent(context))
+        {
+            ResolveDelete("MasterRecordAbsent");
+            return null;
         }
         catch (BackendException error)
         {
@@ -170,7 +230,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         }
         finally
         {
-            Submission = Operation.OutcomeUnknown;
+            if (Submission == Operation.Reconciling) Submission = Operation.OutcomeUnknown;
             Notify();
         }
     }
@@ -240,7 +300,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         finally
         {
             reading = false;
-            if (acknowledged) SaveVersion++;
+            if (acknowledged) ChangeVersion++;
             if (Submission == Operation.InFlight) Submission = Operation.None;
             Notify();
         }
@@ -268,6 +328,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         awaitingWarehouseCreateScope = false;
         Submission = Operation.None;
         unresolved = null;
+        unresolvedDeleteId = null;
         ErrorField = null;
         values.Clear();
         labels.Clear();

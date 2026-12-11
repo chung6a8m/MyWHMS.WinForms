@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -26,6 +27,8 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
     private readonly KryptonButton create = Button("masterNew", "New");
     private readonly KryptonButton reload = Button("masterReload", "MasterReload");
     private readonly KryptonButton check = Button("masterCheck", "MasterCheckOutcome");
+    private readonly KryptonButton delete = Button("masterDelete", "MasterDelete");
+    private readonly KryptonButton export = Button("masterExport", "MasterExport");
     private readonly KryptonCommand saveCommand = new() { Text = T("Save"), Enabled = false };
     private readonly List<Action> projectFields = new();
     private readonly Dictionary<string, Control> focusFields = new(StringComparer.Ordinal);
@@ -33,9 +36,11 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
     private ToolkitCommandBinding? saveBinding;
     private WinFormsDispatcher? dispatcher;
     private SessionContext? observedContext;
-    private int observedSave;
+    private int observedChange;
     private bool loadingFields;
     private bool transitioning;
+    private bool exporting;
+    private string? exportFeedback;
     private bool disposed;
     private string? focusedError;
 
@@ -68,6 +73,18 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         var actions = new KryptonTableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 4, AutoSize = true };
         foreach (var button in new[] { create, save, reload, check })
             actions.Controls.Add(button);
+        if (definition.CustomerMaintenance)
+        {
+            actions.Controls.Add(delete, 0, 1);
+            actions.Controls.Add(export, 1, 1);
+            delete.Click += async (_, _) => await DeleteAsync();
+            export.Click += async (_, _) => await ExportAsync();
+        }
+        else
+        {
+            delete.Dispose();
+            export.Dispose();
+        }
         create.Click += async (_, _) => await NewRecordAsync();
         reload.Click += async (_, _) =>
         {
@@ -94,6 +111,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
     public bool BlocksClose => editor.BlocksClose;
     public bool CanSave => editor.CanSave && !editor.Save.IsRunning;
     private bool CanSelectRecord => !transitioning && !editor.Save.IsRunning && editor.CanSelect;
+    private bool CanDeleteSelection => !transitioning && editor.CanDelete && list.Selected?.Id == editor.Id;
     internal Task NewRecordAsync() => editor.CanStart
         ? TransitionAsync(() => Task.FromResult(editor.BeginNew())) : Task.CompletedTask;
     public async Task<bool> TrySaveAsync()
@@ -102,6 +120,70 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         await saveBinding.ExecuteAsync();
         return !IsDisposed && !IsDirty && !BlocksClose;
     }
+
+    private async Task DeleteAsync()
+    {
+        if (!CanDeleteSelection || list.Selected is not { } selected || editor.Context is not { } context) return;
+        if (KryptonMessageBox.Show(FindForm(), T("MasterConfirmDelete", MasterListPane.Caption(selected), selected.Id),
+            T("MasterDelete"), KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Warning,
+            KryptonMessageBoxDefaultButton.Button2) == DialogResult.Yes && CanDeleteSelection && list.Selected?.Id == selected.Id)
+            await editor.DeleteAsync(context, selected.Id);
+    }
+
+    private async Task ExportAsync()
+    {
+        if (exporting || editor.Context is not { } context || !editor.Definition.CanExport(context)) return;
+        exporting = true;
+        exportFeedback = null;
+        Project();
+        try
+        {
+            var file = await api.ExportAsync(context, editor.Definition, list.AppliedSearch, page.Lifetime);
+            if (!CanFinishExport(context)) return;
+            using var save = new SaveFileDialog
+            {
+                Title = T("MasterExport"), Filter = T("MasterExcelFilter"), DefaultExt = "xlsx",
+                AddExtension = true, FileName = file.FileName, OverwritePrompt = false, RestoreDirectory = true
+            };
+            if (save.ShowDialog(FindForm()) != DialogResult.OK || !CanFinishExport(context)) return;
+            var destination = save.FileName;
+            bool overwrite = File.Exists(destination);
+            if (overwrite && KryptonMessageBox.Show(FindForm(), T("MasterConfirmOverwrite", Path.GetFileName(destination)),
+                    T("MasterExport"), KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Warning,
+                    KryptonMessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (!CanFinishExport(context)) return;
+            string temporary = Path.Combine(Path.GetDirectoryName(destination)!, Guid.NewGuid().ToString("N") + ".tmp");
+            bool owned = false;
+            try
+            {
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, useAsync: true))
+                {
+                    owned = true;
+                    await stream.WriteAsync(file.Content, 0, file.Content.Length, page.Lifetime);
+                }
+                if (!CanFinishExport(context)) return;
+                if (overwrite) File.Replace(temporary, destination, null);
+                else File.Move(temporary, destination);
+                exportFeedback = T("MasterExportSaved");
+            }
+            finally { if (owned) File.Delete(temporary); }
+        }
+        catch (BackendException error) when (!IsDisposed) { editor.ReportError(error); }
+        catch (BackendException) { }
+        catch (OperationCanceledException) when (page.Lifetime.IsCancellationRequested) { }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            if (!IsDisposed) exportFeedback = T("MasterExportFailed");
+        }
+        finally
+        {
+            exporting = false;
+            if (!IsDisposed) Project();
+        }
+    }
+
+    private bool CanFinishExport(SessionContext context) =>
+        !IsDisposed && ReferenceEquals(context, editor.Context) && editor.Definition.CanExport(context);
 
     private async Task<LookupPage> LoadListAsync(string? search, int skip, System.Threading.CancellationToken token)
     {
@@ -113,6 +195,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
 
     private void RecordSelected()
     {
+        ProjectDelete();
         if (list.Selected is not { } item || editor.Id == item.Id) return;
         dispatcher?.TryPost(async () =>
         {
@@ -126,7 +209,16 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         });
     }
 
-    private void RestoreSelection() => list.SelectId(editor.CanShowEditor ? editor.Id : null);
+    private void RestoreSelection()
+    {
+        list.SelectId(editor.CanShowEditor ? editor.Id : null);
+        ProjectDelete();
+    }
+
+    private void ProjectDelete()
+    {
+        if (editor.Definition.CustomerMaintenance) delete.Enabled = CanDeleteSelection;
+    }
 
     private async Task TransitionAsync(Func<Task<bool>> transition)
     {
@@ -155,7 +247,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
             if (!IsDisposed)
             {
                 RestoreSelection();
-                list.SetSelectionEnabled(CanSelectRecord);
+                Project();
             }
         }
     }
@@ -287,6 +379,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
 
     private void EditorChanged(object? sender, PropertyChangedEventArgs e)
     {
+        exportFeedback = null;
         Project();
         if (editor.ErrorField != focusedError)
         {
@@ -295,8 +388,8 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
                 field.Focus();
         }
         Changed?.Invoke(this, EventArgs.Empty);
-        if (observedSave == editor.SaveVersion) return;
-        observedSave = editor.SaveVersion;
+        if (observedChange == editor.ChangeVersion) return;
+        observedChange = editor.ChangeVersion;
         dispatcher?.TryPost(async () => await list.RefreshAsync());
     }
 
@@ -307,12 +400,17 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         {
             scroll.Visible = editor.CanShowEditor;
             foreach (var project in projectFields) project();
-            feedback.Text = editor.Message;
+            feedback.Text = exportFeedback ?? editor.Message;
             list.SetSelectionEnabled(CanSelectRecord);
             create.Enabled = editor.CanStart;
             reload.Enabled = editor.CanBrowse;
             check.Visible = editor.Submission is ViewModels.Operation.OutcomeUnknown or ViewModels.Operation.Reconciling;
             check.Enabled = editor.CanCheckOutcome;
+            if (editor.Definition.CustomerMaintenance)
+            {
+                ProjectDelete();
+                export.Enabled = !exporting && editor.Definition.CanExport(editor.Context);
+            }
         }
         finally { loadingFields = false; }
     }

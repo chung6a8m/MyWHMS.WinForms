@@ -32,11 +32,11 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         Name = "purchaseWarehouse", Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList,
         DisplayMember = nameof(SessionWarehouse.Name)
     };
-    private readonly KryptonTextBox vendor = Field("MasterPageVendor", readOnly: true);
+    private readonly KryptonTextBox party;
     private readonly KryptonTextBox tax = Field("MasterPageTax", readOnly: true);
-    private readonly KryptonTextBox source = Field("PurchaseSourceOrder", readOnly: true);
+    private readonly KryptonTextBox source;
     private readonly KryptonTextBox reason = Field("PurchaseReason");
-    private readonly KryptonButton chooseVendor = Button("MasterChoose", "purchaseVendor");
+    private readonly KryptonButton chooseParty;
     private readonly KryptonButton chooseTax = Button("MasterChoose", "purchaseTax");
     private readonly KryptonButton clearTax = Button("MasterClear", "purchaseClearTax");
     private readonly KryptonButton chooseSource = Button("MasterChoose", "purchaseSourceOrder");
@@ -50,6 +50,8 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
     private readonly KryptonButton amounts = Button("PurchaseCommandAmounts");
     private readonly KryptonButton openCanonical = Button("PurchaseOpenCanonical");
     private readonly Dictionary<PurchaseAction, KryptonButton> transitions = new();
+    private readonly MasterDefinition partyDefinition;
+    private string SourceCaption => Kind.IsSales() ? "SalesSourceOrder" : "PurchaseSourceOrder";
     private WinFormsDispatcher? dispatcher;
     private SessionContext? observed;
     private bool projecting;
@@ -63,6 +65,11 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         this.masters = masters;
         this.reads = reads;
         model = new PurchaseEditor(kind, page.PurchaseId, owner, session, documents, page.Lifetime, sourceOrderHint);
+        partyDefinition = kind.IsSales() ? MasterDefinitions.Customer : MasterDefinitions.Vendor;
+        var partyCaption = "MasterPage" + partyDefinition.Key;
+        party = Field(partyCaption, readOnly: true);
+        chooseParty = Button("MasterChoose", kind.IsSales() ? "salesCustomer" : "purchaseVendor");
+        source = Field(SourceCaption, readOnly: true);
         grid = new PurchaseLinesGrid(model, page.Lifetime, LookupAsync);
         var header = new TableLayoutPanel
         {
@@ -74,12 +81,12 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         AddField(header, "PurchaseDate", date);
         if (model.IsOrder)
         {
-            AddField(header, "MasterPageVendor", ReferenceField(vendor, chooseVendor));
+            AddField(header, partyCaption, ReferenceField(party, chooseParty));
             AddField(header, "MasterPageTax", ReferenceField(tax, chooseTax, clearTax));
         }
         else
         {
-            AddField(header, "PurchaseSourceOrder", ReferenceField(source, chooseSource));
+            AddField(header, SourceCaption, ReferenceField(source, chooseSource));
         }
         var scroll = new KryptonPanel { Dock = DockStyle.Top, AutoScroll = true, Height = 150, Padding = new Padding(6, 0, 6, 0) };
         scroll.Controls.Add(header);
@@ -111,7 +118,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         model.PropertyChanged += (_, _) => Project();
         model.Replaced += grid.ReplaceLines;
         model.ServerChanged += NotifyServerChanged;
-        model.OrderChanged += id => OrderChanged?.Invoke(id);
+        model.OrderChanged += id => OrderChanged?.Invoke(Kind, id);
         grid.Edited += model.Notify;
         grid.CurrentCellChanged += (_, _) =>
         {
@@ -129,10 +136,10 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
             model.WarehouseId = (warehouse.SelectedItem as SessionWarehouse)?.Id ?? 0;
             model.Notify();
         };
-        chooseVendor.Click += (_, _) => ChooseMaster(MasterDefinitions.Vendor, selected =>
+        chooseParty.Click += (_, _) => ChooseMaster(partyDefinition, selected =>
         {
-            model.VendorId = selected.Id;
-            model.VendorName = MasterListPane.Caption(selected);
+            model.PartyId = selected.Id;
+            model.PartyName = MasterListPane.Caption(selected);
         });
         chooseTax.Click += (_, _) => ChooseMaster(MasterDefinitions.Tax, selected =>
         {
@@ -178,7 +185,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
 
     internal event EventHandler? Changed;
     internal event Action<PurchaseKind>? ServerChanged;
-    internal event Action<string>? OrderChanged;
+    internal event Action<PurchaseKind, string>? OrderChanged;
     internal event Action<string>? OpenCanonical;
     internal string? DocumentId => model.Id;
     internal string? DocumentNumber => model.CanRead ? model.Number : null;
@@ -240,7 +247,8 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
 
     private void AddTransition(KryptonTableLayoutPanel strip, PurchaseAction action)
     {
-        var button = Button("PurchaseAction" + action);
+        var button = Button(Kind == PurchaseKind.SalesOrder && action == PurchaseAction.Close
+            ? "SalesActionClose" : "PurchaseAction" + action);
         transitions.Add(action, button);
         strip.Controls.Add(button);
         button.Click += async (_, _) =>
@@ -250,7 +258,8 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         };
     }
 
-    private bool Ask(string question) => KryptonMessageBox.Show(FindForm(), question, T("MasterPurchasing"),
+    private bool Ask(string question) => KryptonMessageBox.Show(FindForm(), question,
+        T(Kind.IsSales() ? PageContent.DocumentPage(Kind, "Editor") : "MasterPurchasing"),
         KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Question) == DialogResult.Yes;
 
     private bool ReviewComparison(PurchaseComparison comparison)
@@ -337,10 +346,10 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         if (!CanChooseSource || model.Context is not { } context) return;
         using var dialog = new AppForm
         {
-            Text = T("PurchaseSourceOrder"), StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false,
+            Text = T(SourceCaption), StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false,
             ClientSize = new Size(680, 420), MinimizeBox = false
         };
-        using var list = new PurchaseBrowseView(PurchaseKind.Order, context.Binding, session, documents, reads,
+        using var list = new PurchaseBrowseView(Kind.ParentOrder(), context.Binding, session, documents, reads,
             page.Lifetime, confirmedOrders: true) { Dock = DockStyle.Fill };
         PurchaseDocument? selected = null;
         list.Opened += order =>
@@ -352,13 +361,14 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
         if (dialog.ShowDialog(FindForm()) != DialogResult.OK || selected == null ||
             !ReferenceEquals(context, model.Context) || !CanChooseSource) return;
         if (model.SourceId != null && model.SourceId != selected.Id &&
-            (model.Lines.Count > 0 || grid.Pending) && !Ask(T("PurchaseChangeParent"))) return;
+            (model.Lines.Count > 0 || grid.Pending) &&
+            !Ask(T(Kind.IsSales() ? "SalesChangeParent" : "PurchaseChangeParent"))) return;
         await model.SelectSourceAsync(selected);
     }
 
     private bool CanChooseSource => model.CanEdit && model.Id == null &&
-        PurchasingDocuments.Allows(model.Context, PurchaseKind.Order, "List") &&
-        PurchasingDocuments.Allows(model.Context, PurchaseKind.Order, "Retrieve");
+        PurchasingDocuments.Allows(model.Context, Kind.ParentOrder(), "List") &&
+        PurchasingDocuments.Allows(model.Context, Kind.ParentOrder(), "Retrieve");
 
     private async Task<IReadOnlyList<PurchaseCellChoice>> LookupAsync(string field, PurchaseDraftLine line,
         string query, CancellationToken token)
@@ -368,7 +378,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
             return model.EligibleLines(line).Where(item => query.Length == 0 || item.LineId.IndexOf(query, StringComparison.Ordinal) >= 0 ||
                 model.Culture.CompareInfo.IndexOf(item.ProductName, query, CompareOptions.IgnoreCase) >= 0)
                 .Select(item => new PurchaseCellChoice(item.LineId, item.LineId + " · " + item.ProductName + " (" +
-                    PurchasingFormat.DisplayDecimal(item.UnfulfilledQuantity, model.Culture) + " " + item.BaseUnitName + ")"))
+                    PurchasingFormat.DisplayDecimal(model.SourceQuantity(item), model.Culture) + " " + item.BaseUnitName + ")"))
                 .Take(18).ToArray();
         var definition = field == PurchaseLinesGrid.Product ? MasterDefinitions.Product : MasterDefinitions.UnitMeasure;
         if (!definition.CanList(context)) throw new BackendException(BackendFailure.Denied);
@@ -393,12 +403,12 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
                 if ((warehouse.SelectedItem as SessionWarehouse)?.Id != model.WarehouseId)
                     warehouse.SelectedItem = warehouse.Items.Cast<SessionWarehouse>().FirstOrDefault(item => item.Id == model.WarehouseId);
                 warehouse.Enabled = model.IsOrder && model.CanEdit;
-                vendor.Text = model.VendorName;
+                party.Text = model.PartyName;
                 tax.Text = model.TaxName.Length > 0 ? model.TaxName : model.TaxId is int id ? "#" + id : "";
                 source.Text = model.SourceNumber;
                 summary.Text = Summary();
             }
-            chooseVendor.Enabled = model.CanEdit && MasterDefinitions.Vendor.CanList(model.Context);
+            chooseParty.Enabled = model.CanEdit && partyDefinition.CanList(model.Context);
             chooseTax.Enabled = model.CanEdit && MasterDefinitions.Tax.CanList(model.Context);
             clearTax.Enabled = chooseTax.Enabled && model.TaxId != null;
             chooseSource.Enabled = CanChooseSource;
@@ -425,7 +435,7 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
                 ? T("PurchaseError" + code) : model.Error is { } error ? T("Session" + error) : "";
             if (!model.CanRead) failure = T("MasterSessionRequired");
             if (model.OutcomeCheckBlocked) failure = T("PurchaseOutcomeCheckBlocked");
-            var dependency = model.DependencyStale ? T("PurchaseRelatedRefresh") : "";
+            var dependency = model.DependencyStale ? T(Kind.IsSales() ? "SalesRelatedRefresh" : "PurchaseRelatedRefresh") : "";
             var link = model.LinkedToAnotherTab ? T("PurchaseLinkedReceipt") : "";
             feedback.Text = string.Join(" ", new[] { notice, failure, dependency, link }.Where(value => value.Length > 0));
             Changed?.Invoke(this, EventArgs.Empty);
@@ -443,6 +453,8 @@ internal sealed class PurchaseEditorView : AppUserControl, IAsyncEditor
             string Amount(string? value) => PurchasingFormat.DisplayDecimal(value, model.Culture);
             text += " · " + T("PurchaseTotals", Amount(row.Subtotal), Amount(row.TaxAmount), Amount(row.Total), row.ConfirmedCurrency ?? "");
         }
+        if (Kind == PurchaseKind.Delivery && row.ConfirmedCurrency is { Length: > 0 } currency)
+            text += " · " + T("SalesStockCurrency", currency);
         if (model.LastAcknowledgement is { Amounts: { Length: > 0 } amounts } acknowledgement &&
             acknowledgement.Revision == row.Revision)
             text += " · " + T("PurchaseBookedLines", amounts.Length);

@@ -77,7 +77,7 @@ public sealed class LivePurchasingMasterTests
         Assert.False(string.IsNullOrWhiteSpace(sequence.SequenceKey));
         Assert.NotNull(sequence.LastValue);
 
-        foreach (var definition in MasterDefinitions.All.Where(definition => definition != MasterDefinitions.Conversion &&
+        foreach (var definition in MasterDefinitions.Purchasing.Where(definition => definition != MasterDefinitions.Conversion &&
             definition != MasterDefinitions.Company && definition != MasterDefinitions.NumberSequence))
             Assert.NotEmpty((await List(definition, marker)).Items);
     }

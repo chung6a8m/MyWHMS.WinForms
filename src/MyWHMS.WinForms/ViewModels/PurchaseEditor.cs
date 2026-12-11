@@ -34,7 +34,7 @@ internal sealed class PurchaseEditor : ObservableObject
     private readonly CancellationToken lifetime;
     private readonly string? sourceOrderHint;
     private readonly HashSet<string> issuedIds = new(StringComparer.Ordinal);
-    private (int Warehouse, int Vendor, int? Tax, string? Source, string Date) savedHeader;
+    private (int Warehouse, int Party, int? Tax, string? Source, string Date) savedHeader;
     private (string, int, string?, int, string, string)[] savedLines = [];
     private SessionContext? sourceContext;
     private PurchaseDetail? source;
@@ -71,14 +71,14 @@ internal sealed class PurchaseEditor : ObservableObject
 
     internal CultureInfo Culture { get; } = CultureInfo.GetCultureInfo("vi-VN");
     internal PurchaseKind Kind { get; }
-    internal bool IsOrder => Kind == PurchaseKind.Order;
+    internal bool IsOrder => Kind.IsOrder();
     internal string? Id { get; private set; }
     internal string? Number => Snapshot?.Entity?.Number;
     internal PurchaseDetail? Snapshot { get; private set; }
     internal PurchaseAcknowledgement? LastAcknowledgement { get; private set; }
     internal int WarehouseId { get; set; }
-    internal int VendorId { get; set; }
-    internal string VendorName { get; set; } = "";
+    internal int PartyId { get; set; }
+    internal string PartyName { get; set; } = "";
     internal int? TaxId { get; set; }
     internal string TaxName { get; set; } = "";
     internal string? SourceId { get; private set; }
@@ -127,7 +127,7 @@ internal sealed class PurchaseEditor : ObservableObject
     internal bool CanRetry => CanInspect && retryAllowed && pending is { } command &&
         PurchasingDocuments.Allows(Context, Kind, command.Action.ToString());
 
-    private (int, int, int?, string?, string) Header => (WarehouseId, VendorId, TaxId, SourceId, Date);
+    private (int, int, int?, string?, string) Header => (WarehouseId, PartyId, TaxId, SourceId, Date);
     private bool Live => !lifetime.IsCancellationRequested;
 
     private static bool CanInspectCommand(SessionContext? context, PurchasingCommand command) =>
@@ -221,8 +221,11 @@ internal sealed class PurchaseEditor : ObservableObject
             !Lines.Any(other => !ReferenceEquals(other, line) && other.SourceId == item.LineId)).ToArray();
     }
 
-    private bool IsEligibleSource(PurchaseLine line) => Positive(line.UnfulfilledQuantity) ||
-        Snapshot?.Lines?.Any(saved => saved.PurchaseOrderLineId == line.LineId) == true;
+    internal string? SourceQuantity(PurchaseLine line) =>
+        Kind == PurchaseKind.Delivery ? line.ReservedQuantity : line.UnfulfilledQuantity;
+
+    private bool IsEligibleSource(PurchaseLine line) => Positive(SourceQuantity(line)) ||
+        Snapshot?.Lines?.Any(saved => saved.SourceLineId(Kind) == line.LineId) == true;
 
     internal bool SelectLineSource(PurchaseDraftLine line, string sourceId)
     {
@@ -252,13 +255,15 @@ internal sealed class PurchaseEditor : ObservableObject
                 PurchaseAction.Reverse => row.State == (int)PurchaseReceiptState.Posted && Snapshot.OrderOpen == true,
                 _ => false
             };
-        bool hasPosted = Snapshot.Lines!.Any(line => Positive(line.ReceivedQuantity));
+        bool sales = Kind == PurchaseKind.SalesOrder;
+        bool openDependents = (sales ? Snapshot.HasOpenDeliveries : Snapshot.HasOpenReceipts) != false;
+        bool hasPosted = !sales && Snapshot.Lines!.Any(line => Positive(line.ReceivedQuantity));
         return action switch
         {
             PurchaseAction.Confirm => row.State == (int)PurchaseOrderState.Draft,
             PurchaseAction.Cancel => row.State is (int)PurchaseOrderState.Draft or (int)PurchaseOrderState.Confirmed &&
-                Snapshot.HasOpenReceipts == false && !hasPosted,
-            PurchaseAction.Close => row.State == (int)PurchaseOrderState.Confirmed && Snapshot.HasOpenReceipts == false && hasPosted,
+                !openDependents && !hasPosted,
+            PurchaseAction.Close => row.State == (int)PurchaseOrderState.Confirmed && !openDependents && (sales || hasPosted),
             _ => false
         };
     }
@@ -277,7 +282,8 @@ internal sealed class PurchaseEditor : ObservableObject
         DocumentRequest request = action is PurchaseAction.Post or PurchaseAction.Reverse
             ? new StockRequest(row.Id, row.Revision, Guid.NewGuid(), normalizedReason)
             : new DocumentRequest(row.Id, row.Revision);
-        var receiptLines = request is StockRequest ? Snapshot.Lines!.Select(line => line.LineId) : null;
+        var receiptLines = Kind == PurchaseKind.Receipt && request is StockRequest
+            ? Snapshot.Lines!.Select(line => line.LineId) : null;
         return SendAsync(context, new PurchasingCommand(Kind, action, row.WarehouseId, request, receiptLines), isRetry: false);
     }
 
@@ -288,15 +294,16 @@ internal sealed class PurchaseEditor : ObservableObject
         InvalidLine = null;
         if (!DateTime.TryParseExact(Date.Trim(), ["d/M/yyyy", "dd/MM/yyyy", "yyyy-MM-dd"], Culture, DateTimeStyles.None, out var date) ||
             date == DateTime.MinValue || !PurchasingDocuments.InScope(context, WarehouseId) ||
-            IsOrder && VendorId == 0 || Lines.Count == 0)
+            IsOrder && PartyId == 0 || Lines.Count == 0)
         {
-            Show("PurchaseInvalidHeader");
+            Show(Kind.IsSales() ? "SalesInvalidHeader" : "PurchaseInvalidHeader");
             return;
         }
         var dateWire = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var revision = Snapshot?.Entity?.Revision;
         var orderLines = new List<OrderLineInput>();
         var receiptLines = new List<ReceiptLineInput>();
+        var deliveryLines = new List<SalesDeliveryLineInput>();
         foreach (var line in Lines)
         {
             var quantity = InputDecimal(line.Quantity, Culture, false);
@@ -309,11 +316,17 @@ internal sealed class PurchaseEditor : ObservableObject
                 return;
             }
             if (IsOrder) orderLines.Add(new OrderLineInput(line.Id, line.ProductId, line.UnitId, quantity, price!));
+            else if (Kind == PurchaseKind.Delivery)
+                deliveryLines.Add(new SalesDeliveryLineInput(line.Id, line.SourceId!, line.UnitId, quantity));
             else receiptLines.Add(new ReceiptLineInput(line.Id, line.SourceId!, line.UnitId, quantity));
         }
-        DocumentRequest request = IsOrder
-            ? new OrderSave(Id, revision, WarehouseId, VendorId, dateWire, TaxId, orderLines)
-            : new ReceiptSave(Id, revision, SourceId!, dateWire, receiptLines);
+        DocumentRequest request = Kind switch
+        {
+            PurchaseKind.Order => new OrderSave(Id, revision, WarehouseId, PartyId, dateWire, TaxId, orderLines),
+            PurchaseKind.Receipt => new ReceiptSave(Id, revision, SourceId!, dateWire, receiptLines),
+            PurchaseKind.SalesOrder => new SalesOrderSave(Id, revision, WarehouseId, PartyId, dateWire, TaxId, orderLines),
+            _ => new SalesDeliverySave(Id, revision, SourceId!, dateWire, deliveryLines)
+        };
         await SendAsync(context, new PurchasingCommand(Kind, Id == null ? PurchaseAction.Create : PurchaseAction.Update,
             WarehouseId, request), isRetry: false);
     }
@@ -508,13 +521,15 @@ internal sealed class PurchaseEditor : ObservableObject
         if (SourceId == null) return;
         var context = Context ?? throw new BackendException(BackendFailure.Denied);
         var generation = dependencyGeneration;
-        var detail = await api.RetrieveAsync(context, PurchaseKind.Order, SourceId, lifetime);
+        var detail = await api.RetrieveAsync(context, Kind.ParentOrder(), SourceId, lifetime);
         RequireCurrent(context);
         RequireDependencyGeneration(generation);
+        if (detail.Entity!.WarehouseId != WarehouseId) throw new BackendException(BackendFailure.Protocol);
         source = detail;
         sourceContext = context;
         sourceStale = false;
-        Status = !SourceReady ? "PurchaseSourceClosed" : HasSourceLines ? "" : "PurchaseNoSourceLines";
+        Status = !SourceReady ? Kind.IsSales() ? "SalesSourceClosed" : "PurchaseSourceClosed" :
+            HasSourceLines ? "" : Kind.IsSales() ? "SalesNoSourceLines" : "PurchaseNoSourceLines";
     }
 
     private void Accept(PurchaseDetail detail)
@@ -526,12 +541,12 @@ internal sealed class PurchaseEditor : ObservableObject
         if (!IsOrder && row.State != (int)PurchaseReceiptState.Draft)
             sourceStale = false;
         WarehouseId = row.WarehouseId;
-        VendorId = row.VendorId;
-        VendorName = row.VendorName;
+        PartyId = row.PartyId(Kind);
+        PartyName = row.PartyName(Kind);
         TaxId = row.TaxId;
         TaxName = "";
-        SourceId = row.PurchaseOrderId;
-        SourceNumber = row.PurchaseOrderNumber ?? "";
+        SourceId = row.SourceOrderId(Kind);
+        SourceNumber = row.SourceOrderNumber(Kind) ?? "";
         Date = row.Date.ToString("d", Culture);
         Lines.Clear();
         foreach (var line in detail.Lines!)
@@ -539,7 +554,7 @@ internal sealed class PurchaseEditor : ObservableObject
             issuedIds.Add(line.LineId);
             Lines.Add(new PurchaseDraftLine(line.LineId)
             {
-                ProductId = line.ProductId, ProductName = line.ProductName, SourceId = line.PurchaseOrderLineId,
+                ProductId = line.ProductId, ProductName = line.ProductName, SourceId = line.SourceLineId(Kind),
                 UnitId = line.UnitMeasureId, UnitName = line.UnitName, Quantity = DisplayDecimal(line.Quantity, Culture),
                 Price = DisplayDecimal(line.UnitPrice, Culture)
             });

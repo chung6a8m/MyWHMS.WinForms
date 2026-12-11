@@ -81,6 +81,7 @@ internal sealed class MasterListPane : AppUserControl
     internal event Action? SelectionChanged;
     internal event Action? Activated;
     internal event Action? Loaded;
+    internal string? AppliedSearch => string.IsNullOrWhiteSpace(appliedSearch) ? null : appliedSearch;
     internal LookupItem? Selected => list.SelectedItems.Count == 0 ? null : list.SelectedItems[0].Tag as LookupItem;
 
     internal void SetAuthorized(bool value, bool reset = false)

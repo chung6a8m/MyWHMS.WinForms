@@ -238,6 +238,6 @@ public sealed class PurchasingDocumentWorkbenchTests
         Assert.Null(failure);
     }
 
-    private static TControl Find<TControl>(Control page, string name) where TControl : Control =>
+    internal static TControl Find<TControl>(Control page, string name) where TControl : Control =>
         Assert.IsType<TControl>(Assert.Single(page.Controls.Find(name, true)));
 }

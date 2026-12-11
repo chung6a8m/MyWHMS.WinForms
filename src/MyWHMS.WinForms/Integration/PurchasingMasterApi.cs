@@ -29,6 +29,8 @@ internal interface IPurchasingMasterApi
         CancellationToken token);
     Task<MasterRow> RetrieveAsync(SessionContext context, MasterDefinition definition, int id, CancellationToken token);
     Task<int> SaveAsync(SessionContext context, MasterDefinition definition, MasterChange change, CancellationToken token);
+    Task<bool> DeleteAsync(SessionContext context, MasterDefinition definition, int id, CancellationToken token);
+    Task<BackendFile> ExportAsync(SessionContext context, MasterDefinition definition, string? search, CancellationToken token);
 }
 
 internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingReads reads) : IPurchasingMasterApi
@@ -137,6 +139,52 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         }
     }
 
+    public async Task<bool> DeleteAsync(SessionContext context, MasterDefinition definition, int id, CancellationToken token)
+    {
+        if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id));
+        Demand(definition.CanDelete(context, id));
+        bool sent = false;
+        try
+        {
+            var response = await session.WriteAsync(context, (client, account) => client.JsonAsync<DeleteResponse>(
+                definition.Path + "Delete", account, new { EntityId = id },
+                result => result.WasAlreadyDeleted.HasValue, token, onDispatch: () => sent = true)).ConfigureAwait(false);
+            return response.WasAlreadyDeleted!.Value;
+        }
+        catch (BackendException error) when (sent && !DefiniteRejection(error))
+        {
+            throw new MasterOutcomeUnknownException();
+        }
+        catch (OperationCanceledException) when (sent)
+        {
+            throw new MasterOutcomeUnknownException();
+        }
+    }
+
+    public async Task<BackendFile> ExportAsync(SessionContext context, MasterDefinition definition, string? search,
+        CancellationToken token)
+    {
+        Demand(definition.CanExport(context));
+        var columns = new[] { nameof(MasterRow.Id) }.Concat(definition.Fields.Select(field =>
+            field.LabelColumn ?? field.Name)).ToArray();
+        var request = new
+        {
+            ContainsText = search,
+            Skip = 0,
+            Take = 0,
+            ColumnSelection = 4,
+            IncludeColumns = columns,
+            ExportColumns = columns,
+            ExcludeTotalCount = true,
+            Sort = new[] { definition.ListColumns[0], "Id" }
+        };
+        var file = await session.ReadAsync(context, (client, account) =>
+            client.FileAsync(definition.Path + "ListExcel", account, request, true, token)).ConfigureAwait(false);
+        if (!file.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            throw new BackendException(BackendFailure.Protocol);
+        return file;
+    }
+
     private static bool ValidRow(MasterRow? row, MasterDefinition definition, SessionContext context) =>
         row != null && row.Id > 0 && !string.IsNullOrWhiteSpace(definition.Title(row)) &&
         definition.InScope(context, row.Id);
@@ -164,5 +212,10 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
     private sealed class SaveResponse
     {
         public int? EntityId { get; set; }
+    }
+
+    private sealed class DeleteResponse
+    {
+        public bool? WasAlreadyDeleted { get; set; }
     }
 }

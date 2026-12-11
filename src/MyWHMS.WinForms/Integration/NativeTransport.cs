@@ -217,7 +217,8 @@ internal sealed class NativeTransport : IDisposable
             (HttpStatusCode.Forbidden, null, null) => BackendFailure.Denied,
             (HttpStatusCode.NotFound, null, null) or (HttpStatusCode.BadRequest, "DocumentUnavailable" or "EntityNotFound", null) =>
                 BackendFailure.Unavailable,
-            (HttpStatusCode.BadRequest, "PurchaseOrderRevisionConflict" or "InventoryDocumentRevisionConflict", null) =>
+            (HttpStatusCode.BadRequest, "PurchaseOrderRevisionConflict" or "SalesOrderRevisionConflict" or
+                "InventoryDocumentRevisionConflict", null) =>
                 BackendFailure.Conflict,
             ((HttpStatusCode)429, _, null) or (HttpStatusCode.ServiceUnavailable, "AttachmentValidationBusy", null) =>
                 BackendFailure.Busy,

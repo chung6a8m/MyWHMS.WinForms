@@ -39,6 +39,7 @@ internal sealed class PurchaseLinesGrid : KryptonDataGridView
     private SessionContext? choiceContext;
     private (PurchaseDraftLine Line, string Field, string Text)? heldInput;
     private bool projecting;
+    private PurchaseDetail? displayedFacts;
     private string original = "";
     private string Field => editingCell?.OwningColumn.Name ?? "";
     private bool IsLookup => Field is Product or Source or Unit;
@@ -65,7 +66,20 @@ internal sealed class PurchaseLinesGrid : KryptonDataGridView
         if (model.IsOrder) AddColumn(Price, 125);
         AddComputed("BaseQuantity");
         AddComputed("Factor");
-        if (model.IsOrder)
+        if (model.Kind == PurchaseKind.SalesOrder)
+        {
+            AddComputed("LineAmount");
+            AddComputed("ReservedQuantity");
+            AddComputed("DeliveredQuantity");
+            AddComputed("ReleasedQuantity");
+            AddComputed("UnfulfilledQuantity");
+        }
+        else if (model.Kind == PurchaseKind.Delivery)
+        {
+            AddComputed("StockValue");
+            AddComputed("UnitCost");
+        }
+        else if (model.IsOrder)
         {
             AddComputed("LineAmount");
             AddComputed("ReceivedQuantity");
@@ -154,7 +168,8 @@ internal sealed class PurchaseLinesGrid : KryptonDataGridView
 
     private void AddColumn(string id, int width, bool readOnly = false) => Columns.Add(new KryptonDataGridViewTextBoxColumn
     {
-        Name = id, HeaderText = T("Purchase" + id), Width = width, ReadOnly = readOnly,
+        Name = id, HeaderText = T((id == Source && model.Kind.IsSales() ? "Sales" : "Purchase") + id),
+        Width = width, ReadOnly = readOnly,
         SortMode = DataGridViewColumnSortMode.Automatic
     });
 
@@ -182,7 +197,15 @@ internal sealed class PurchaseLinesGrid : KryptonDataGridView
                 }
                 ReadOnly = readOnly;
             }
-            bool showComputed = model.Snapshot?.Entity?.State > 1;
+            if (!ReferenceEquals(displayedFacts, model.Snapshot))
+            {
+                displayedFacts = model.Snapshot;
+                var facts = displayedFacts?.Lines?.ToDictionary(line => line.LineId);
+                foreach (DataGridViewRow row in Rows)
+                    if (row.Tag is PurchaseDraftLine line && facts?.TryGetValue(line.Id, out var saved) == true)
+                        PopulateFacts(row, saved);
+            }
+            bool showComputed = model.Snapshot?.Entity?.State > 1 && (!model.Kind.IsSales() || !model.DependencyStale);
             foreach (var id in computed)
                 if (Columns[id].Visible != showComputed) Columns[id].Visible = showComputed;
             if (!readOnly && heldInput is { } held && Visible && ContainsFocus)
@@ -210,28 +233,45 @@ internal sealed class PurchaseLinesGrid : KryptonDataGridView
         row.Cells[Quantity].Value = line.Quantity;
         if (model.IsOrder) row.Cells[Price].Value = line.Price;
         if (model.Snapshot?.Lines?.FirstOrDefault(old => old.LineId == line.Id) is { } saved)
-        {
-            Set(row, "BaseQuantity", PurchasingFormat.DisplayDecimal(saved.BaseQuantity, model.Culture) + " " + saved.BaseUnitName);
-            Set(row, "Factor", saved.ConversionFactor);
-            if (model.IsOrder)
-            {
-                Set(row, "LineAmount", saved.LineAmount);
-                Set(row, "ReceivedQuantity", saved.ReceivedQuantity);
-                Set(row, "ReceivedAmount", saved.ReceivedAmount);
-                Set(row, "UnfulfilledQuantity", saved.UnfulfilledQuantity);
-                Set(row, "UnfulfilledAmount", saved.UnfulfilledAmount);
-            }
-            else
-            {
-                Set(row, "AcquisitionAmount", saved.AcquisitionAmount);
-                Set(row, "AcquisitionUnitCost", saved.AcquisitionUnitCost);
-            }
-        }
+            PopulateFacts(row, saved);
         if (focus)
         {
             CurrentCell = row.Cells[choice];
             Focus();
             BeginEdit(true);
+        }
+    }
+
+    private void PopulateFacts(DataGridViewRow row, PurchaseLine saved)
+    {
+        string DecimalText(string? value) => PurchasingFormat.DisplayDecimal(value, model.Culture);
+        Set(row, "BaseQuantity", PurchasingFormat.DisplayDecimal(saved.BaseQuantity, model.Culture) + " " + saved.BaseUnitName);
+        Set(row, "Factor", model.Kind.IsSales() ? DecimalText(saved.ConversionFactor) : saved.ConversionFactor);
+        if (model.Kind == PurchaseKind.SalesOrder)
+        {
+            Set(row, "LineAmount", DecimalText(saved.LineAmount));
+            Set(row, "ReservedQuantity", DecimalText(saved.ReservedQuantity));
+            Set(row, "DeliveredQuantity", DecimalText(saved.DeliveredQuantity));
+            Set(row, "ReleasedQuantity", DecimalText(saved.ReleasedQuantity));
+            Set(row, "UnfulfilledQuantity", DecimalText(saved.UnfulfilledQuantity));
+        }
+        else if (model.Kind == PurchaseKind.Delivery)
+        {
+            Set(row, "StockValue", DecimalText(saved.StockValue));
+            Set(row, "UnitCost", DecimalText(saved.UnitCost));
+        }
+        else if (model.IsOrder)
+        {
+            Set(row, "LineAmount", saved.LineAmount);
+            Set(row, "ReceivedQuantity", saved.ReceivedQuantity);
+            Set(row, "ReceivedAmount", saved.ReceivedAmount);
+            Set(row, "UnfulfilledQuantity", saved.UnfulfilledQuantity);
+            Set(row, "UnfulfilledAmount", saved.UnfulfilledAmount);
+        }
+        else
+        {
+            Set(row, "AcquisitionAmount", saved.AcquisitionAmount);
+            Set(row, "AcquisitionUnitCost", saved.AcquisitionUnitCost);
         }
     }
 

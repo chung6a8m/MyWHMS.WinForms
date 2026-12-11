@@ -107,9 +107,9 @@ internal sealed class PurchaseBrowseView : AppUserControl
     private PurchaseDocument? Selected => rows.SelectedItems.Count > 0 ? rows.SelectedItems[0].Tag as PurchaseDocument : null;
     private bool CanCreate => kind is { } documentKind && !confirmedOrders && Context is { } context &&
         context.Warehouses.Count > 0 && PurchasingDocuments.Allows(context, documentKind, "Create") &&
-        PurchasingDocuments.Allows(context, documentKind, "Retrieve") && (documentKind == PurchaseKind.Order ||
-            PurchasingDocuments.Allows(context, PurchaseKind.Order, "List") &&
-            PurchasingDocuments.Allows(context, PurchaseKind.Order, "Retrieve"));
+        PurchasingDocuments.Allows(context, documentKind, "Retrieve") && (documentKind.IsOrder() ||
+            PurchasingDocuments.Allows(context, documentKind.ParentOrder(), "List") &&
+            PurchasingDocuments.Allows(context, documentKind.ParentOrder(), "Retrieve"));
 
     internal void RequestNew()
     {
@@ -221,11 +221,13 @@ internal sealed class PurchaseBrowseView : AppUserControl
 
     private void RenderDocuments(PurchaseList page, PurchaseKind documentKind)
     {
-        var order = documentKind == PurchaseKind.Order;
-        Render([T("MasterFieldNumber"), T("MasterPageWarehouse"), T(order ? "MasterPageVendor" : "PurchaseOrderList"),
+        var order = documentKind.IsOrder();
+        string reference = order ? documentKind.IsSales() ? "MasterPageCustomer" : "MasterPageVendor" :
+            PageContent.DocumentPage(documentKind.ParentOrder(), "List");
+        Render([T("MasterFieldNumber"), T("MasterPageWarehouse"), T(reference),
                 T("PurchaseDate"), T("PurchaseState")],
             page.Entities!.Select(row => new ListViewItem([row.Number, row.WarehouseName,
-                (order ? row.VendorName : row.PurchaseOrderNumber) ?? "",
+                (order ? row.PartyName(documentKind) : row.SourceOrderNumber(documentKind)) ?? "",
                 row.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), State(documentKind, row.State)]) { Tag = row }).ToArray());
     }
 
@@ -256,7 +258,7 @@ internal sealed class PurchaseBrowseView : AppUserControl
         finally { rows.EndUpdate(); }
     }
 
-    internal static string State(PurchaseKind kind, int state) => T("PurchaseState" + (kind == PurchaseKind.Order
+    internal static string State(PurchaseKind kind, int state) => T("PurchaseState" + (kind.IsOrder()
         ? ((PurchaseOrderState)state).ToString() : ((PurchaseReceiptState)state).ToString()));
 
     private void Project()

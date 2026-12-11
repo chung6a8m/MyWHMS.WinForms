@@ -24,6 +24,8 @@ internal sealed class PurchaseComparison
         {
             OrderSave order => order.OrderDate,
             ReceiptSave receipt => receipt.DocumentDate,
+            SalesOrderSave order => order.OrderDate,
+            SalesDeliverySave delivery => delivery.DocumentDate,
             _ => null
         }, current.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         if (command.Request is OrderSave orderSave)
@@ -31,28 +33,43 @@ internal sealed class PurchaseComparison
             Header("MasterPageVendor", orderSave.VendorId, current.VendorId);
             Header("MasterPageTax", orderSave.TaxId, current.TaxId);
         }
-        if (command.Kind == PurchaseKind.Receipt)
-            Header("PurchaseSourceOrder", (command.Request as ReceiptSave)?.PurchaseOrderId, current.PurchaseOrderId);
+        if (command.Request is SalesOrderSave salesOrder)
+        {
+            Header("MasterPageCustomer", salesOrder.CustomerId, current.CustomerId);
+            Header("MasterPageTax", salesOrder.TaxId, current.TaxId);
+        }
+        if (!command.Kind.IsOrder())
+            Header(command.Kind.IsSales() ? "SalesSourceOrder" : "PurchaseSourceOrder",
+                (command.Request as ReceiptSave)?.PurchaseOrderId ?? (command.Request as SalesDeliverySave)?.SalesOrderId,
+                current.SourceOrderId(command.Kind));
 
-        var orderLines = (command.Request as OrderSave)?.Lines.ToDictionary(line => line.LineId);
-        var receiptLines = (command.Request as ReceiptSave)?.Lines.ToDictionary(line => line.LineId);
+        var orderLines = ((command.Request as OrderSave)?.Lines ?? (command.Request as SalesOrderSave)?.Lines)
+            ?.ToDictionary(line => line.LineId);
+        var sourceLines = command.Request switch
+        {
+            ReceiptSave receipt => receipt.Lines.ToDictionary(line => line.LineId,
+                line => (Source: (string?)line.PurchaseOrderLineId, Unit: (int?)line.UnitMeasureId, Quantity: (string?)line.Quantity)),
+            SalesDeliverySave delivery => delivery.Lines.ToDictionary(line => line.LineId,
+                line => (Source: (string?)line.SalesOrderLineId, Unit: (int?)line.UnitMeasureId, Quantity: (string?)line.Quantity)),
+            _ => null
+        };
         var serverLines = detail.Lines!.ToDictionary(line => line.LineId);
-        var ownIds = orderLines?.Keys.AsEnumerable() ?? receiptLines?.Keys.AsEnumerable() ?? Enumerable.Empty<string>();
+        var ownIds = orderLines?.Keys.AsEnumerable() ?? sourceLines?.Keys.AsEnumerable() ?? Enumerable.Empty<string>();
         foreach (string id in ownIds.Union(serverLines.Keys))
         {
             var orderLine = orderLines != null && orderLines.TryGetValue(id, out var orderInput) ? orderInput : null;
-            var receiptLine = receiptLines != null && receiptLines.TryGetValue(id, out var receiptInput) ? receiptInput : null;
+            var sourced = sourceLines != null && sourceLines.TryGetValue(id, out var input) ? input : default;
             serverLines.TryGetValue(id, out var saved);
             void Field(string key, object? submitted, object? persisted) =>
                 rows.Add(new PurchaseComparisonRow(key, id, Wire(submitted), Wire(persisted)));
-            Field("PurchaseLineId", orderLine?.LineId ?? receiptLine?.LineId, saved?.LineId);
-            if (command.Kind == PurchaseKind.Order)
+            Field("PurchaseLineId", orderLine?.LineId ?? (sourced.Source != null ? id : null), saved?.LineId);
+            if (command.Kind.IsOrder())
                 Field("PurchaseProduct", orderLine?.ProductId, saved?.ProductId);
             else
-                Field("PurchaseSourceLine", receiptLine?.PurchaseOrderLineId, saved?.PurchaseOrderLineId);
-            Field("PurchaseUnit", orderLine?.UnitMeasureId ?? receiptLine?.UnitMeasureId, saved?.UnitMeasureId);
-            Field("PurchaseQuantity", orderLine?.Quantity ?? receiptLine?.Quantity, saved?.Quantity);
-            if (command.Kind == PurchaseKind.Order)
+                Field(command.Kind.IsSales() ? "SalesSourceLine" : "PurchaseSourceLine", sourced.Source, saved?.SourceLineId(command.Kind));
+            Field("PurchaseUnit", orderLine?.UnitMeasureId ?? sourced.Unit, saved?.UnitMeasureId);
+            Field("PurchaseQuantity", orderLine?.Quantity ?? sourced.Quantity, saved?.Quantity);
+            if (command.Kind.IsOrder())
                 Field("PurchasePrice", orderLine?.UnitPrice, saved?.UnitPrice);
         }
         Rows = rows.AsReadOnly();
