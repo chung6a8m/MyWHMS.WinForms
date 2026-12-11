@@ -357,6 +357,9 @@ internal sealed class PurchaseEditor : ObservableObject
             if (!isRetry) stockRejection = error.Rejection;
             Status = Id == null ? "PurchaseUnknownCreate" : "PurchaseUnknown";
             NotifyOrderChanged();
+            if (Live && (command.Kind == PurchaseKind.Delivery && command.IsStock ||
+                command.Kind == PurchaseKind.SalesOrder && command.Action is PurchaseAction.Confirm or PurchaseAction.Close or PurchaseAction.Cancel))
+                ServerChanged?.Invoke();
         }
         catch (BackendException error)
         {
@@ -464,8 +467,8 @@ internal sealed class PurchaseEditor : ObservableObject
                 {
                     requiresRead = true;
                     NotifyOrderChanged();
-                    ServerChanged?.Invoke();
-                    await LoadCurrentAsync(Status);
+                    try { await LoadCurrentAsync(Status); }
+                    finally { if (Live) ServerChanged?.Invoke(); }
                 }
                 else if (stockRejection != null) Record(stockRejection);
             }

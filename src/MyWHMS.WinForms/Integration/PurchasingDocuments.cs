@@ -74,7 +74,7 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
         return session.ReadAsync(context, (client, account) => client.JsonAsync<PurchaseDetail>(
             Path(kind) + "Retrieve", account, new DocumentRequest(id, null),
             result => result.Entity is { } row && ValidRow(row, context, kind) && row.Id == id &&
-                ValidDetail(result, kind), token), warehouseReadScopeMayHideRecord: true);
+                ValidDetail(result, kind, row), token), warehouseReadScopeMayHideRecord: true);
     }
 
     public async Task<PurchaseAcknowledgement> SendAsync(SessionContext context, PurchasingCommand command, CancellationToken token)
@@ -124,16 +124,31 @@ internal sealed class PurchasingDocuments(NativeSession session) : IPurchasingDo
         (kind.IsOrder() ? row.State <= 4 && row.OrderDate.HasValue && row.PartyId(kind) > 0 :
             row.State <= 5 && row.DocumentDate.HasValue && Identity(row.SourceOrderId(kind)) > 0);
 
-    private static bool ValidDetail(PurchaseDetail detail, PurchaseKind kind) =>
+    private static bool ValidDetail(PurchaseDetail detail, PurchaseKind kind, PurchaseDocument row) =>
         (kind.IsOrder() ? (kind.IsSales() ? detail.HasOpenDeliveries.HasValue : detail.HasOpenReceipts.HasValue) :
             detail.OrderOpen.HasValue) &&
         detail.Lines is { Length: > 0 } lines && lines.All(line => line != null && Identity(line.LineId) > 0 &&
             Positive(line.Quantity) && line.UnitMeasureId > 0 && !string.IsNullOrWhiteSpace(line.ProductName) &&
             !string.IsNullOrWhiteSpace(line.UnitName) && (kind.IsOrder()
                 ? line.ProductId > 0 && line.UnitPrice is { } price && InputDecimal(price, CultureInfo.InvariantCulture, true) != null
-                : Identity(line.SourceLineId(kind)) > 0)) &&
+                : Identity(line.SourceLineId(kind)) > 0) && ValidSalesFacts(kind, row, line)) &&
         lines.Select(line => line.LineId).Distinct().Count() == lines.Length &&
         (kind.IsOrder() || lines.Select(line => line.SourceLineId(kind)).Distinct().Count() == lines.Length);
+
+    private static bool ValidSalesFacts(PurchaseKind kind, PurchaseDocument row, PurchaseLine line)
+    {
+        if (kind == PurchaseKind.SalesOrder && ((PurchaseOrderState)row.State is PurchaseOrderState.Confirmed or PurchaseOrderState.Closed ||
+            (PurchaseOrderState)row.State == PurchaseOrderState.Cancelled && row.ConfirmedCurrency != null))
+            return ValidSalesAmount(line.DeliveredQuantity, 19) && ValidSalesAmount(line.ReservedQuantity, 19) &&
+                ValidSalesAmount(line.ReleasedQuantity, 19) && ValidSalesAmount(line.UnfulfilledQuantity, 19);
+        if (kind == PurchaseKind.Delivery && (PurchaseReceiptState)row.State is PurchaseReceiptState.Posted or PurchaseReceiptState.Reversed)
+            return ValidSalesAmount(line.StockValue, 28, issueValue: true) && ValidSalesAmount(line.UnitCost, 19);
+        return true;
+    }
+
+    private static bool ValidSalesAmount(string? amount, int precision, bool issueValue = false) =>
+        ValidAmount(amount, reversal: issueValue) && (issueValue || amount![0] != '-') &&
+        amount!.Length <= precision + (amount[0] == '-' ? 2 : 1);
 
     private static bool ValidRequest(PurchasingCommand command) => command.Action switch
     {

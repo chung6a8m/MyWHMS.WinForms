@@ -28,6 +28,7 @@ internal sealed class MasterListPane : AppUserControl
     private bool projecting;
     private bool authorized;
     private bool selectionEnabled = true;
+    private bool filterEnabled = true;
     private string loadError = "";
     private string? appliedSearch;
     private int skip;
@@ -81,6 +82,8 @@ internal sealed class MasterListPane : AppUserControl
     internal event Action? SelectionChanged;
     internal event Action? Activated;
     internal event Action? Loaded;
+    internal event Action? LoadStateChanged;
+    internal bool IsLoading => request != null;
     internal string? AppliedSearch => string.IsNullOrWhiteSpace(appliedSearch) ? null : appliedSearch;
     internal LookupItem? Selected => list.SelectedItems.Count == 0 ? null : list.SelectedItems[0].Tag as LookupItem;
 
@@ -102,6 +105,12 @@ internal sealed class MasterListPane : AppUserControl
         list.Enabled = authorized && value;
     }
 
+    internal void SetFilterEnabled(bool value)
+    {
+        filterEnabled = value;
+        ProjectFilter();
+    }
+
     internal void SelectId(int? id)
     {
         if (IsDisposed || Selected?.Id == id) return;
@@ -120,7 +129,7 @@ internal sealed class MasterListPane : AppUserControl
     }
 
     internal Task RefreshAsync() => LoadAsync(appliedSearch, skip);
-    private Task SearchAsync() => LoadAsync(search.Text.Trim(), 0);
+    private Task SearchAsync() => filterEnabled ? LoadAsync(search.Text.Trim(), 0) : Task.CompletedTask;
 
     private async Task LoadAsync(string? filter, int offset)
     {
@@ -190,13 +199,20 @@ internal sealed class MasterListPane : AppUserControl
 
     private void Project()
     {
-        search.Enabled = authorized;
+        ProjectFilter();
         list.Enabled = authorized && selectionEnabled;
-        searchButton.Enabled = authorized && request == null;
-        previous.Enabled = searchButton.Enabled && skip > 0;
-        next.Enabled = searchButton.Enabled && (long)skip + PageSize < total;
         count.Text = !authorized ? "" : request != null ? T("MasterLoading") : loadError.Length != 0 ? loadError :
             total == 0 ? T("MasterNoRows") : T("MasterPage", skip + 1, (int)Math.Min((long)skip + PageSize, total), total);
+        LoadStateChanged?.Invoke();
+    }
+
+    private void ProjectFilter()
+    {
+        bool canFilter = authorized && filterEnabled;
+        search.Enabled = canFilter;
+        searchButton.Enabled = canFilter && !IsLoading;
+        previous.Enabled = searchButton.Enabled && skip > 0;
+        next.Enabled = searchButton.Enabled && (long)skip + PageSize < total;
     }
 
     internal static string Caption(LookupItem item) =>

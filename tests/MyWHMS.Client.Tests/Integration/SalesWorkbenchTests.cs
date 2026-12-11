@@ -18,6 +18,11 @@ namespace MyWHMS.Client.Tests.Integration;
 [Trait("Suite", "Unit")]
 public sealed class SalesWorkbenchTests
 {
+    private const string Stock = """
+        {"Columns":[{"Key":"Reserved","Title":"Đang giữ chỗ","Format":"Quantity"}],
+        "Rows":[{"Values":["2.000000"]}],"Currency":"VND","DisplayDecimals":0,"HasMore":false}
+        """;
+
     [Fact]
     public void SalesTabsShowAllocationAndRefreshStockAfterClosingTheOrder()
     {
@@ -84,11 +89,7 @@ public sealed class SalesWorkbenchTests
             button("Close").PerformClick();
             var purchasing = tree.Nodes.Cast<TreeNode>().Single(node => node.Text == T("PurchaseMenu"));
             tree.SelectedNode = purchasing.Nodes.Cast<TreeNode>().Single(node => (string)node.Tag == "PurchaseInventory");
-            const string stock = """
-                {"Columns":[{"Key":"Reserved","Title":"Đang giữ chỗ","Format":"Quantity"}],
-                "Rows":[{"Values":["2.000000"]}],"Currency":"VND","DisplayDecimals":0,"HasMore":false}
-                """;
-            _ = http.Reply(HttpFixture.Json(stock));
+            _ = http.Reply(HttpFixture.Json(Stock));
             PressEnter(tree);
             var inventoryPage = tabs.SelectedPage!;
             var inventory = Find<KryptonListView>(inventoryPage, "purchaseResults");
@@ -103,7 +104,7 @@ public sealed class SalesWorkbenchTests
                 .Replace("\"Revision\":\"4\"", "\"Revision\":\"5\"")
                 .Replace("\"ReservedQuantity\":\"2.000000\"", "\"ReservedQuantity\":\"0.000000\"")
                 .Replace("\"ReleasedQuantity\":\"0.000000\"", "\"ReleasedQuantity\":\"2.000000\"")));
-            var refreshed = http.Reply(HttpFixture.Json(stock.Replace("2.000000", "0.000000")));
+            var refreshed = http.Reply(HttpFixture.Json(Stock.Replace("2.000000", "0.000000")));
             FirstFlowTests.WithDialog(() => close.PerformClick(), form => form.Text == T("SalesOrderEditor"), dialog =>
             {
                 dialog.DialogResult = DialogResult.Yes;
@@ -112,6 +113,70 @@ public sealed class SalesWorkbenchTests
             Assert.EndsWith("/Sales/SalesOrder/Close", (await written).Line);
             Assert.EndsWith("/Reports/WarehouseReport/List", (await refreshed).Line);
             await UntilAsync(() => inventory.Items.Count == 1 && inventory.Items[0].Text == "0,000000");
+        }, server: http.Address);
+    }
+
+    [Fact]
+    public void UncertainDeliveryRefreshesOpenInventoryAndInspectionUsesOriginalOperation()
+    {
+        using var http = new HttpFixture();
+        NativeSessionTests.Login(http, HttpFixture.Json(PurchasingDocumentTests.Context,
+            headers: "Set-Cookie: CSRF-TOKEN=user%2Ftoken; Path=/client\r\n"));
+        ShellTests.RunShellAsync(async (shell, root, tabs, button) =>
+        {
+            var tree = SignIn(shell, () => button("SessionTitle").PerformClick());
+            var sales = tree.Nodes.Cast<TreeNode>().Single(node => node.Text == T("SalesMenu"));
+            tree.SelectedNode = sales.Nodes.Cast<TreeNode>().Single(node => (string)node.Tag == "SalesDeliveryList");
+            using var json = JsonDocument.Parse(SalesDocumentTests.Delivery);
+            var entity = json.RootElement.GetProperty("Entity").GetRawText();
+            _ = http.Reply(HttpFixture.Json($$"""{"Entities":[{{entity}}],"TotalCount":1}"""));
+            PressEnter(tree);
+            var listing = tabs.SelectedPage!;
+            var rows = Find<KryptonListView>(listing, "purchaseResults");
+            await UntilAsync(() => rows.Enabled && rows.Items.Count == 1);
+            rows.Items[0].Selected = true;
+            _ = http.Reply(HttpFixture.Json(SalesDocumentTests.Delivery));
+            Find<KryptonButton>(listing, "PurchaseOpen").PerformClick();
+            var delivery = tabs.SelectedPage!;
+            var page = Assert.IsType<PageSession>(delivery.Tag);
+            var post = Find<KryptonButton>(delivery, "PurchaseActionPost");
+            await UntilAsync(() => post.Enabled);
+
+            tabs.SelectedPage = listing;
+            button("Close").PerformClick();
+            var purchasing = tree.Nodes.Cast<TreeNode>().Single(node => node.Text == T("PurchaseMenu"));
+            tree.SelectedNode = purchasing.Nodes.Cast<TreeNode>().Single(node => (string)node.Tag == "PurchaseInventory");
+            _ = http.Reply(HttpFixture.Json(Stock));
+            PressEnter(tree);
+            var inventory = Find<KryptonListView>(tabs.SelectedPage!, "purchaseResults");
+            await UntilAsync(() => inventory.Items.Count == 1);
+            Assert.Equal("2,000000", inventory.Items[0].Text);
+
+            tabs.SelectedPage = delivery;
+            var sent = http.Reply(HttpFixture.Json("{}"));
+            var uncertainStock = http.Reply(HttpFixture.Json(Stock.Replace("2.000000", "1.000000")));
+            FirstFlowTests.WithDialog(() => post.PerformClick(), form => form.Text == T("SalesDeliveryEditor"), dialog =>
+            {
+                dialog.DialogResult = DialogResult.Yes;
+                return Task.CompletedTask;
+            });
+            var original = await sent;
+            Assert.EndsWith("/Sales/SalesDelivery/Post", original.Line);
+            await UntilAsync(() => page.Blocked && inventory.Items.Count == 1 && inventory.Items[0].Text == "1,000000");
+            Assert.EndsWith("/Reports/WarehouseReport/List", (await uncertainStock).Line);
+            var inspect = Find<KryptonButton>(delivery, "purchaseInspect");
+            Assert.True(inspect.Enabled);
+
+            var inspected = http.Reply(HttpFixture.Json("""{"Outcome":"Committed"}"""));
+            var detail = http.Reply(HttpFixture.Json(SalesDocumentTests.ValuedDelivery.Replace("\"Revision\":\"3\"", "\"Revision\":\"4\"")));
+            var reconciledStock = http.Reply(HttpFixture.Json(Stock.Replace("2.000000", "0.000000")));
+            inspect.PerformClick();
+            var inspection = await inspected;
+            Assert.EndsWith("/Sales/SalesDelivery/InspectPost", inspection.Line);
+            Assert.Equal(original.Body, inspection.Body);
+            Assert.EndsWith("/Sales/SalesDelivery/Retrieve", (await detail).Line);
+            Assert.EndsWith("/Reports/WarehouseReport/List", (await reconciledStock).Line);
+            await UntilAsync(() => !page.Blocked && inventory.Items.Count == 1 && inventory.Items[0].Text == "0,000000");
         }, server: http.Address);
     }
 }

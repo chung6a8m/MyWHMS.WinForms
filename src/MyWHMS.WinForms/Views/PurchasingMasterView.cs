@@ -79,6 +79,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
             actions.Controls.Add(export, 1, 1);
             delete.Click += async (_, _) => await DeleteAsync();
             export.Click += async (_, _) => await ExportAsync();
+            list.LoadStateChanged += ProjectExport;
         }
         else
         {
@@ -112,6 +113,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
     public bool CanSave => editor.CanSave && !editor.Save.IsRunning;
     private bool CanSelectRecord => !transitioning && !editor.Save.IsRunning && editor.CanSelect;
     private bool CanDeleteSelection => !transitioning && editor.CanDelete && list.Selected?.Id == editor.Id;
+    private bool CanExport => !exporting && !list.IsLoading && editor.Definition.CanExport(editor.Context);
     internal Task NewRecordAsync() => editor.CanStart
         ? TransitionAsync(() => Task.FromResult(editor.BeginNew())) : Task.CompletedTask;
     public async Task<bool> TrySaveAsync()
@@ -132,13 +134,15 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
 
     private async Task ExportAsync()
     {
-        if (exporting || editor.Context is not { } context || !editor.Definition.CanExport(context)) return;
+        if (!CanExport || editor.Context is not { } context) return;
+        var filter = list.AppliedSearch;
         exporting = true;
+        list.SetFilterEnabled(false);
         exportFeedback = null;
         Project();
         try
         {
-            var file = await api.ExportAsync(context, editor.Definition, list.AppliedSearch, page.Lifetime);
+            var file = await api.ExportAsync(context, editor.Definition, filter, page.Lifetime);
             if (!CanFinishExport(context)) return;
             using var save = new SaveFileDialog
             {
@@ -178,12 +182,18 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         finally
         {
             exporting = false;
-            if (!IsDisposed) Project();
+            if (!IsDisposed)
+            {
+                list.SetFilterEnabled(true);
+                Project();
+            }
         }
     }
 
     private bool CanFinishExport(SessionContext context) =>
         !IsDisposed && ReferenceEquals(context, editor.Context) && editor.Definition.CanExport(context);
+
+    private void ProjectExport() => export.Enabled = CanExport;
 
     private async Task<LookupPage> LoadListAsync(string? search, int skip, System.Threading.CancellationToken token)
     {
@@ -409,7 +419,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
             if (editor.Definition.CustomerMaintenance)
             {
                 ProjectDelete();
-                export.Enabled = !exporting && editor.Definition.CanExport(editor.Context);
+                ProjectExport();
             }
         }
         finally { loadingFields = false; }

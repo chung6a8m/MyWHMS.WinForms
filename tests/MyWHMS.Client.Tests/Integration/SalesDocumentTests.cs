@@ -16,7 +16,7 @@ public sealed class SalesDocumentTests
     private const string OrderLineId = "9007199254740995";
     internal const string Order = """
         {"Entity":{"Id":"9007199254740993","Revision":"4","Number":"SO-01","State":2,"WarehouseId":2,
-        "WarehouseName":"Kho Hà Nội","CustomerId":17,"CustomerName":"Khách hàng","OrderDate":"2026-12-11"},
+        "WarehouseName":"Kho Hà Nội","CustomerId":17,"CustomerName":"Khách hàng","OrderDate":"2026-12-11","ConfirmedCurrency":"VND"},
         "Lines":[{"LineId":"9007199254740995","ProductId":9,"ProductName":"Cáp","UnitMeasureId":5,"UnitName":"Mét",
         "Quantity":"2.000000","UnitPrice":"12.345678","DeliveredQuantity":"1.000000","ReservedQuantity":"0.000000",
         "ReleasedQuantity":"1.000000","UnfulfilledQuantity":"1.000000"}],"HasOpenDeliveries":false}
@@ -26,6 +26,15 @@ public sealed class SalesDocumentTests
         "WarehouseName":"Kho Hà Nội","SalesOrderId":"9007199254740993","SalesOrderNumber":"SO-01","DocumentDate":"2026-12-11"},
         "Lines":[{"LineId":"1","SalesOrderLineId":"9007199254740995","ProductName":"Cáp","UnitMeasureId":5,
         "UnitName":"Mét","Quantity":"1.000000"}],"OrderOpen":true}
+        """;
+    internal static string ValuedDelivery => Delivery.Replace("\"State\":2", "\"State\":3")
+        .Replace("\"Quantity\":\"1.000000\"", "\"Quantity\":\"1.000000\",\"StockValue\":\"-10.000001\",\"UnitCost\":\"10.000001\"");
+
+    private static string UnconfirmedOrder(int state) => $$"""
+        {"Entity":{"Id":"9007199254740993","Revision":"4","Number":"SO-01","State":{{state}},"WarehouseId":2,
+        "CustomerId":17,"CustomerName":"Khách hàng","OrderDate":"2026-12-11"},
+        "Lines":[{"LineId":"9007199254740995","ProductId":9,"ProductName":"Cáp","UnitMeasureId":5,"UnitName":"Mét",
+        "Quantity":"2.000000","UnitPrice":"12.345678"}],"HasOpenDeliveries":false}
         """;
 
     [Fact]
@@ -43,8 +52,7 @@ public sealed class SalesDocumentTests
         line.Quantity = "2,000001";
         line.Price = "12,345678";
         var sent = fixture.Reply(HttpFixture.Json("""{"Id":"9007199254740993","Revision":"1","State":1}"""));
-        var read = fixture.Reply(HttpFixture.Json(Order.Replace("\"Revision\":\"4\"", "\"Revision\":\"1\"")
-            .Replace("\"State\":2", "\"State\":1")));
+        var read = fixture.Reply(HttpFixture.Json(UnconfirmedOrder(1).Replace("\"Revision\":\"4\"", "\"Revision\":\"1\"")));
         await editor.Save.ExecuteAsync(null);
         Assert.Equal(OrderId, editor.Id);
         Assert.Equal("Khách hàng", editor.PartyName);
@@ -57,6 +65,88 @@ public sealed class SalesDocumentTests
         Assert.False(payload.TryGetProperty("VendorId", out _));
         Assert.Equal("2026-12-11", payload.GetProperty("OrderDate").GetString());
         Assert.Equal("2.000001", payload.GetProperty("Lines")[0].GetProperty("Quantity").GetString());
+    }
+
+    [Theory]
+    [InlineData("ReservedQuantity", "null")]
+    [InlineData("ReservedQuantity", "\"garbled\"")]
+    [InlineData("ReservedQuantity", "\"-1.000000\"")]
+    [InlineData("DeliveredQuantity", "\"1.0000001\"")]
+    [InlineData("ReleasedQuantity", "null")]
+    [InlineData("UnfulfilledQuantity", "\"10000000000000.000000\"")]
+    public async Task InvalidAllocationPreservesLastValidOrderAndBlocksDeliverySource(string field, string invalid)
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await PurchasingDocumentTests.SignInAsync(fixture, session);
+        var api = new PurchasingDocuments(session);
+        var editor = new PurchaseEditor(PurchaseKind.SalesOrder, OrderId, context.Binding, session, api, CancellationToken.None);
+        var delivery = new PurchaseEditor(PurchaseKind.Delivery, null, context.Binding, session, api, CancellationToken.None);
+        var available = Order.Replace("\"ReservedQuantity\":\"0.000000\"", "\"ReservedQuantity\":\"1.000000\"")
+            .Replace("\"ReleasedQuantity\":\"1.000000\"", "\"ReleasedQuantity\":\"0.000000\"");
+        _ = fixture.Reply(HttpFixture.Json(available));
+        await editor.RefreshAsync(discardEdits: false);
+        var previous = editor.Snapshot!;
+        _ = fixture.Reply(HttpFixture.Json(available));
+        await delivery.SelectSourceAsync(previous.Entity!);
+        Assert.True(delivery.HasSourceLines);
+        var draft = Assert.IsType<PurchaseDraftLine>(delivery.AddLine());
+        Assert.True(delivery.SelectLineSource(draft, OrderLineId));
+
+        using var json = JsonDocument.Parse(available);
+        var fact = json.RootElement.GetProperty("Lines")[0].GetProperty(field).GetRawText();
+        string invalidDetail = available.Replace($"\"{field}\":{fact}", $"\"{field}\":{invalid}");
+        _ = fixture.Reply(HttpFixture.Json(invalidDetail));
+        await editor.RefreshAsync(discardEdits: false);
+        Assert.Equal(BackendFailure.Protocol, editor.Error);
+        Assert.Same(previous, editor.Snapshot);
+        _ = fixture.Reply(HttpFixture.Json(invalidDetail));
+        await delivery.RefreshAsync(discardEdits: false, sourceOnly: true);
+        Assert.Equal(BackendFailure.Protocol, delivery.Error);
+        Assert.False(delivery.SourceReady);
+        Assert.Same(draft, Assert.Single(delivery.Lines));
+
+        _ = fixture.Reply(HttpFixture.Json(Order));
+        await delivery.RefreshAsync(discardEdits: false, sourceOnly: true);
+        Assert.Null(delivery.Error);
+        Assert.True(delivery.SourceReady);
+        Assert.False(delivery.HasSourceLines);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task UnconfirmedOrderDoesNotRequireAllocationFacts(int state)
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await PurchasingDocumentTests.SignInAsync(fixture, session);
+        _ = fixture.Reply(HttpFixture.Json(UnconfirmedOrder(state)));
+        var detail = await new PurchasingDocuments(session).RetrieveAsync(context, PurchaseKind.SalesOrder, OrderId, CancellationToken.None);
+        Assert.Equal(state, detail.Entity!.State);
+        Assert.Null(Assert.Single(detail.Lines!).ReservedQuantity);
+    }
+
+    [Theory]
+    [InlineData(3, "StockValue", "null")]
+    [InlineData(5, "UnitCost", "\"-10.000001\"")]
+    [InlineData(5, "StockValue", "\"10.000001\"")]
+    public async Task PostedAndReversedDeliveriesRequireOriginalIssueValuation(int state, string field, string invalid)
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await PurchasingDocumentTests.SignInAsync(fixture, session);
+        var api = new PurchasingDocuments(session);
+        string valued = ValuedDelivery.Replace("\"State\":3", $"\"State\":{state}");
+        _ = fixture.Reply(HttpFixture.Json(valued));
+        var detail = await api.RetrieveAsync(context, PurchaseKind.Delivery, DeliveryId, CancellationToken.None);
+        Assert.Equal("-10.000001", Assert.Single(detail.Lines!).StockValue);
+        using var json = JsonDocument.Parse(valued);
+        var fact = json.RootElement.GetProperty("Lines")[0].GetProperty(field).GetRawText();
+        _ = fixture.Reply(HttpFixture.Json(valued.Replace($"\"{field}\":{fact}", $"\"{field}\":{invalid}")));
+        var error = await Assert.ThrowsAsync<BackendException>(() =>
+            api.RetrieveAsync(context, PurchaseKind.Delivery, DeliveryId, CancellationToken.None));
+        Assert.Equal(BackendFailure.Protocol, error.Failure);
     }
 
     [Fact]
@@ -89,7 +179,7 @@ public sealed class SalesDocumentTests
         var context = await PurchasingDocumentTests.SignInAsync(fixture, session);
         var api = new PurchasingDocuments(session);
         var editor = new PurchaseEditor(kind, DeliveryId, context.Binding, session, api, CancellationToken.None);
-        _ = fixture.Reply(HttpFixture.Json(Delivery.Replace("\"State\":2", "\"State\":3")));
+        _ = fixture.Reply(HttpFixture.Json(ValuedDelivery));
         await editor.RefreshAsync(discardEdits: false);
 
         var sent = fixture.Reply(HttpFixture.Json("{}"));
@@ -108,8 +198,8 @@ public sealed class SalesDocumentTests
         var retried = fixture.Reply(HttpFixture.Json($$"""
             {"Id":"9007199254740994","Revision":"4","State":5,"OperationId":"{{operation:D}}","Replayed":false}
             """));
-        _ = fixture.Reply(HttpFixture.Json(Delivery.Replace("\"Revision\":\"3\"", "\"Revision\":\"4\"")
-            .Replace("\"State\":2", "\"State\":5")));
+        _ = fixture.Reply(HttpFixture.Json(ValuedDelivery.Replace("\"Revision\":\"3\"", "\"Revision\":\"4\"")
+            .Replace("\"State\":3", "\"State\":5")));
         await editor.Retry.ExecuteAsync(null);
         Assert.False(editor.BlocksClose);
         Assert.Equal(5, editor.Snapshot!.Entity!.State);

@@ -38,20 +38,31 @@ public sealed class CustomerMasterWorkbenchTests
             await UntilAsync(() => list.Items.Count == 1);
             var search = Find<KryptonTextBox>(page, "masterSearch");
             search.Text = "Nhóm thử";
-            var filtered = http.Reply(HttpFixture.Json("""{"Entities":[{"Id":42,"Name":"Nhóm thử"}],"TotalCount":1}"""));
+            var holdSearch = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var filtered = http.Reply(HttpFixture.Json("""{"Entities":[{"Id":42,"Name":"Nhóm thử"}],"TotalCount":1}"""),
+                holdSearch.Task);
             PressEnter(search);
             await filtered;
+            try { Assert.False(export.Enabled); }
+            finally { holdSearch.TrySetResult(true); }
             await UntilAsync(() => list.Items.Count == 1 && list.Items[0].Text == "Nhóm thử");
             search.Text = "chưa áp dụng";
-            var excel = http.Reply(HttpFixture.Json("{}"));
+            var holdExport = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var excel = http.Reply(HttpFixture.Json("{}"), holdExport.Task);
             export.PerformClick();
             var exportRequest = await excel;
-            Assert.EndsWith("/MasterData/CustomerGroup/ListExcel", exportRequest.Line);
-            using (var json = JsonDocument.Parse(exportRequest.Body))
+            try
             {
+                Assert.EndsWith("/MasterData/CustomerGroup/ListExcel", exportRequest.Line);
+                using var json = JsonDocument.Parse(exportRequest.Body);
                 Assert.Equal("Nhóm thử", json.RootElement.GetProperty("ContainsText").GetString());
                 Assert.Equal(0, json.RootElement.GetProperty("Take").GetInt32());
+                PressEnter(search);
+                Assert.False(search.Enabled);
+                Assert.Equal("Nhóm thử", Assert.Single(list.Items.Cast<ListViewItem>()).Text);
             }
+            finally { holdExport.TrySetResult(true); }
+            await UntilAsync(() => search.Enabled && export.Enabled);
             _ = http.Reply(HttpFixture.Json("""{"Entity":{"Id":42,"Name":"Nhóm thử"}}"""));
             list.Items[0].Selected = true;
             await UntilAsync(() => delete.Enabled);
