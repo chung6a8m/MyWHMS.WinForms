@@ -47,6 +47,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-05 plan](superpowers/plans/2026-12-11-wf-05-first-flow.md) and [closeout](acceptance/evidence/WF-05.md#closeout--2026-12-11-asiabangkok) | Candidate impact, accepted native HTTP/STA and staged qualification, review fixes, exact PR/main evidence and remaining gate limits. |
 | [WF-07 impact and evidence](acceptance/evidence/WF-07.md) and [closeout](acceptance/evidence/WF-07.md#closeout--2026-12-11-asiabangkok) | Accepted customer masters, filtered Excel, orders, reservations, delivery, operation recovery, review closure and exact evidence identities. |
 | [WF-08 plan](superpowers/plans/2026-12-11-wf-08-warehouse-workflows.md) and [closeout](acceptance/evidence/WF-08.md#closeout--2026-12-11-asiabangkok) | Accepted warehouse transfers, counts, adjustments and returns with native scope and operation recovery; review closure and exact evidence identities. |
+| [WF-09 coverage and evidence](acceptance/evidence/WF-09.md) | Reporting/output, settings, administration and support scope, local receipts and outstanding contract and platform qualification. |
 | [WF-00 laptop procedure](acceptance/WF-00-LAPTOP.md) | Windows 10/11 startup, Designer and representative DPI observations. |
 | [Dependency notices](references/DEPENDENCY_NOTICES.md) | Resolved package licenses and attribution. |
 | [WF-00 implementation plan](superpowers/plans/2026-12-10-wf-00-foundation.md) | First executable foundation tasks and validation interface. |
