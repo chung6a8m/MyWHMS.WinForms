@@ -31,6 +31,7 @@ public sealed class ClientBootstrapper : IDisposable
             registrations.AddSingleton<IPurchasingReads, PurchasingReads>();
             registrations.AddSingleton<IPurchasingMasterApi, PurchasingMasterApi>();
             registrations.AddSingleton<IPurchasingDocuments, PurchasingDocuments>();
+            registrations.AddSingleton<IWarehouseDocuments, WarehouseDocuments>();
             registrations.AddSingleton<DocumentCatalog>();
             registrations.AddSingleton(new MasterCatalog(ShellText.T("Warehouse1"), ShellText.T("Warehouse2"), ShellText.T("Warehouse3")));
             registrations.AddScoped<PageContent>();

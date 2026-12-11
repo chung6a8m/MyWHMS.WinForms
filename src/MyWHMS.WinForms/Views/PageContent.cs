@@ -9,18 +9,21 @@ namespace MyWHMS.WinForms.Views;
 
 // One scoped owner per page, including its control tree and subscriptions.
 internal sealed class PageContent(DocumentCatalog documents, MasterCatalog masters, IClientSession clientSession,
-    IPurchasingMasterApi masterApi, IPurchasingDocuments purchasingDocuments, IPurchasingReads purchasingReads) : IDisposable
+    IPurchasingMasterApi masterApi, IPurchasingDocuments purchasingDocuments, IPurchasingReads purchasingReads,
+    IWarehouseDocuments warehouseDocuments) : IDisposable
 {
     internal KryptonPage Tab { get; } = new();
     internal AppUserControl View { get; private set; } = null!;
     private EventHandler? changed;
     private Action<PurchaseKind>? purchaseChanged;
     private Action<PurchaseKind, string>? orderChanged;
+    private Action<WarehouseKind, bool>? warehouseChanged;
     private string caption = "";
 
     internal void Initialize(PageSession session, string caption, Action<int> open, Func<bool> canLeave, Action save, EventHandler notify,
         Action<PurchaseKind, string?, string?> openPurchase, Action<PurchaseKind> purchaseChanged,
-        Action<PurchaseKind, string> orderChanged, string? sourceOrderHint)
+        Action<PurchaseKind, string> orderChanged, string? sourceOrderHint,
+        Action<WarehouseKind, string?> openWarehouse, Action<WarehouseKind, bool> warehouseChanged)
     {
         this.caption = caption;
         Tab.UniqueName = session.Key.ToString("N");
@@ -40,6 +43,10 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             _ when session.Owner is { } editorOwner && DocumentKind(session.Kind, "Editor") is { } editorKind =>
                 new PurchaseEditorView(session, editorKind, editorOwner, clientSession, purchasingDocuments, masterApi,
                     purchasingReads, sourceOrderHint),
+            _ when session.Owner is { } warehouseListOwner && WarehousePageKind(session.Kind, "List") is { } warehouseList =>
+                new WarehouseBrowseView(warehouseList, warehouseListOwner, clientSession, warehouseDocuments, session.Lifetime),
+            _ when session.Owner is { } warehouseEditorOwner && WarehousePageKind(session.Kind, "Editor") is { } warehouseEditor =>
+                new WarehouseEditorView(session, warehouseEditor, warehouseEditorOwner, clientSession, warehouseDocuments, purchasingReads),
             _ when session.Owner is { } owner => new PurchasingMasterView(session,
                 MasterDefinitions.All.First(definition => definition.Key == session.Kind), owner, clientSession, masterApi),
             _ => throw new ArgumentOutOfRangeException(nameof(session), session.Kind, "Unknown page kind.")
@@ -72,7 +79,25 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             this.orderChanged = orderChanged;
             purchase.OpenCanonical += id => openPurchase(purchase.Kind, id, null);
         }
+        if (View is WarehouseBrowseView warehouseBrowse)
+            warehouseBrowse.OpenDocument += id => openWarehouse(warehouseBrowse.Kind, id);
+        if (View is WarehouseEditorView warehouse)
+        {
+            session.AsyncEditor = warehouse;
+            changed = notify;
+            warehouse.Changed += changed;
+            warehouse.ServerChanged += warehouseChanged;
+            this.warehouseChanged = warehouseChanged;
+            warehouse.OpenCanonical += id => openWarehouse(warehouse.Kind, id);
+        }
         Tab.Controls.Add(View);
+    }
+
+    internal static WarehouseKind? WarehousePageKind(string page, string suffix)
+    {
+        foreach (var kind in WarehouseWorkflow.Kinds)
+            if (page == kind + suffix) return kind;
+        return null;
     }
 
     internal static string DocumentPage(PurchaseKind kind, string suffix) => (kind switch
@@ -102,6 +127,11 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
                 purchase.DocumentId != null ? T(session.Kind) : caption;
             if (session.LinkedPurchaseId != null) Tab.Text += " · " + T("PurchaseLinkedTab");
         }
+        if (View is WarehouseEditorView warehouse)
+        {
+            Tab.Text = warehouse.DocumentNumber ?? (warehouse.DocumentId == null ? caption : T(session.Kind));
+            if (session.LinkedPurchaseId != null) Tab.Text += " · " + T("PurchaseLinkedTab");
+        }
         Tab.Text = Tab.Text.TrimEnd(' ', '*') + (session.IsDirty ? " *" : "");
         if (View is DocumentView document) document.SaveButton.Enabled = session.CanSave;
         if (View is MasterView master) master.SaveButton.Enabled = session.CanSave;
@@ -116,6 +146,11 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             purchase.Changed -= changed;
             purchase.ServerChanged -= purchaseChanged;
             purchase.OrderChanged -= orderChanged;
+        }
+        if (View is WarehouseEditorView warehouse)
+        {
+            warehouse.Changed -= changed;
+            warehouse.ServerChanged -= warehouseChanged;
         }
         Tab.Tag = null;
         Tab.Dispose();
