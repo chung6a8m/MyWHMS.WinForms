@@ -179,6 +179,8 @@ internal sealed class ShellForm : AppForm
             .Where(kind => PurchasingDocuments.Allows(context, kind, "List"))
             .Select(kind => PageContent.DocumentPage(kind, "List")).ToArray(),
             MasterDefinitions.Sales.Where(definition => definition.CanList(context)).Select(definition => definition.Key).ToArray());
+        navigation?.SetWarehousePages(WarehouseWorkflow.Kinds.Where(kind => WarehouseDocuments.Allows(context, kind, "List"))
+            .Select(kind => kind + "List").ToArray());
         if (!session.HasAccount)
         {
             foreach (var page in workspace.Pages.Where(p => p.Owner != null && !p.IsDirty && !p.Blocked).ToArray())
@@ -240,6 +242,11 @@ internal sealed class ShellForm : AppForm
                 PurchasingReads.CanReadInventory(context);
             if (permitted) ShowPage(workspace.OpenPurchasing(key, context.Binding, null, singleton: true), T(key));
         }
+        else if (PageContent.WarehousePageKind(key, "List") is { } warehouseKind)
+        {
+            if (session.Context is { } context && WarehouseDocuments.Allows(context, warehouseKind, "List"))
+                ShowPage(workspace.OpenPurchasing(key, context.Binding, null, singleton: true), T(key));
+        }
         else if (MasterDefinitions.All.FirstOrDefault(definition => definition.Key == key) is { } master)
         {
             var context = session.Context;
@@ -270,9 +277,38 @@ internal sealed class ShellForm : AppForm
     private async void PurchaseChanged(PurchaseKind kind)
     {
         if (disposing) return;
+        if (kind is PurchaseKind.Receipt or PurchaseKind.Delivery) InvalidateReturnSources();
         var lists = pages.Values.Select(entry => entry.Content.View).OfType<PurchaseBrowseView>()
             .Where(list => list.Kind == kind || list.Kind == null && kind != PurchaseKind.Order).ToArray();
         await Task.WhenAll(lists.Select(list => list.RefreshAsync()));
+    }
+
+    private void OpenWarehouse(WarehouseKind kind, string? id)
+    {
+        if (session.Context is not { } context || !WarehouseDocuments.Allows(context, kind, "Retrieve") ||
+            id == null && !WarehouseBrowseView.CanCreate(context, kind)) return;
+        string key = kind + "Editor";
+        var page = workspace.OpenPurchasing(key, context.Binding, id, singleton: false);
+        ShowPage(page, id == null ? T("PurchaseDraftTab", T(key), ++draftNumber) : T(key));
+    }
+
+    private async void WarehouseChanged(WarehouseKind kind, bool stock)
+    {
+        if (disposing) return;
+        if (kind == WarehouseKind.CommercialReturn && stock) InvalidateReturnSources();
+        var views = pages.Values.Select(entry => entry.Content.View).ToArray();
+        var refreshes = views.OfType<WarehouseBrowseView>().Where(list => list.Kind == kind)
+            .Select(list => list.RefreshAsync());
+        if (stock)
+            refreshes = refreshes.Concat(views.OfType<PurchaseBrowseView>().Where(list => list.Kind == null)
+                .Select(list => list.RefreshAsync()));
+        await Task.WhenAll(refreshes);
+    }
+
+    private void InvalidateReturnSources()
+    {
+        foreach (var editor in pages.Values.Select(entry => entry.Content.View).OfType<WarehouseEditorView>().ToArray())
+            editor.InvalidateSource();
     }
 
     private void PurchaseOrderChanged(PageSession origin, PurchaseKind kind, string orderId)
@@ -294,7 +330,8 @@ internal sealed class ShellForm : AppForm
                 var content = scope.ServiceProvider.GetRequiredService<PageContent>();
                 content.Initialize(page, caption, id => OpenDocument(id), () => Resolve(new[] { page }),
                     SaveActive, (_, _) => Changed(page), OpenPurchase, PurchaseChanged,
-                    (kind, orderId) => PurchaseOrderChanged(page, kind, orderId), sourceOrderHint);
+                    (kind, orderId) => PurchaseOrderChanged(page, kind, orderId), sourceOrderHint,
+                    OpenWarehouse, WarehouseChanged);
                 entry = (scope, content);
                 pages.Add(page, entry);
                 content.RefreshState(page);
@@ -309,6 +346,7 @@ internal sealed class ShellForm : AppForm
             }
         }
         if (entry.Content.View is PurchaseEditorView purchasing) purchasing.ProjectPurchaseLink();
+        if (entry.Content.View is WarehouseEditorView warehouse) warehouse.ProjectLink();
         tabs.SelectedPage = entry.Content.Tab;
         UpdateCommands();
     }
@@ -321,6 +359,12 @@ internal sealed class ShellForm : AppForm
         {
             workspace.PromotePurchase(page, purchaseId);
             purchasing.ProjectPurchaseLink();
+        }
+        if (entry.Content.View is WarehouseEditorView warehouse && page.PurchaseId == null &&
+            page.LinkedPurchaseId == null && warehouse.DocumentId is { } warehouseId)
+        {
+            workspace.PromotePurchase(page, warehouseId);
+            warehouse.ProjectLink();
         }
         if (entry.Content.View is DocumentView document && document.DocumentId is int id && !document.IsDirty)
         {
@@ -360,6 +404,8 @@ internal sealed class ShellForm : AppForm
             case PurchasingMasterView master: await master.NewRecordAsync(); break;
             case PurchaseBrowseView browse: browse.RequestNew(); break;
             case PurchaseEditorView purchase: OpenPurchase(purchase.Kind, null); break;
+            case WarehouseBrowseView browse: browse.RequestNew(); break;
+            case WarehouseEditorView warehouse: OpenWarehouse(warehouse.Kind, null); break;
             default: Open("New"); break;
         }
     }

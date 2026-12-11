@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WarehouseMenu" xml:space="preserve"><value>Nghiệp vụ kho</value></data>
+  <data name="WarehouseTransferList" xml:space="preserve"><value>Chuyển kho</value></data>
+  <data name="WarehouseTransferEditor" xml:space="preserve"><value>Phiếu chuyển kho</value></data>
+  <data name="StockCountList" xml:space="preserve"><value>Kiểm kê</value></data>
+  <data name="StockCountEditor" xml:space="preserve"><value>Phiếu kiểm kê</value></data>
+  <data name="StockAdjustmentList" xml:space="preserve"><value>Điều chỉnh và hủy hàng</value></data>
+  <data name="StockAdjustmentEditor" xml:space="preserve"><value>Phiếu điều chỉnh kho</value></data>
+  <data name="CommercialReturnList" xml:space="preserve"><value>Trả hàng</value></data>
+  <data name="CommercialReturnEditor" xml:space="preserve"><value>Phiếu trả hàng</value></data>
+  <data name="WarehouseKind" xml:space="preserve"><value>Loại chứng từ</value></data>
+  <data name="WarehousePositive" xml:space="preserve"><value>Điều chỉnh tăng</value></data>
+  <data name="WarehouseNegative" xml:space="preserve"><value>Điều chỉnh giảm</value></data>
+  <data name="WarehouseScrap" xml:space="preserve"><value>Hủy hàng</value></data>
+  <data name="WarehousePurchaseReturn" xml:space="preserve"><value>Trả hàng mua</value></data>
+  <data name="WarehouseSalesReturn" xml:space="preserve"><value>Nhận hàng bán trả lại</value></data>
+  <data name="WarehouseSourceWarehouse" xml:space="preserve"><value>Kho đi</value></data>
+  <data name="WarehouseDestinationWarehouse" xml:space="preserve"><value>Kho đến</value></data>
+  <data name="WarehouseScrapWarehouse" xml:space="preserve"><value>Kho hủy hàng</value></data>
+  <data name="WarehouseReason" xml:space="preserve"><value>Lý do</value></data>
+  <data name="WarehouseChooseSource" xml:space="preserve"><value>Chọn chứng từ nguồn</value></data>
+  <data name="WarehouseListCount" xml:space="preserve"><value>Hiển thị {0}–{1} trong {2} chứng từ</value></data>
+  <data name="WarehouseOpenCanonical" xml:space="preserve"><value>Mở tab chứng từ chính</value></data>
+  <data name="WarehouseInvalidHeader" xml:space="preserve"><value>Kiểm tra ngày, kho, lý do và thêm ít nhất một dòng.</value></data>
+  <data name="WarehouseInvalidLine" xml:space="preserve"><value>Kiểm tra hàng hóa, đơn vị tính, kho, số lượng và đơn giá trên từng dòng.</value></data>
+  <data name="WarehouseResolveAdjustmentCell" xml:space="preserve"><value>Hãy xác nhận giá trị trong ô đang nhập hoặc nhấn Esc để hủy, rồi chọn lại loại chứng từ.</value></data>
+  <data name="WarehouseInspectUnknown" xml:space="preserve"><value>Máy chủ chưa xác định kết quả. Có thể gửi lại chính xác yêu cầu ban đầu.</value></data>
+  <data name="WarehouseInspectCommitted" xml:space="preserve"><value>Máy chủ xác nhận thao tác ban đầu đã được ghi nhận.</value></data>
+  <data name="WarehouseInspectConflicted" xml:space="preserve"><value>Yêu cầu ban đầu xung đột với trạng thái hiện tại.</value></data>
+  <data name="WarehouseCurrentLoaded" xml:space="preserve"><value>Đã nạp phiên bản hiện tại từ máy chủ.</value></data>
+  <data name="WarehouseCompare" xml:space="preserve"><value>Phiên bản hiện tại là {0}. Xem dữ liệu bên dưới trước khi nạp phiên bản này. Máy chủ chưa xác nhận yêu cầu ban đầu.</value></data>
+  <data name="WarehouseReplaceSource" xml:space="preserve"><value>Đổi chứng từ nguồn sẽ bỏ các dòng trả đang nhập. Tiếp tục?</value></data>
+  <data name="WarehouseSourceStale" xml:space="preserve"><value>Hãy tải lại để kiểm tra dòng nguồn và lượng còn được trả.</value></data>
+  <data name="WarehouseConfirmRetry" xml:space="preserve"><value>Gửi lại yêu cầu ban đầu với cùng mã thao tác và phiên bản?</value></data>
+  <data name="WarehouseReversalReason" xml:space="preserve"><value>Nhập lý do đảo giao dịch.</value></data>
+  <data name="WarehouseReceiptDateOptional" xml:space="preserve"><value>Ngày nhận (ngày/tháng/năm). Để trống để dùng ngày nghiệp vụ của máy chủ.</value></data>
+  <data name="WarehouseReceiptDate" xml:space="preserve"><value>Ngày nhận {0}</value></data>
+  <data name="WarehouseApplyAction" xml:space="preserve"><value>Thực hiện</value></data>
+  <data name="WarehouseNoVariance" xml:space="preserve"><value>Đã ghi sổ, không có chênh lệch</value></data>
+  <data name="WarehouseActionDispatch" xml:space="preserve"><value>Xuất chuyển kho</value></data>
+  <data name="WarehouseActionReceive" xml:space="preserve"><value>Nhận chuyển kho</value></data>
+  <data name="WarehouseActionReverseReceipt" xml:space="preserve"><value>Đảo nhận chuyển kho</value></data>
+  <data name="WarehouseActionReverseDispatch" xml:space="preserve"><value>Đảo xuất chuyển kho</value></data>
+  <data name="WarehouseTransferState1" xml:space="preserve"><value>Nháp</value></data>
+  <data name="WarehouseTransferState2" xml:space="preserve"><value>Đã xác nhận</value></data>
+  <data name="WarehouseTransferState3" xml:space="preserve"><value>Đang vận chuyển</value></data>
+  <data name="WarehouseTransferState4" xml:space="preserve"><value>Đã nhận</value></data>
+  <data name="WarehouseTransferState5" xml:space="preserve"><value>Đã hủy</value></data>
+  <data name="WarehouseTransferState6" xml:space="preserve"><value>Đã đảo xuất</value></data>
+  <data name="WarehouseState1" xml:space="preserve"><value>Nháp</value></data>
+  <data name="WarehouseState2" xml:space="preserve"><value>Đã xác nhận</value></data>
+  <data name="WarehouseState3" xml:space="preserve"><value>Đã ghi sổ</value></data>
+  <data name="WarehouseState4" xml:space="preserve"><value>Đã hủy</value></data>
+  <data name="WarehouseState5" xml:space="preserve"><value>Đã đảo</value></data>
+  <data name="WarehouseCountedQuantity" xml:space="preserve"><value>Lượng kiểm đếm</value></data>
+  <data name="WarehouseCost" xml:space="preserve"><value>Giá vốn đơn vị cơ sở</value></data>
+  <data name="WarehouseRemaining" xml:space="preserve"><value>Lượng còn được trả</value></data>
+  <data name="WarehouseFactBaseQuantity" xml:space="preserve"><value>Lượng theo đơn vị cơ sở</value></data>
+  <data name="WarehouseFactFactor" xml:space="preserve"><value>Hệ số quy đổi</value></data>
+  <data name="WarehouseFactDispatchedQuantity" xml:space="preserve"><value>Lượng đã xuất</value></data>
+  <data name="WarehouseFactDispatchedValue" xml:space="preserve"><value>Giá trị đã xuất</value></data>
+  <data name="WarehouseFactTransitQuantity" xml:space="preserve"><value>Lượng đang chuyển</value></data>
+  <data name="WarehouseFactTransitValue" xml:space="preserve"><value>Giá trị đang chuyển</value></data>
+  <data name="WarehouseFactReceivedQuantity" xml:space="preserve"><value>Lượng đã nhận</value></data>
+  <data name="WarehouseFactReceivedValue" xml:space="preserve"><value>Giá trị đã nhận</value></data>
+  <data name="WarehouseFactSystemQuantity" xml:space="preserve"><value>Lượng sổ sách</value></data>
+  <data name="WarehouseFactSystemValue" xml:space="preserve"><value>Giá trị sổ sách</value></data>
+  <data name="WarehouseFactVarianceQuantity" xml:space="preserve"><value>Lượng chênh lệch</value></data>
+  <data name="WarehouseFactAcquisitionAmount" xml:space="preserve"><value>Giá trị nhập</value></data>
+  <data name="WarehouseFactPostedQuantity" xml:space="preserve"><value>Lượng ghi sổ</value></data>
+  <data name="WarehouseFactPostedValue" xml:space="preserve"><value>Giá trị ghi sổ</value></data>
+  <data name="WarehouseFactReversedQuantity" xml:space="preserve"><value>Lượng đã đảo</value></data>
+  <data name="WarehouseFactReversedValue" xml:space="preserve"><value>Giá trị đã đảo</value></data>
+  <data name="WarehouseFactSettlementValue" xml:space="preserve"><value>Giá trị tất toán</value></data>
+  <data name="WarehouseFactValueDelta" xml:space="preserve"><value>Biến động giá trị</value></data>
+  <data name="WarehouseRefresh" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="WarehouseReturnSource" xml:space="preserve"><value>Chứng từ nguồn</value></data>
+  <data name="WarehouseSourceLine" xml:space="preserve"><value>Dòng chứng từ nguồn</value></data>
+  <data name="PurchaseErrorStockCountSnapshotStale" xml:space="preserve"><value>Tồn kho đã thay đổi sau khi xác nhận. Hủy phiếu này và lập phiếu kiểm kê mới.</value></data>
+  <data name="PurchaseErrorInvalidSource" xml:space="preserve"><value>Phiếu nhập hoặc phiếu giao nguồn không còn khả dụng cho phiếu trả này.</value></data>
+  <data name="PurchaseErrorInvalidLine" xml:space="preserve"><value>Chọn dòng thuộc chứng từ nguồn và dùng đơn vị gốc hoặc đơn vị cơ sở.</value></data>
+  <data name="PurchaseErrorInvalidInventoryReturn" xml:space="preserve"><value>Không thể trả theo số lượng hoặc giá trị còn lại của chứng từ nguồn.</value></data>
+  <data name="PurchaseErrorInventoryDocumentDependencyUnavailable" xml:space="preserve"><value>Thao tác cần chứng từ nguồn đã ghi sổ và còn hiệu lực.</value></data>
+  <data name="PurchaseErrorInventoryReversalHasDependents" xml:space="preserve"><value>Hãy đảo chứng từ phụ thuộc còn hiệu lực trước khi đảo chứng từ này.</value></data>
+</root>

@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 
 namespace MyWHMS.WinForms.Integration;
 
-internal enum LookupKind { Warehouse, Vendor, Product, UnitMeasure }
+internal enum LookupKind { Warehouse, Vendor, Product, UnitMeasure, PhysicalProduct }
 internal enum InventoryInquiry { Stock, Movements, Transactions }
 
 internal interface IPurchasingReads
@@ -36,26 +36,28 @@ internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
         {
             LookupKind.Warehouse => ("Warehouse", Array.Empty<string>()),
             LookupKind.Vendor => ("Vendor", new[] { "Number" }),
-            LookupKind.Product => ("Product", new[] { "Number", "BaseUnitMeasureId" }),
+            LookupKind.Product or LookupKind.PhysicalProduct => ("Product", new[] { "Number", "BaseUnitMeasureId" }),
             LookupKind.UnitMeasure => ("UnitMeasure", Array.Empty<string>()),
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
         string path = "Services/MasterData/" + route + "/List";
-        var request = new
+        var request = new Dictionary<string, object?>
         {
-            ContainsText = search,
-            Skip = skip,
-            Take = take,
-            ColumnSelection = 5,
-            IncludeColumns = include,
-            ExcludeTotalCount = false,
-            Sort = new[] { "Name", "Id" }
+            ["ContainsText"] = search,
+            ["Skip"] = skip,
+            ["Take"] = take,
+            ["ColumnSelection"] = 5,
+            ["IncludeColumns"] = include,
+            ["ExcludeTotalCount"] = false,
+            ["Sort"] = new[] { "Name", "Id" }
         };
+        if (kind == LookupKind.PhysicalProduct) request["EqualityFilter"] = new { Physical = true };
         var result = await session.ReadAsync(context, (client, account) =>
             client.JsonAsync<LookupResponse>(path, account, request,
                 page => page.TotalCount is >= 0 && page.Entities != null && page.Entities.Length <= take &&
                     page.Entities.All(e => e != null && e.Id > 0 && !string.IsNullOrWhiteSpace(e.Name) &&
-                        (kind != LookupKind.Product || e.BaseUnitMeasureId is > 0)), token)).ConfigureAwait(false);
+                        (kind is not (LookupKind.Product or LookupKind.PhysicalProduct) || e.BaseUnitMeasureId is > 0)), token))
+            .ConfigureAwait(false);
         return new LookupPage(Array.AsReadOnly(result.Entities!), result.TotalCount!.Value);
     }
 

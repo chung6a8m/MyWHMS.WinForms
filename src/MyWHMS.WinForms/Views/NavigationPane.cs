@@ -20,10 +20,12 @@ internal sealed class NavigationPane : IDisposable
     private TreeNode? masterRoot;
     private TreeNode? purchasingRoot;
     private TreeNode? salesRoot;
+    private TreeNode? warehouseRoot;
     private string[] masterKeys = Array.Empty<string>();
     private string[] purchasingKeys = Array.Empty<string>();
     private string[] salesKeys = Array.Empty<string>();
     private string[] salesMasterKeys = Array.Empty<string>();
+    private string[] warehouseKeys = Array.Empty<string>();
 
     internal NavigationPane(Form owner, Control host, Action<string> open)
     {
@@ -53,6 +55,8 @@ internal sealed class NavigationPane : IDisposable
         PopulateDocuments(purchasingRoot, purchasingKeys);
         salesRoot = tree.Nodes.Add(T("SalesMenu"));
         PopulateSales();
+        warehouseRoot = tree.Nodes.Add(T("WarehouseMenu"));
+        PopulateDocuments(warehouseRoot, warehouseKeys);
         tree.NodeMouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left && e.Node.Tag is string key) open(key);
@@ -110,6 +114,13 @@ internal sealed class NavigationPane : IDisposable
         salesKeys = keys;
         salesMasterKeys = masterKeys;
         PopulateSales();
+    }
+
+    internal void SetWarehousePages(string[] keys)
+    {
+        if (keys.SequenceEqual(warehouseKeys)) return;
+        warehouseKeys = keys;
+        PopulateDocuments(warehouseRoot, warehouseKeys);
     }
 
     private void PopulateSales()

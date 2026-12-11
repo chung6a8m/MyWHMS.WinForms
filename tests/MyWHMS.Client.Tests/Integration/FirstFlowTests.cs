@@ -198,6 +198,9 @@ public sealed partial class FirstFlowTests
         internal readonly string Date = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         internal string WarehouseName => Marker + " kho";
         internal Uri Endpoint { get; }
+        internal SessionContext Context => context;
+        internal IClientSession ClientSession => session;
+        internal WarehouseDocuments WarehouseApi => new(session);
         internal int Warehouse { get; private set; }
         internal int Vendor { get; private set; }
         internal int Product { get; private set; }
@@ -273,9 +276,9 @@ public sealed partial class FirstFlowTests
             return (username, password, user.EntityId, role.EntityId);
         }
 
-        internal async Task<int> GrantAsync(int userId) =>
+        internal async Task<int> GrantAsync(int userId, int? warehouse = null) =>
             (await Admin(Grants + "Create",
-                new { Entity = new { UserId = userId, WarehouseId = Warehouse, AllWarehouses = false } })).EntityId;
+                new { Entity = new { UserId = userId, WarehouseId = warehouse ?? Warehouse, AllWarehouses = false } })).EntityId;
 
         internal Task RevokeAsync(int grantId) => Admin(Grants + "Delete", new { EntityId = grantId });
 
