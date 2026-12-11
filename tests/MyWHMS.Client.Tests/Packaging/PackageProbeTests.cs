@@ -15,6 +15,11 @@ namespace MyWHMS.Client.Tests.Packaging;
 [Trait("Suite", "PackageProbe")]
 public sealed class PackageProbeTests
 {
+    private const string InvalidArguments =
+        "Tham số khởi động không hợp lệ. Dùng: MyWHMS.WinForms.exe --probe-output <đường-dẫn-tệp>.";
+    private const string ProbeFailure =
+        "Không thể hoàn tất kiểm tra ứng dụng. Kiểm tra các tệp phụ thuộc và quyền ghi tệp báo cáo.";
+
     private static readonly string[] RequiredAssemblies =
     [
         "Krypton.Toolkit", "Krypton.Navigator", "Krypton.Docking", "Krypton.Ribbon", "Krypton.Workspace",
@@ -147,6 +152,7 @@ public sealed class PackageProbeTests
             PackageProbeHarness.AssertBoundedDiagnosticExit(result);
             Assert.NotEqual(0, result.ExitCode);
             Assert.NotEqual(64, result.ExitCode);
+            AssertDiagnostic(run, ProbeFailure);
             Assert.False(File.Exists(run.ReportPath), "A missing required dependency must not produce a success report.");
             Assert.Equal(before, PackageProbeHarness.Snapshot(run.PackageDirectory));
             Assert.True(File.Exists(Path.Combine(run.PackageDirectory, "Krypton.Workspace.dll")),
@@ -177,11 +183,35 @@ public sealed class PackageProbeTests
 
             PackageProbeHarness.AssertBoundedDiagnosticExit(result);
             Assert.Equal(64, result.ExitCode);
+            AssertDiagnostic(run, InvalidArguments);
             Assert.False(File.Exists(run.ReportPath));
             Assert.False(File.Exists(secondReportPath));
             Assert.Empty(Directory.GetFileSystemEntries(run.WorkingDirectory));
         }
     }
+
+    [Fact]
+    public void InvalidArguments_WithMissingKrypton_KeepDiagnosticExit()
+    {
+        using var run = new PackageProbeHarness("missing-toolkit");
+        var before = PackageProbeHarness.Snapshot(run.PackageDirectory);
+        var clone = run.ClonePackage();
+        var dependency = Path.Combine(clone, "Krypton.Toolkit.dll");
+        Assert.True(File.Exists(dependency));
+        File.Delete(dependency);
+
+        var result = run.Launch(clone, "--unknown", "--probe-output", run.ReportPath);
+
+        PackageProbeHarness.AssertBoundedDiagnosticExit(result);
+        Assert.Equal(64, result.ExitCode);
+        AssertDiagnostic(run, InvalidArguments);
+        Assert.False(File.Exists(run.ReportPath));
+        Assert.Empty(Directory.GetFileSystemEntries(run.WorkingDirectory));
+        Assert.Equal(before, PackageProbeHarness.Snapshot(run.PackageDirectory));
+    }
+
+    private static void AssertDiagnostic(PackageProbeHarness run, string expected) =>
+        Assert.Equal(expected, File.ReadAllText(Path.Combine(run.ResultsDirectory, "stderr.txt"), Encoding.UTF8).TrimEnd());
 
     private static void AssertSuccessfulProbe(PackageProbeHarness run, string packageDirectory,
         PackageProbeHarness.LaunchResult result)

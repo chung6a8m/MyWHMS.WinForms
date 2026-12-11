@@ -95,7 +95,7 @@ partial class WorkbenchForm
         configurationStatus.Dock = System.Windows.Forms.DockStyle.Top;
         configurationStatus.Name = "configurationStatus";
         configurationStatus.Padding = new System.Windows.Forms.Padding(0, 0, 0, 12);
-        configurationStatus.Text = resources.GetString("UnconfiguredStatus");
+        configurationStatus.Text = resources.GetString("configurationStatus.Text");
         //
         // navigator
         //

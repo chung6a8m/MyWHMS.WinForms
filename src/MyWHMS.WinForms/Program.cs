@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Globalization;
 using System.IO;
-using System.Resources;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using Krypton.Toolkit;
 using MyWHMS.WinForms.Bootstrap;
+using MyWHMS.WinForms.Resources;
 
 namespace MyWHMS.WinForms;
 
@@ -107,7 +107,7 @@ internal static class Program
 
     private sealed class ManagedStartupException(Exception cause) : Exception("Managed application startup failed.", cause);
 
-    private static string FormatConfigurationError(ClientConfigurationException exception)
+    internal static string FormatConfigurationError(ClientConfigurationException exception)
     {
         var resourceKey = exception.Error switch
         {
@@ -126,11 +126,7 @@ internal static class Program
         KryptonMessageBox.Show(message, ReadMessage("StartupErrorTitle"), KryptonMessageBoxButtons.OK, KryptonMessageBoxIcon.Error);
     }
 
-    private static string ReadMessage(string key)
-    {
-        var resources = new ResourceManager("MyWHMS.WinForms.Views.WorkbenchForm", typeof(Program).Assembly);
-        return resources.GetString(key, CultureInfo.CurrentUICulture) ?? string.Empty;
-    }
+    private static string ReadMessage(string key) => ApplicationText.Get(key);
 
     private static void WriteSafeError(string resourceKey)
     {

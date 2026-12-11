@@ -1,8 +1,8 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Windows.Forms;
 using System.Windows.Input;
 using MyWHMS.WinForms.Bootstrap;
+using MyWHMS.WinForms.Resources;
 using MyWHMS.WinForms.ViewModels;
 
 namespace MyWHMS.WinForms.Views;
@@ -39,8 +39,7 @@ public partial class WorkbenchForm : AppForm
         resetButton.Click += ResetButton_Click;
         ResetCommand_CanExecuteChanged(this, EventArgs.Empty);
 
-        var resources = new ComponentResourceManager(typeof(WorkbenchForm));
-        configurationStatus.Text = resources.GetString(configuration.ServerBaseUri == null ? "UnconfiguredStatus" : "ConfiguredStatus");
+        configurationStatus.Text = ApplicationText.Get(configuration.ServerBaseUri == null ? "UnconfiguredStatus" : "ConfiguredStatus");
     }
 
     private void ResetButton_Click(object? sender, EventArgs e)
