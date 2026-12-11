@@ -126,7 +126,8 @@ internal sealed class NavigationPane : IDisposable
 
     private static TreeNode Node(string captionKey, UiIconId? id)
     {
-        var key = id?.ToString() ?? "";
+        // An empty key lets the native tree fall back to the first image.
+        var key = id?.ToString() ?? "missing";
         return new TreeNode(T(captionKey)) { ImageKey = key, SelectedImageKey = key };
     }
 

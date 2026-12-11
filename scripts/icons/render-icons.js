@@ -11,7 +11,7 @@ const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const sourceRoot = path.join(path.dirname(manifestPath), "Source");
 const prefix = "MyWHMS.WinForms.Resources.Icons.";
 
-fs.mkdirSync(outputDirectory, { recursive: true });
+const rendered = new Map();
 for (const icon of manifest.icons) {
   const source = fs.readFileSync(path.join(sourceRoot, icon.sourceFile));
   if (hash(source) !== icon.sourceSha256) {
@@ -26,7 +26,8 @@ for (const icon of manifest.icons) {
       const options = { fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false } };
       const bytes = new Resvg(svg, JSON.stringify(options)).render().asPng();
       outputs.push({ name, resource: prefix + name, variant, size, sha256: hash(bytes) });
-      fs.writeFileSync(path.join(outputDirectory, name), bytes);
+      if (rendered.has(name)) throw new Error("Duplicate PNG name " + name);
+      rendered.set(name, bytes);
     }
   }
   if (update !== "True" && JSON.stringify(outputs) !== JSON.stringify(icon.outputs)) {
@@ -35,4 +36,6 @@ for (const icon of manifest.icons) {
   icon.outputs = outputs;
 }
 
+fs.mkdirSync(outputDirectory, { recursive: true });
+for (const [name, bytes] of rendered) fs.writeFileSync(path.join(outputDirectory, name), bytes);
 if (update === "True") fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
