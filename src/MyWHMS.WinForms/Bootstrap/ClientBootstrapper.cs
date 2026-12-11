@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using MyWHMS.WinForms.Integration;
 using MyWHMS.WinForms.ViewModels;
 using MyWHMS.WinForms.Views;
 
@@ -25,6 +26,9 @@ public sealed class ClientBootstrapper : IDisposable
             registrations.AddSingleton(configuration);
             registrations.AddSingleton(theme);
             registrations.AddSingleton(new LayoutStore(userDataDirectory));
+            registrations.AddSingleton(_ => new NativeSession(configuration.ServerBaseUri));
+            registrations.AddSingleton<IClientSession>(provider => provider.GetRequiredService<NativeSession>());
+            registrations.AddSingleton<IPurchasingReads, PurchasingReads>();
             registrations.AddSingleton<DocumentCatalog>();
             registrations.AddSingleton(new MasterCatalog(ShellText.T("Warehouse1"), ShellText.T("Warehouse2"), ShellText.T("Warehouse3")));
             registrations.AddScoped<PageContent>();

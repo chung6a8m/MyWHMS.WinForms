@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -220,7 +220,7 @@ public sealed class ShellTests
 
     internal static void RunShellAsync(
         Func<Form, string, KryptonNavigator, Func<string, KryptonRibbonGroupButton>, Task> inspect,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null, Uri? server = null)
     {
         var bound = timeout ?? TimeSpan.FromSeconds(30);
         Exception? failure = null;
@@ -231,6 +231,12 @@ public sealed class ShellTests
             {
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, true);
                 Application.EnableVisualStyles();
+                if (server != null)
+                {
+                    Directory.CreateDirectory(root);
+                    File.WriteAllText(Path.Combine(root, "client.settings.json"),
+                        System.Text.Json.JsonSerializer.Serialize(new { Server = new { BaseUrl = server.AbsoluteUri } }));
+                }
                 using var client = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, root);
                 using var timer = new System.Windows.Forms.Timer { Interval = (int)bound.TotalMilliseconds };
                 bool finished = false;
