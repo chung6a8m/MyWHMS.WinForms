@@ -68,7 +68,8 @@ internal sealed class PackageProbeHarness : IDisposable
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,
-            RedirectStandardError = true
+            RedirectStandardError = true,
+            StandardErrorEncoding = Encoding.UTF8
         };
         // Change only the child environment. Never read, enumerate or persist the host environment.
         startInfo.EnvironmentVariables[SecretVariable] = SecretSentinel;

@@ -4,14 +4,14 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 
 ## Approved Designer follow-up
 
-**WF-DESIGN-01: design approved; implementation PLANNED; new DES-01..08 checks NOT_VERIFIED.** The historical WF-05 Designer save-preservation defect remains FAIL. This documentation-only increment entry assigns remediation and real Save/reopen qualification without reopening the accepted WF-05 first-flow scope or closing G-FOUNDATION.
+**WF-DESIGN-01 is implemented in draft PR #14.** DES-01..08 passed on the recorded Windows 11 and Visual Studio 2022 inputs, with PR CI verified separately. Owner acceptance and merge are pending. The historical WF-05 Designer save-preservation FAIL remains recorded, and G-FOUNDATION remains OPEN. [Implementation PR](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14)
 
 | Document | Purpose |
 | --- | --- |
 | [WF-DESIGN-01 specification](superpowers/specs/2026-12-11-wf-design-01-designer-resources.md) | Ten-key runtime resource ownership, Form metadata, preserved behaviors and DES-01..08. |
 | [WF-DESIGN-01 implementation plan](superpowers/plans/2026-12-11-wf-design-01-designer-resources.md) | Exact file/interface map, focused regressions, implementation tasks and verification commands. |
 | [WF-DESIGN-01 laptop procedure](acceptance/WF-DESIGN-01-LAPTOP.md) | Two actual dirty Designer saves, post-save resource/runtime/package checks and raw evidence capture. |
-| [WF-DESIGN-01 evidence](acceptance/evidence/WF-DESIGN-01.md) | Owner design direction, historical failure, planned impact and honest initial dispositions. |
+| [WF-DESIGN-01 evidence](acceptance/evidence/WF-DESIGN-01.md) | Historical failure, two real Designer saves, post-save runtime, review, CI and remaining qualification. |
 
 ## Approved client language follow-up
 

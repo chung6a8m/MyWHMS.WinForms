@@ -1,114 +1,836 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="$this.Text" xml:space="preserve">
-    <value>MyWHMS — Mẫu giao diện</value>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="navigator.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
   </data>
-  <data name="previewPage.Text" xml:space="preserve">
-    <value>Mẫu điều khiển</value>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="navigator.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 39</value>
   </data>
-  <data name="informationPage.Text" xml:space="preserve">
-    <value>Thông tin</value>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="pageLayout.ColumnCount" type="System.Int32, mscorlib">
+    <value>1</value>
   </data>
-  <data name="UnconfiguredStatus" xml:space="preserve">
-    <value>Chưa cấu hình máy chủ. Bạn vẫn có thể thử các điều khiển bên dưới.</value>
+  <data name="inputScrollHost.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
   </data>
-  <data name="ConfiguredStatus" xml:space="preserve">
-    <value>Đã có cấu hình máy chủ. Mẫu giao diện này không kết nối hoặc gửi dữ liệu.</value>
+  <data name="inputTable.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
   </data>
-  <data name="sampleTextLabel.Text" xml:space="preserve">
+  <data name="inputTable.AutoSizeMode" type="System.Windows.Forms.AutoSizeMode, System.Windows.Forms">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="inputTable.ColumnCount" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="sampleTextLabel.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="sampleTextLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 5</value>
+  </data>
+  <data name="sampleTextLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 12, 4</value>
+  </data>
+  <data name="sampleTextLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>83, 20</value>
+  </data>
+  <data name="sampleTextLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="sampleTextLabel.Values.Text" xml:space="preserve">
     <value>&amp;Văn bản mẫu</value>
   </data>
-  <data name="sampleTextLabel.AccessibleName" xml:space="preserve">
+  <data name="&gt;&gt;sampleTextLabel.Name" xml:space="preserve">
+    <value>sampleTextLabel</value>
+  </data>
+  <data name="&gt;&gt;sampleTextLabel.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleTextLabel.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;sampleTextLabel.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="sampleTextBox.AccessibleName" xml:space="preserve">
     <value>Văn bản mẫu</value>
   </data>
-  <data name="quantityLabel.Text" xml:space="preserve">
+  <data name="sampleTextBox.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="sampleTextBox.Location" type="System.Drawing.Point, System.Drawing">
+    <value>100, 4</value>
+  </data>
+  <data name="sampleTextBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 0, 4</value>
+  </data>
+  <data name="sampleTextBox.Size" type="System.Drawing.Size, System.Drawing">
+    <value>790, 23</value>
+  </data>
+  <data name="sampleTextBox.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;sampleTextBox.Name" xml:space="preserve">
+    <value>sampleTextBox</value>
+  </data>
+  <data name="&gt;&gt;sampleTextBox.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonTextBox, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleTextBox.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;sampleTextBox.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="quantityLabel.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="quantityLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 36</value>
+  </data>
+  <data name="quantityLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 12, 4</value>
+  </data>
+  <data name="quantityLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>52, 20</value>
+  </data>
+  <data name="quantityLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="quantityLabel.Values.Text" xml:space="preserve">
     <value>&amp;Số mẫu</value>
   </data>
-  <data name="quantityLabel.AccessibleName" xml:space="preserve">
+  <data name="&gt;&gt;quantityLabel.Name" xml:space="preserve">
+    <value>quantityLabel</value>
+  </data>
+  <data name="&gt;&gt;quantityLabel.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;quantityLabel.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;quantityLabel.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="sampleQuantity.AccessibleName" xml:space="preserve">
     <value>Số mẫu</value>
   </data>
-  <data name="selectionLabel.Text" xml:space="preserve">
+  <data name="sampleQuantity.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="sampleQuantity.Location" type="System.Drawing.Point, System.Drawing">
+    <value>100, 35</value>
+  </data>
+  <data name="sampleQuantity.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 0, 4</value>
+  </data>
+  <data name="sampleQuantity.Size" type="System.Drawing.Size, System.Drawing">
+    <value>790, 22</value>
+  </data>
+  <data name="sampleQuantity.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;sampleQuantity.Name" xml:space="preserve">
+    <value>sampleQuantity</value>
+  </data>
+  <data name="&gt;&gt;sampleQuantity.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonNumericUpDown, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleQuantity.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;sampleQuantity.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="selectionLabel.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="selectionLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 66</value>
+  </data>
+  <data name="selectionLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 12, 4</value>
+  </data>
+  <data name="selectionLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 20</value>
+  </data>
+  <data name="selectionLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="selectionLabel.Values.Text" xml:space="preserve">
     <value>&amp;Lựa chọn mẫu</value>
   </data>
-  <data name="selectionLabel.AccessibleName" xml:space="preserve">
+  <data name="&gt;&gt;selectionLabel.Name" xml:space="preserve">
+    <value>selectionLabel</value>
+  </data>
+  <data name="&gt;&gt;selectionLabel.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;selectionLabel.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;selectionLabel.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="sampleSelection.AccessibleName" xml:space="preserve">
     <value>Lựa chọn mẫu</value>
   </data>
-  <data name="dateLabel.Text" xml:space="preserve">
-    <value>&amp;Ngày mẫu</value>
+  <data name="sampleSelection.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
   </data>
-  <data name="dateLabel.AccessibleName" xml:space="preserve">
-    <value>Ngày mẫu</value>
-  </data>
-  <data name="Selection.First" xml:space="preserve">
+  <data name="sampleSelection.Items" xml:space="preserve">
     <value>Lựa chọn thứ nhất</value>
   </data>
-  <data name="Selection.Second" xml:space="preserve">
+  <data name="sampleSelection.Items1" xml:space="preserve">
     <value>Lựa chọn thứ hai</value>
+  </data>
+  <data name="sampleSelection.Location" type="System.Drawing.Point, System.Drawing">
+    <value>100, 65</value>
+  </data>
+  <data name="sampleSelection.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 0, 4</value>
+  </data>
+  <data name="sampleSelection.Size" type="System.Drawing.Size, System.Drawing">
+    <value>790, 22</value>
+  </data>
+  <data name="sampleSelection.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;sampleSelection.Name" xml:space="preserve">
+    <value>sampleSelection</value>
+  </data>
+  <data name="&gt;&gt;sampleSelection.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonComboBox, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleSelection.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;sampleSelection.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="dateLabel.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Left</value>
+  </data>
+  <data name="dateLabel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 95</value>
+  </data>
+  <data name="dateLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 12, 4</value>
+  </data>
+  <data name="dateLabel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>67, 20</value>
+  </data>
+  <data name="dateLabel.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="dateLabel.Values.Text" xml:space="preserve">
+    <value>&amp;Ngày mẫu</value>
+  </data>
+  <data name="&gt;&gt;dateLabel.Name" xml:space="preserve">
+    <value>dateLabel</value>
+  </data>
+  <data name="&gt;&gt;dateLabel.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;dateLabel.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;dateLabel.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="sampleDate.AccessibleName" xml:space="preserve">
+    <value>Ngày mẫu</value>
+  </data>
+  <data name="sampleDate.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="sampleDate.Location" type="System.Drawing.Point, System.Drawing">
+    <value>100, 95</value>
+  </data>
+  <data name="sampleDate.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 0, 4</value>
+  </data>
+  <data name="sampleDate.Size" type="System.Drawing.Size, System.Drawing">
+    <value>790, 21</value>
+  </data>
+  <data name="sampleDate.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;sampleDate.Name" xml:space="preserve">
+    <value>sampleDate</value>
+  </data>
+  <data name="&gt;&gt;sampleDate.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonDateTimePicker, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleDate.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;sampleDate.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="sampleHelp.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="sampleHelp.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 128</value>
+  </data>
+  <data name="sampleHelp.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 8, 0, 8</value>
+  </data>
+  <data name="sampleHelp.Size" type="System.Drawing.Size, System.Drawing">
+    <value>890, 15</value>
   </data>
   <data name="sampleHelp.Text" xml:space="preserve">
     <value>Nhập văn bản rồi chọn “Xóa văn bản mẫu” để thử thao tác. Các giá trị trên trang chỉ dùng làm mẫu và không được lưu.</value>
   </data>
-  <data name="controlColumn.Text" xml:space="preserve">
-    <value>Điều khiển</value>
+  <data name="&gt;&gt;sampleHelp.Name" xml:space="preserve">
+    <value>sampleHelp</value>
   </data>
-  <data name="purposeColumn.Text" xml:space="preserve">
-    <value>Cách thử</value>
+  <data name="&gt;&gt;sampleHelp.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonWrapLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleHelp.Parent" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;sampleHelp.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="inputTable.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
+  </data>
+  <data name="inputTable.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="inputTable.RowCount" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="inputTable.Size" type="System.Drawing.Size, System.Drawing">
+    <value>890, 151</value>
+  </data>
+  <data name="inputTable.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;inputTable.Name" xml:space="preserve">
+    <value>inputTable</value>
+  </data>
+  <data name="&gt;&gt;inputTable.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonTableLayoutPanel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;inputTable.Parent" xml:space="preserve">
+    <value>inputScrollHost</value>
+  </data>
+  <data name="&gt;&gt;inputTable.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="inputTable.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
+    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="sampleTextLabel" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="sampleTextBox" Row="0" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="quantityLabel" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="sampleQuantity" Row="1" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="selectionLabel" Row="2" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="sampleSelection" Row="2" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="dateLabel" Row="3" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="sampleDate" Row="3" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="sampleHelp" Row="4" RowSpan="1" Column="0" ColumnSpan="2" /&gt;&lt;/Controls&gt;&lt;Columns Styles="AutoSize,0,Percent,100" /&gt;&lt;Rows Styles="AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0" /&gt;&lt;/TableLayoutSettings&gt;</value>
+  </data>
+  <data name="inputScrollHost.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="inputScrollHost.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 12</value>
+  </data>
+  <data name="inputScrollHost.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 8</value>
+  </data>
+  <data name="inputScrollHost.Size" type="System.Drawing.Size, System.Drawing">
+    <value>890, 273</value>
+  </data>
+  <data name="inputScrollHost.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;inputScrollHost.Name" xml:space="preserve">
+    <value>inputScrollHost</value>
+  </data>
+  <data name="&gt;&gt;inputScrollHost.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonPanel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;inputScrollHost.Parent" xml:space="preserve">
+    <value>pageLayout</value>
+  </data>
+  <data name="&gt;&gt;inputScrollHost.ZOrder" xml:space="preserve">
+    <value>0</value>
   </data>
   <data name="sampleList.AccessibleName" xml:space="preserve">
     <value>Danh sách điều khiển mẫu, chỉ đọc</value>
   </data>
-  <data name="List.Text" xml:space="preserve">
-    <value>Văn bản</value>
+  <data name="controlColumn.Text" xml:space="preserve">
+    <value>Điều khiển</value>
   </data>
-  <data name="List.TextPurpose" xml:space="preserve">
-    <value>Nhập chữ tiếng Việt và thử nút xóa</value>
+  <data name="controlColumn.Width" type="System.Int32, mscorlib">
+    <value>220</value>
   </data>
-  <data name="List.Number" xml:space="preserve">
-    <value>Số thập phân</value>
+  <data name="purposeColumn.Text" xml:space="preserve">
+    <value>Cách thử</value>
   </data>
-  <data name="List.NumberPurpose" xml:space="preserve">
-    <value>Dùng phím mũi tên hoặc nhập số mẫu</value>
+  <data name="purposeColumn.Width" type="System.Int32, mscorlib">
+    <value>420</value>
   </data>
-  <data name="List.Selection" xml:space="preserve">
-    <value>Lựa chọn</value>
+  <data name="sampleList.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
   </data>
-  <data name="List.SelectionPurpose" xml:space="preserve">
-    <value>Dùng bàn phím để chọn một mục mẫu</value>
+  <data name="sampleList.Items" mimetype="application/x-microsoft.net.object.binary.base64">
+    <value>
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFdTeXN0ZW0uV2luZG93cy5Gb3JtcywgVmVyc2lvbj00LjAuMC4w
+        LCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPWI3N2E1YzU2MTkzNGUwODkMAwAAAFFTeXN0
+        ZW0uRHJhd2luZywgVmVyc2lvbj00LjAuMC4wLCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2Vu
+        PWIwM2Y1ZjdmMTFkNTBhM2EFAQAAACFTeXN0ZW0uV2luZG93cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0JAAAA
+        BFRleHQKSW1hZ2VJbmRleAxTdWJJdGVtQ291bnQIU3ViSXRlbTEJQmFja0NvbG9yB0NoZWNrZWQERm9u
+        dAlGb3JlQ29sb3IXVXNlSXRlbVN0eWxlRm9yU3ViSXRlbXMBAAAEBAAEBAAICDFTeXN0ZW0uV2luZG93
+        cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0rTGlzdFZpZXdTdWJJdGVtAgAAABRTeXN0ZW0uRHJhd2luZy5Db2xv
+        cgMAAAABE1N5c3RlbS5EcmF3aW5nLkZvbnQDAAAAFFN5c3RlbS5EcmF3aW5nLkNvbG9yAwAAAAECAAAA
+        BgQAAAAKVsSDbiBi4bqjbv////8CAAAACQUAAAAF+v///xRTeXN0ZW0uRHJhd2luZy5Db2xvcgQAAAAE
+        bmFtZQV2YWx1ZQprbm93bkNvbG9yBXN0YXRlAQAAAAkHBwMAAAAK+u3h/wAAAAAAAAIAAAkHAAAAAfj/
+        ///6////Cls5Hv8AAAAAAAACAAEFBQAAADFTeXN0ZW0uV2luZG93cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0r
+        TGlzdFZpZXdTdWJJdGVtBAAAAAR0ZXh0BG5hbWUFc3R5bGUIdXNlckRhdGEBAQQCPlN5c3RlbS5XaW5k
+        b3dzLkZvcm1zLkxpc3RWaWV3SXRlbStMaXN0Vmlld1N1Ykl0ZW0rU3ViSXRlbVN0eWxlAgAAAAIAAAAG
+        CQAAAC9OaOG6rXAgY2jhu68gdGnhur9uZyBWaeG7h3QgdsOgIHRo4butIG7DunQgeMOzYQoKCgUHAAAA
+        E1N5c3RlbS5EcmF3aW5nLkZvbnQEAAAABE5hbWUEU2l6ZQVTdHlsZQRVbml0AQAEBAsYU3lzdGVtLkRy
+        YXdpbmcuRm9udFN0eWxlAwAAABtTeXN0ZW0uRHJhd2luZy5HcmFwaGljc1VuaXQDAAAAAwAAAAYKAAAA
+        CFNlZ29lIFVJAAAQQQX1////GFN5c3RlbS5EcmF3aW5nLkZvbnRTdHlsZQEAAAAHdmFsdWVfXwAIAwAA
+        AAAAAAAF9P///xtTeXN0ZW0uRHJhd2luZy5HcmFwaGljc1VuaXQBAAAAB3ZhbHVlX18ACAMAAAADAAAA
+        Cw==
+</value>
   </data>
-  <data name="resetButton.Text" xml:space="preserve">
+  <data name="sampleList.Items1" mimetype="application/x-microsoft.net.object.binary.base64">
+    <value>
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFdTeXN0ZW0uV2luZG93cy5Gb3JtcywgVmVyc2lvbj00LjAuMC4w
+        LCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPWI3N2E1YzU2MTkzNGUwODkMAwAAAFFTeXN0
+        ZW0uRHJhd2luZywgVmVyc2lvbj00LjAuMC4wLCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2Vu
+        PWIwM2Y1ZjdmMTFkNTBhM2EFAQAAACFTeXN0ZW0uV2luZG93cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0JAAAA
+        BFRleHQKSW1hZ2VJbmRleAxTdWJJdGVtQ291bnQIU3ViSXRlbTEJQmFja0NvbG9yB0NoZWNrZWQERm9u
+        dAlGb3JlQ29sb3IXVXNlSXRlbVN0eWxlRm9yU3ViSXRlbXMBAAAEBAAEBAAICDFTeXN0ZW0uV2luZG93
+        cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0rTGlzdFZpZXdTdWJJdGVtAgAAABRTeXN0ZW0uRHJhd2luZy5Db2xv
+        cgMAAAABE1N5c3RlbS5EcmF3aW5nLkZvbnQDAAAAFFN5c3RlbS5EcmF3aW5nLkNvbG9yAwAAAAECAAAA
+        BgQAAAARU+G7kSB0aOG6rXAgcGjDom7/////AgAAAAkFAAAABfr///8UU3lzdGVtLkRyYXdpbmcuQ29s
+        b3IEAAAABG5hbWUFdmFsdWUKa25vd25Db2xvcgVzdGF0ZQEAAAAJBwcDAAAACvrt4f8AAAAAAAACAAAJ
+        BwAAAAH4////+v///wpbOR7/AAAAAAAAAgABBQUAAAAxU3lzdGVtLldpbmRvd3MuRm9ybXMuTGlzdFZp
+        ZXdJdGVtK0xpc3RWaWV3U3ViSXRlbQQAAAAEdGV4dARuYW1lBXN0eWxlCHVzZXJEYXRhAQEEAj5TeXN0
+        ZW0uV2luZG93cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0rTGlzdFZpZXdTdWJJdGVtK1N1Ykl0ZW1TdHlsZQIA
+        AAACAAAABgkAAAAuRMO5bmcgcGjDrW0gbcWpaSB0w6puIGhv4bq3YyBuaOG6rXAgc+G7kSBt4bqrdQoK
+        CgUHAAAAE1N5c3RlbS5EcmF3aW5nLkZvbnQEAAAABE5hbWUEU2l6ZQVTdHlsZQRVbml0AQAEBAsYU3lz
+        dGVtLkRyYXdpbmcuRm9udFN0eWxlAwAAABtTeXN0ZW0uRHJhd2luZy5HcmFwaGljc1VuaXQDAAAAAwAA
+        AAYKAAAACFNlZ29lIFVJAAAQQQX1////GFN5c3RlbS5EcmF3aW5nLkZvbnRTdHlsZQEAAAAHdmFsdWVf
+        XwAIAwAAAAAAAAAF9P///xtTeXN0ZW0uRHJhd2luZy5HcmFwaGljc1VuaXQBAAAAB3ZhbHVlX18ACAMA
+        AAADAAAACw==
+</value>
+  </data>
+  <data name="sampleList.Items2" mimetype="application/x-microsoft.net.object.binary.base64">
+    <value>
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFdTeXN0ZW0uV2luZG93cy5Gb3JtcywgVmVyc2lvbj00LjAuMC4w
+        LCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPWI3N2E1YzU2MTkzNGUwODkMAwAAAFFTeXN0
+        ZW0uRHJhd2luZywgVmVyc2lvbj00LjAuMC4wLCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2Vu
+        PWIwM2Y1ZjdmMTFkNTBhM2EFAQAAACFTeXN0ZW0uV2luZG93cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0JAAAA
+        BFRleHQKSW1hZ2VJbmRleAxTdWJJdGVtQ291bnQIU3ViSXRlbTEJQmFja0NvbG9yB0NoZWNrZWQERm9u
+        dAlGb3JlQ29sb3IXVXNlSXRlbVN0eWxlRm9yU3ViSXRlbXMBAAAEBAAEBAAICDFTeXN0ZW0uV2luZG93
+        cy5Gb3Jtcy5MaXN0Vmlld0l0ZW0rTGlzdFZpZXdTdWJJdGVtAgAAABRTeXN0ZW0uRHJhd2luZy5Db2xv
+        cgMAAAABE1N5c3RlbS5EcmF3aW5nLkZvbnQDAAAAFFN5c3RlbS5EcmF3aW5nLkNvbG9yAwAAAAECAAAA
+        BgQAAAAMTOG7sWEgY2jhu41u/////wIAAAAJBQAAAAX6////FFN5c3RlbS5EcmF3aW5nLkNvbG9yBAAA
+        AARuYW1lBXZhbHVlCmtub3duQ29sb3IFc3RhdGUBAAAACQcHAwAAAAr67eH/AAAAAAAAAgAACQcAAAAB
+        +P////r///8KWzke/wAAAAAAAAIAAQUFAAAAMVN5c3RlbS5XaW5kb3dzLkZvcm1zLkxpc3RWaWV3SXRl
+        bStMaXN0Vmlld1N1Ykl0ZW0EAAAABHRleHQEbmFtZQVzdHlsZQh1c2VyRGF0YQEBBAI+U3lzdGVtLldp
+        bmRvd3MuRm9ybXMuTGlzdFZpZXdJdGVtK0xpc3RWaWV3U3ViSXRlbStTdWJJdGVtU3R5bGUCAAAAAgAA
+        AAYJAAAAL0TDuW5nIGLDoG4gcGjDrW0gxJHhu4MgY2jhu41uIG3hu5l0IG3hu6VjIG3huqt1CgoKBQcA
+        AAATU3lzdGVtLkRyYXdpbmcuRm9udAQAAAAETmFtZQRTaXplBVN0eWxlBFVuaXQBAAQECxhTeXN0ZW0u
+        RHJhd2luZy5Gb250U3R5bGUDAAAAG1N5c3RlbS5EcmF3aW5nLkdyYXBoaWNzVW5pdAMAAAADAAAABgoA
+        AAAIU2Vnb2UgVUkAABBBBfX///8YU3lzdGVtLkRyYXdpbmcuRm9udFN0eWxlAQAAAAd2YWx1ZV9fAAgD
+        AAAAAAAAAAX0////G1N5c3RlbS5EcmF3aW5nLkdyYXBoaWNzVW5pdAEAAAAHdmFsdWVfXwAIAwAAAAMA
+        AAAL
+</value>
+  </data>
+  <data name="sampleList.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 297</value>
+  </data>
+  <data name="sampleList.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 0, 8</value>
+  </data>
+  <data name="sampleList.Size" type="System.Drawing.Size, System.Drawing">
+    <value>890, 218</value>
+  </data>
+  <data name="sampleList.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;sampleList.Name" xml:space="preserve">
+    <value>sampleList</value>
+  </data>
+  <data name="&gt;&gt;sampleList.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonListView, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;sampleList.Parent" xml:space="preserve">
+    <value>pageLayout</value>
+  </data>
+  <data name="&gt;&gt;sampleList.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="resetButton.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="resetButton.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="resetButton.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 527</value>
+  </data>
+  <data name="resetButton.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 4, 0, 0</value>
+  </data>
+  <data name="resetButton.Size" type="System.Drawing.Size, System.Drawing">
+    <value>103, 25</value>
+  </data>
+  <data name="resetButton.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="resetButton.Values.Text" xml:space="preserve">
     <value>&amp;Xóa văn bản mẫu</value>
+  </data>
+  <data name="&gt;&gt;resetButton.Name" xml:space="preserve">
+    <value>resetButton</value>
+  </data>
+  <data name="&gt;&gt;resetButton.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonButton, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;resetButton.Parent" xml:space="preserve">
+    <value>pageLayout</value>
+  </data>
+  <data name="&gt;&gt;resetButton.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="pageLayout.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="pageLayout.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="pageLayout.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>12, 12, 12, 12</value>
+  </data>
+  <data name="pageLayout.RowCount" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="pageLayout.Size" type="System.Drawing.Size, System.Drawing">
+    <value>914, 562</value>
+  </data>
+  <data name="pageLayout.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;pageLayout.Name" xml:space="preserve">
+    <value>pageLayout</value>
+  </data>
+  <data name="&gt;&gt;pageLayout.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonTableLayoutPanel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;pageLayout.Parent" xml:space="preserve">
+    <value>previewPage</value>
+  </data>
+  <data name="&gt;&gt;pageLayout.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="pageLayout.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
+    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="inputScrollHost" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="sampleList" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="resetButton" Row="2" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,100" /&gt;&lt;Rows Styles="Percent,55,Percent,45,AutoSize,0" /&gt;&lt;/TableLayoutSettings&gt;</value>
+  </data>
+  <data name="previewPage.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>150, 50</value>
+  </data>
+  <data name="previewPage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>914, 562</value>
+  </data>
+  <data name="previewPage.Text" xml:space="preserve">
+    <value>Mẫu điều khiển</value>
+  </data>
+  <data name="previewPage.ToolTipTitle" xml:space="preserve">
+    <value>Page ToolTip</value>
+  </data>
+  <data name="&gt;&gt;previewPage.Name" xml:space="preserve">
+    <value>previewPage</value>
+  </data>
+  <data name="&gt;&gt;previewPage.Type" xml:space="preserve">
+    <value>Krypton.Navigator.KryptonPage, Krypton.Navigator, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;previewPage.Parent" xml:space="preserve">
+    <value>navigator.PageContainer</value>
+  </data>
+  <data name="&gt;&gt;previewPage.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="informationText.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
+  </data>
+  <data name="informationText.Location" type="System.Drawing.Point, System.Drawing">
+    <value>16, 16</value>
+  </data>
+  <data name="informationText.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1050, 57</value>
   </data>
   <data name="informationText.Text" xml:space="preserve">
     <value>Đây là mẫu giao diện của MyWHMS.
 
 Bạn có thể thử nhập liệu, chuyển trang và chọn các dòng chỉ đọc. Trang này chưa thực hiện đăng nhập hoặc nghiệp vụ kho. Dữ liệu mẫu chỉ tồn tại trong cửa sổ đang mở.</value>
   </data>
-  <data name="InvalidArguments" xml:space="preserve">
-    <value>Tham số khởi động không hợp lệ. Dùng: MyWHMS.WinForms.exe --probe-output &lt;đường-dẫn-tệp&gt;.</value>
+  <data name="&gt;&gt;informationText.Name" xml:space="preserve">
+    <value>informationText</value>
   </data>
-  <data name="ProbeFailure" xml:space="preserve">
-    <value>Không thể hoàn tất kiểm tra ứng dụng. Kiểm tra các tệp phụ thuộc và quyền ghi tệp báo cáo.</value>
+  <data name="&gt;&gt;informationText.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonWrapLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
   </data>
-  <data name="StartupFailure" xml:space="preserve">
-    <value>Không thể khởi động ứng dụng. Kiểm tra các tệp cài đặt, cấu hình và quyền ghi thư mục dữ liệu người dùng.</value>
+  <data name="&gt;&gt;informationText.Parent" xml:space="preserve">
+    <value>informationPage</value>
   </data>
-  <data name="StartupErrorTitle" xml:space="preserve">
-    <value>MyWHMS — Không thể khởi động</value>
+  <data name="&gt;&gt;informationText.ZOrder" xml:space="preserve">
+    <value>0</value>
   </data>
-  <data name="ConfigurationInvalidJson" xml:space="preserve">
-    <value>Không thể đọc cấu hình trong {0}. Sửa cú pháp JSON, kiểm tra mục {1}, rồi mở lại ứng dụng.</value>
+  <data name="informationPage.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>150, 50</value>
   </data>
-  <data name="ConfigurationInvalidEndpoint" xml:space="preserve">
-    <value>Địa chỉ máy chủ tại mục {1} trong {0} không hợp lệ. Nhập địa chỉ HTTP hoặc HTTPS đầy đủ, không chứa tên đăng nhập, mật khẩu, chuỗi truy vấn (?) hoặc đoạn neo (#); hoặc bỏ mục này để thử giao diện khi chưa cấu hình.</value>
+  <data name="informationPage.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>16, 16, 16, 16</value>
   </data>
-  <data name="ConfigurationTooLarge" xml:space="preserve">
-    <value>Tệp {0} vượt giới hạn 64 KiB của cấu hình. Chỉ giữ các thiết lập cần thiết, kiểm tra mục {1}, rồi mở lại ứng dụng.</value>
+  <data name="informationPage.Size" type="System.Drawing.Size, System.Drawing">
+    <value>150, 100</value>
   </data>
-  <data name="ConfigurationUnreadable" xml:space="preserve">
-    <value>Không thể đọc tệp {0}. Kiểm tra quyền đọc và mục cấu hình {1}, rồi mở lại ứng dụng.</value>
+  <data name="informationPage.Text" xml:space="preserve">
+    <value>Thông tin</value>
+  </data>
+  <data name="informationPage.ToolTipTitle" xml:space="preserve">
+    <value>Page ToolTip</value>
+  </data>
+  <data name="&gt;&gt;informationPage.Name" xml:space="preserve">
+    <value>informationPage</value>
+  </data>
+  <data name="&gt;&gt;informationPage.Type" xml:space="preserve">
+    <value>Krypton.Navigator.KryptonPage, Krypton.Navigator, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;informationPage.Parent" xml:space="preserve">
+    <value>navigator.PageContainer</value>
+  </data>
+  <data name="&gt;&gt;informationPage.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="navigator.Size" type="System.Drawing.Size, System.Drawing">
+    <value>916, 589</value>
+  </data>
+  <data name="navigator.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;navigator.Name" xml:space="preserve">
+    <value>navigator</value>
+  </data>
+  <data name="&gt;&gt;navigator.Type" xml:space="preserve">
+    <value>Krypton.Navigator.KryptonNavigator, Krypton.Navigator, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;navigator.Parent" xml:space="preserve">
+    <value>contentPanel</value>
+  </data>
+  <data name="&gt;&gt;navigator.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="configurationStatus.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Top</value>
+  </data>
+  <data name="configurationStatus.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 12</value>
+  </data>
+  <data name="configurationStatus.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 12</value>
+  </data>
+  <data name="configurationStatus.Size" type="System.Drawing.Size, System.Drawing">
+    <value>370, 27</value>
+  </data>
+  <data name="configurationStatus.Text" xml:space="preserve">
+    <value>Chưa cấu hình máy chủ. Bạn vẫn có thể thử các điều khiển bên dưới.</value>
+  </data>
+  <data name="&gt;&gt;configurationStatus.Name" xml:space="preserve">
+    <value>configurationStatus</value>
+  </data>
+  <data name="&gt;&gt;configurationStatus.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonWrapLabel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;configurationStatus.Parent" xml:space="preserve">
+    <value>contentPanel</value>
+  </data>
+  <data name="&gt;&gt;configurationStatus.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="contentPanel.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="contentPanel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="contentPanel.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>12, 12, 12, 12</value>
+  </data>
+  <data name="contentPanel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>940, 640</value>
+  </data>
+  <data name="contentPanel.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;contentPanel.Name" xml:space="preserve">
+    <value>contentPanel</value>
+  </data>
+  <data name="&gt;&gt;contentPanel.Type" xml:space="preserve">
+    <value>Krypton.Toolkit.KryptonPanel, Krypton.Toolkit, Version=110.26.11.334, Culture=neutral, PublicKeyToken=a87e673e9ecb6e8e</value>
+  </data>
+  <data name="&gt;&gt;contentPanel.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;contentPanel.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>96, 96</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>940, 640</value>
+  </data>
+  <data name="$this.MinimumSize" type="System.Drawing.Size, System.Drawing">
+    <value>820, 600</value>
+  </data>
+  <data name="$this.StartPosition" type="System.Windows.Forms.FormStartPosition, System.Windows.Forms">
+    <value>CenterScreen</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>MyWHMS — Mẫu giao diện</value>
+  </data>
+  <data name="&gt;&gt;controlColumn.Name" xml:space="preserve">
+    <value>controlColumn</value>
+  </data>
+  <data name="&gt;&gt;controlColumn.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ColumnHeader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;purposeColumn.Name" xml:space="preserve">
+    <value>purposeColumn</value>
+  </data>
+  <data name="&gt;&gt;purposeColumn.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ColumnHeader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>WorkbenchForm</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>MyWHMS.WinForms.Views.AppForm, MyWHMS.WinForms, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null</value>
   </data>
 </root>

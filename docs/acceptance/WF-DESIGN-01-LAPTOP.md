@@ -1,10 +1,10 @@
 ﻿# WF-DESIGN-01 laptop qualification — Designer save and resources
 
-Status: **PLANNED / NOT_VERIFIED**. Use this procedure after implementing the [approved design](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md). The documentation commit has not run these checks. Record results in [WF-DESIGN-01 evidence](evidence/WF-DESIGN-01.md); preserve the historical [WF-05 Designer FAIL](evidence/WF-05.md#designer-observation).
+Use this procedure to repeat qualification of the [approved design](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md). The [WF-DESIGN-01 evidence](evidence/WF-DESIGN-01.md) records the executed candidate and retains a link to the historical [WF-05 Designer FAIL](evidence/WF-05.md#designer-observation).
 
 ## 1. Prepare the isolated candidate
 
-Use a dedicated short-path checkout/worktree of the implementation candidate. Record its exact SHA and `git status --short` before opening the IDE. Preserve unrelated changes and existing evidence; do not run a blanket cleanup. The planned test classes named below must exist before their commands can produce meaningful results.
+Use a short-path checkout of the implementation candidate. The existing checkout can be used when directed by the Owner. Record its exact SHA and `git status --short` before opening the IDE. Preserve unrelated changes and existing evidence.
 
 Use Windows 10/11 x64, .NET Framework 4.8, Visual Studio 2022 17.14 with .NET desktop development and the Framework Developer Pack, the exact SDK selected by current `global.json`, and PowerShell 7.2+. Record full actual versions. The historical IDE was `17.14.37906.3`; use that build for comparison when available, otherwise identify the version delta. Do not change package pins or `global.json` for the trial.
 
@@ -78,6 +78,8 @@ Require each command to succeed before proceeding. The package path must be new 
 The resource suite must verify all ten required values from the post-save assembly, the emitted manifest name, configuration placeholders and `CurrentUICulture`/neutral fallback. Unsupported culture fallback returns the neutral Vietnamese text; it is not an English translation test. After the separately approved [WF-L10N-01](WF-L10N-01-LAPTOP.md) adds English, `en-US` must resolve actual English and a culture outside the supported pair (for example `fr-FR`) supplies the neutral-fallback check. The hosted suite must assert both status states, controls/collections, Reset and cleanup on actual Windows controls.
 
 PackageProbe must retain its existing no-window, exit-code and disposable missing-dependency checks and assert the expected useful localized diagnostic text. The existing sanitized `stderr.txt` captures the trusted messages; do not weaken redaction to collect arbitrary exception or environment text. No product installation/update or backend run is required.
+
+Visual Studio can create a local `.csproj.user` import. If the locked build rejects that effective input, preserve the file outside the project evaluation path during the build. Use fresh output after restoring a negative-control resource file so its old timestamp cannot select the earlier compiled resource.
 
 ## 5. Observe the actual preview
 

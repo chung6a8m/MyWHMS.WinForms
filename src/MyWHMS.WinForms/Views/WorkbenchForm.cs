@@ -1,8 +1,8 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Windows.Forms;
 using System.Windows.Input;
 using MyWHMS.WinForms.Bootstrap;
+using MyWHMS.WinForms.Resources;
 using MyWHMS.WinForms.ViewModels;
 
 namespace MyWHMS.WinForms.Views;
@@ -15,6 +15,16 @@ public partial class WorkbenchForm : AppForm
     public WorkbenchForm()
     {
         InitializeComponent();
+
+        // The localization serializer captures default row styles along with the text.
+        // Reset them so the rows inherit the current list font and colors.
+        foreach (ListViewItem item in sampleList.Items)
+        {
+            foreach (ListViewItem.ListViewSubItem subItem in item.SubItems)
+            {
+                subItem.ResetStyle();
+            }
+        }
     }
 
     public WorkbenchForm(FoundationPreviewViewModel viewModel, ClientConfiguration configuration)
@@ -39,8 +49,7 @@ public partial class WorkbenchForm : AppForm
         resetButton.Click += ResetButton_Click;
         ResetCommand_CanExecuteChanged(this, EventArgs.Empty);
 
-        var resources = new ComponentResourceManager(typeof(WorkbenchForm));
-        configurationStatus.Text = resources.GetString(configuration.ServerBaseUri == null ? "UnconfiguredStatus" : "ConfiguredStatus");
+        configurationStatus.Text = ApplicationText.Get(configuration.ServerBaseUri == null ? "UnconfiguredStatus" : "ConfiguredStatus");
     }
 
     private void ResetButton_Click(object? sender, EventArgs e)
