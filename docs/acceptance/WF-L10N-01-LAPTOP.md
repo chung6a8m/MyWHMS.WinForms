@@ -1,6 +1,6 @@
 ﻿# WF-L10N-01 laptop qualification — English/Vietnamese client
 
-Status: **IMPLEMENTED / QUALIFICATION OPEN**. Use the WF-L10N-01 implementation candidate after the accepted [WF-DESIGN-01 dependency](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md). Record results in [WF-L10N-01 evidence](evidence/WF-L10N-01.md).
+Status: **MERGED / OWNER_ACCEPTED / CLOSED (bounded runtime scope); remaining qualification OPEN**. F15-01 (English Designer) is BLOCKED, Owner-deferred, and tracked in [issue #16](https://github.com/chung6a8m/MyWHMS.WinForms/issues/16). The procedure remains applicable to qualification of outstanding assertions; this closeout does not waive their requirements. Use the WF-L10N-01 implementation candidate after the accepted [WF-DESIGN-01 dependency](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md). Record results in [WF-L10N-01 evidence](evidence/WF-L10N-01.md).
 
 ## 1. Candidate, account and environment
 
