@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -99,10 +100,16 @@ public sealed class PurchasingDocumentWorkbenchTests
             Assert.Equal("4.000001", sent.GetProperty("Quantity").GetString());
             Assert.Equal(501, sent.GetProperty("ProductId").GetInt32());
             Assert.Equal("9007199254740995", sent.GetProperty("LineId").GetString());
+            var session = Assert.IsType<PageSession>(first.Tag);
+            Assert.True(session.Blocked);
+            UiLanguageSelectionTests.SaveEnglish(shell, button("UiLanguage"));
+            Assert.Equal("en-US", File.ReadAllText(Path.Combine(root, "ui-language.txt")));
+            Assert.Same(first, tabs.SelectedPage);
+            Assert.Same(session, first.Tag);
+            Assert.True(session.Blocked);
             button("Close").PerformClick();
             Assert.False(first.IsDisposed);
             released.SetResult(true);
-            var session = Assert.IsType<PageSession>(first.Tag);
             await UntilAsync(() => !session.Blocked && !session.IsDirty);
             Assert.Equal(9, Assert.IsType<PurchaseDraftLine>(secondGrid.Rows[0].Tag).ProductId);
         }, server: http.Address);

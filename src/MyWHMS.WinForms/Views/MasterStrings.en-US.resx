@@ -1,0 +1,352 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MasterPurchasing" xml:space="preserve">
+    <value>Purchasing data</value>
+  </data>
+  <data name="MasterPageCustomer" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="MasterPageCustomerGroup" xml:space="preserve">
+    <value>Customer groups</value>
+  </data>
+  <data name="MasterPageCustomerCategory" xml:space="preserve">
+    <value>Customer categories</value>
+  </data>
+  <data name="MasterPageCustomerContact" xml:space="preserve">
+    <value>Customer contacts</value>
+  </data>
+  <data name="MasterFieldCustomerGroupId" xml:space="preserve">
+    <value>Customer group</value>
+  </data>
+  <data name="MasterFieldCustomerCategoryId" xml:space="preserve">
+    <value>Customer category</value>
+  </data>
+  <data name="MasterFieldCustomerId" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="MasterBrowse" xml:space="preserve">
+    <value>Browse master data</value>
+  </data>
+  <data name="MasterStatus" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="MasterSessionRequired" xml:space="preserve">
+    <value>Reconnect with the account that opened this page to continue.</value>
+  </data>
+  <data name="MasterSelectRecord" xml:space="preserve">
+    <value>Select a record to view its details.</value>
+  </data>
+  <data name="MasterReadOnly" xml:space="preserve">
+    <value>This record is read-only.</value>
+  </data>
+  <data name="MasterWarehouseCreateScope" xml:space="preserve">
+    <value>The server requires permission to create a warehouse and write access to all warehouses.</value>
+  </data>
+  <data name="MasterDisconnectLocked" xml:space="preserve">
+    <value>Resolve pending edits or save requests before disconnecting.</value>
+  </data>
+  <data name="MasterPrevious" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="MasterNext" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="MasterResults" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="MasterPage" xml:space="preserve">
+    <value>{0}–{1} / {2}</value>
+  </data>
+  <data name="MasterLoading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="MasterNoRows" xml:space="preserve">
+    <value>No records.</value>
+  </data>
+  <data name="MasterChoose" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="MasterClear" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="MasterLookupTitle" xml:space="preserve">
+    <value>Select {0}</value>
+  </data>
+  <data name="MasterReload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="MasterCheckOutcome" xml:space="preserve">
+    <value>Check outcome</value>
+  </data>
+  <data name="MasterDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MasterConfirmDelete" xml:space="preserve">
+    <value>Delete record “{0}” (ID {1}) from the server?</value>
+  </data>
+  <data name="MasterDeleting" xml:space="preserve">
+    <value>Deleting record…</value>
+  </data>
+  <data name="MasterDeleted" xml:space="preserve">
+    <value>Record deleted.</value>
+  </data>
+  <data name="MasterRecordAbsent" xml:space="preserve">
+    <value>The record is no longer on the server.</value>
+  </data>
+  <data name="MasterDeleteReferenced" xml:space="preserve">
+    <value>The record is in use and cannot be deleted.</value>
+  </data>
+  <data name="MasterUnknownDelete" xml:space="preserve">
+    <value>The delete outcome is unknown. Select Check outcome to reload the record.</value>
+  </data>
+  <data name="MasterDeleteStillPresent" xml:space="preserve">
+    <value>The record is still on the server. The original delete is unconfirmed.</value>
+  </data>
+  <data name="MasterExport" xml:space="preserve">
+    <value>Export to Excel</value>
+  </data>
+  <data name="MasterExcelFilter" xml:space="preserve">
+    <value>Excel workbook (*.xlsx)|*.xlsx</value>
+  </data>
+  <data name="MasterConfirmOverwrite" xml:space="preserve">
+    <value>The file “{0}” already exists. Replace it?</value>
+  </data>
+  <data name="MasterExportSaved" xml:space="preserve">
+    <value>Excel file saved.</value>
+  </data>
+  <data name="MasterExportFailed" xml:space="preserve">
+    <value>Could not save the Excel file to the selected location.</value>
+  </data>
+  <data name="MasterOutcomeField" xml:space="preserve">
+    <value>{0} · submitted: {1} · current on server: {2}</value>
+  </data>
+  <data name="MasterFieldInvalid" xml:space="preserve">
+    <value>Check the value for {0}. Use a decimal point.</value>
+  </data>
+  <data name="MasterSaving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="MasterSavedNeedsRefresh" xml:space="preserve">
+    <value>The server confirmed the save. Select Reload to retrieve the current record.</value>
+  </data>
+  <data name="MasterSavedServer" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="MasterUnknownUpdate" xml:space="preserve">
+    <value>The update outcome is unknown. Check the server data. This page retains the submitted request and prevents another save.</value>
+  </data>
+  <data name="MasterUnknownCreate" xml:space="preserve">
+    <value>The create outcome is unknown. The server has not supplied a record ID. Search the list and contact an administrator to verify the result. This page retains the submitted request and prevents another create.</value>
+  </data>
+  <data name="MasterOutcomeReview" xml:space="preserve">
+    <value>This is the current server data. Reloading the record does not identify which request produced it.</value>
+  </data>
+  <data name="MasterCurrencyLocked" xml:space="preserve">
+    <value>The currency cannot change after the company has recorded transactions.</value>
+  </data>
+  <data name="MasterTimeZoneLocked" xml:space="preserve">
+    <value>The time zone cannot change after the company has recorded transactions.</value>
+  </data>
+  <data name="MasterBaseUnitLocked" xml:space="preserve">
+    <value>The base unit cannot change after the item has transaction history.</value>
+  </data>
+  <data name="MasterPhysicalLocked" xml:space="preserve">
+    <value>The physical item type cannot change after the item has transaction history.</value>
+  </data>
+  <data name="MasterBaseUnitChange" xml:space="preserve">
+    <value>Resolve existing unit conversions before changing the base unit. You can use the unit conversion feature in MyWHMS web if authorized.</value>
+  </data>
+  <data name="MasterBaseUnitConversion" xml:space="preserve">
+    <value>The conversion unit must differ from the item's base unit.</value>
+  </data>
+  <data name="MasterCurrencyCode" xml:space="preserve">
+    <value>Enter a three-letter currency code.</value>
+  </data>
+  <data name="MasterTimeZoneInvalid" xml:space="preserve">
+    <value>The server does not recognize the time zone ID.</value>
+  </data>
+  <data name="MasterPageWarehouse" xml:space="preserve">
+    <value>Warehouses</value>
+  </data>
+  <data name="MasterPageProductGroup" xml:space="preserve">
+    <value>Item groups</value>
+  </data>
+  <data name="MasterPageUnitMeasure" xml:space="preserve">
+    <value>Units of measure</value>
+  </data>
+  <data name="MasterPageProduct" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="MasterPageProductUnitConversion" xml:space="preserve">
+    <value>Unit conversions</value>
+  </data>
+  <data name="MasterPageVendorGroup" xml:space="preserve">
+    <value>Vendor groups</value>
+  </data>
+  <data name="MasterPageVendorCategory" xml:space="preserve">
+    <value>Vendor categories</value>
+  </data>
+  <data name="MasterPageVendor" xml:space="preserve">
+    <value>Vendors</value>
+  </data>
+  <data name="MasterPageVendorContact" xml:space="preserve">
+    <value>Vendor contacts</value>
+  </data>
+  <data name="MasterPageTax" xml:space="preserve">
+    <value>Taxes</value>
+  </data>
+  <data name="MasterPageCompanySettings" xml:space="preserve">
+    <value>Company settings</value>
+  </data>
+  <data name="MasterPageNumberSequence" xml:space="preserve">
+    <value>Document numbering sequences</value>
+  </data>
+  <data name="MasterFieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="MasterPageRole" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="MasterPageUser" xml:space="preserve">
+    <value>User accounts</value>
+  </data>
+  <data name="MasterPageUserWarehouseGrant" xml:space="preserve">
+    <value>User warehouse access</value>
+  </data>
+  <data name="MasterFieldRoleName" xml:space="preserve">
+    <value>Role name</value>
+  </data>
+  <data name="MasterFieldUsername" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="MasterFieldDisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="MasterFieldEmail" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="MasterFieldIsActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="MasterFieldPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="MasterFieldPasswordConfirm" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="MasterFieldUserId" xml:space="preserve">
+    <value>User ID</value>
+  </data>
+  <data name="MasterFieldAllWarehouses" xml:space="preserve">
+    <value>All warehouses</value>
+  </data>
+  <data name="MasterFieldNumber" xml:space="preserve">
+    <value>Server-assigned code</value>
+  </data>
+  <data name="MasterFieldDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="MasterFieldPhysical" xml:space="preserve">
+    <value>Physical item</value>
+  </data>
+  <data name="MasterFieldUnitPriceText" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="MasterFieldBaseUnitMeasureId" xml:space="preserve">
+    <value>Base unit</value>
+  </data>
+  <data name="MasterFieldProductGroupId" xml:space="preserve">
+    <value>Item group</value>
+  </data>
+  <data name="MasterFieldProductId" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="MasterFieldUnitMeasureId" xml:space="preserve">
+    <value>Conversion unit</value>
+  </data>
+  <data name="MasterFieldFactorText" xml:space="preserve">
+    <value>Conversion factor</value>
+  </data>
+  <data name="MasterFieldStreet" xml:space="preserve">
+    <value>Street address</value>
+  </data>
+  <data name="MasterFieldCity" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="MasterFieldState" xml:space="preserve">
+    <value>Province or state</value>
+  </data>
+  <data name="MasterFieldZipCode" xml:space="preserve">
+    <value>Postal code</value>
+  </data>
+  <data name="MasterFieldCountry" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="MasterFieldPhoneNumber" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="MasterFieldFaxNumber" xml:space="preserve">
+    <value>Fax</value>
+  </data>
+  <data name="MasterFieldEmailAddress" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="MasterFieldWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="MasterFieldWhatsApp" xml:space="preserve">
+    <value>WhatsApp</value>
+  </data>
+  <data name="MasterFieldLinkedIn" xml:space="preserve">
+    <value>LinkedIn</value>
+  </data>
+  <data name="MasterFieldFacebook" xml:space="preserve">
+    <value>Facebook</value>
+  </data>
+  <data name="MasterFieldInstagram" xml:space="preserve">
+    <value>Instagram</value>
+  </data>
+  <data name="MasterFieldTwitterX" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="MasterFieldTikTok" xml:space="preserve">
+    <value>TikTok</value>
+  </data>
+  <data name="MasterFieldVendorGroupId" xml:space="preserve">
+    <value>Vendor group</value>
+  </data>
+  <data name="MasterFieldVendorCategoryId" xml:space="preserve">
+    <value>Vendor category</value>
+  </data>
+  <data name="MasterFieldVendorId" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="MasterFieldJobTitle" xml:space="preserve">
+    <value>Job title</value>
+  </data>
+  <data name="MasterFieldPercentageText" xml:space="preserve">
+    <value>Tax rate (%)</value>
+  </data>
+  <data name="MasterFieldBaseCurrency" xml:space="preserve">
+    <value>Base currency</value>
+  </data>
+  <data name="MasterFieldDisplayDecimals" xml:space="preserve">
+    <value>Displayed decimal places</value>
+  </data>
+  <data name="MasterFieldBusinessTimeZone" xml:space="preserve">
+    <value>Business time zone</value>
+  </data>
+  <data name="MasterFieldSequenceKey" xml:space="preserve">
+    <value>Sequence key</value>
+  </data>
+  <data name="MasterFieldPrefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="MasterFieldLastValue" xml:space="preserve">
+    <value>Last value</value>
+  </data>
+</root>

@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Krypton.Navigator;
 using Krypton.Toolkit;
@@ -87,6 +88,29 @@ public sealed class WorkbenchDesignerTests
             Assert.Equal(disposedEnabled, reset.Enabled);
         });
     }
+
+    [Fact]
+    public void EnglishPreviewLoadsDesignerCaptionsAndCollectionItems() =>
+        ShellTests.RunShellAsync((shell, _, _, _) =>
+        {
+            using var preview = new WorkbenchForm();
+            preview.Show(shell);
+            Assert.Equal("MyWHMS — Interface preview", preview.Text);
+            Assert.Equal(AutoScaleMode.Dpi, preview.AutoScaleMode);
+            Assert.Equal(10.5F, preview.Font.SizeInPoints);
+            Assert.Equal("Sample text", Control<KryptonTextBox>(preview, "sampleTextBox").AccessibleName);
+            Assert.Equal("No server is configured. You can still try the controls below.",
+                Control<KryptonWrapLabel>(preview, "configurationStatus").Text);
+            Assert.Equal(new[] { "First choice", "Second choice" },
+                Control<KryptonComboBox>(preview, "sampleSelection").Items.Cast<string>());
+            var list = Control<KryptonListView>(preview, "sampleList");
+            Assert.Equal(new[] { "Control", "How to try it" }, list.Columns.Cast<ColumnHeader>().Select(column => column.Text));
+            Assert.Collection(list.Items.Cast<ListViewItem>(),
+                row => AssertRow(row, "Text", "Enter text and try the clear button"),
+                row => AssertRow(row, "Decimal number", "Use the arrow keys or enter a sample number"),
+                row => AssertRow(row, "Choice", "Use the keyboard to select a sample option"));
+            return Task.CompletedTask;
+        }, uiCulture: "en-US");
 
     private static void AssertPreview(WorkbenchForm form, string status)
     {

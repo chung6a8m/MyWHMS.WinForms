@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Windows.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using MyWHMS.WinForms.Integration;
@@ -16,9 +17,13 @@ public sealed class ClientBootstrapper : IDisposable
     private bool disposed;
 
     public ClientBootstrapper(string installationDirectory, string userDataDirectory)
-        : this(installationDirectory, userDataDirectory, null) { }
+        : this(installationDirectory, userDataDirectory, new UiLanguageContext(
+            CultureInfo.CurrentUICulture.Name == UiLanguagePreferenceStore.English
+                ? UiLanguagePreferenceStore.English : UiLanguagePreferenceStore.Vietnamese,
+            new UiLanguagePreferenceStore(userDataDirectory), false)) { }
 
-    internal ClientBootstrapper(string installationDirectory, string userDataDirectory, UpdateInstallation? installation,
+    internal ClientBootstrapper(string installationDirectory, string userDataDirectory, UiLanguageContext language,
+        UpdateInstallation? installation = null,
         Func<IApplicationUpdater>? updater = null)
     {
         this.installation = installation;
@@ -26,11 +31,13 @@ public sealed class ClientBootstrapper : IDisposable
         try
         {
             var configuration = ClientConfiguration.Load(installationDirectory, userDataDirectory);
+            KryptonLocalization.Apply();
             theme = new ClientTheme();
 
             var registrations = new ServiceCollection();
             registrations.AddSingleton(configuration);
             registrations.AddSingleton(theme);
+            registrations.AddSingleton(language);
             registrations.AddSingleton(new LayoutStore(userDataDirectory));
             registrations.AddSingleton(_ => new NativeSession(configuration.ServerBaseUri));
             registrations.AddSingleton<IClientSession>(provider => provider.GetRequiredService<NativeSession>());

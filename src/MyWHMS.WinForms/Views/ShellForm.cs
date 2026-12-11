@@ -24,6 +24,7 @@ internal sealed class ShellForm : AppForm
     private readonly IServiceScopeFactory scopes;
     private readonly ClientConfiguration configuration;
     private readonly IClientSession session;
+    private readonly UiLanguageContext language;
     private readonly IApplicationUpdater? updater;
     private WinFormsDispatcher? sessionDispatcher;
     private readonly ClientTheme theme;
@@ -45,11 +46,12 @@ internal sealed class ShellForm : AppForm
     private static Rectangle[] Screens => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
 
     public ShellForm(IServiceScopeFactory scopes, ClientConfiguration configuration, ClientTheme theme, LayoutStore preferences,
-        IClientSession session, IApplicationUpdater? updater = null)
+        IClientSession session, UiLanguageContext language, IApplicationUpdater? updater = null)
     {
         this.scopes = scopes;
         this.configuration = configuration;
         this.session = session;
+        this.language = language;
         this.updater = updater;
         this.theme = theme;
         this.preferences = preferences;
@@ -110,6 +112,7 @@ internal sealed class ShellForm : AppForm
             if (session.Context == null) OpenSession();
             if (session.Context != null) navigation!.Show();
         });
+        Button(purchasing, "SessionTitle", OpenSession);
         var edit = Group("Work");
         Button(edit, "New", NewActive);
         save = Button(edit, "Save", SaveActive);
@@ -126,14 +129,15 @@ internal sealed class ShellForm : AppForm
             ItemSizeMaximum = GroupItemSize.Medium, Enabled = false
         };
         binding.Items!.Add(bindingLoad);
-        var settings = Group("Navigation");
+        var settings = Group("UiPreferences");
+        Button(settings, "UiLanguage", OpenUiLanguage).ShortcutKeys = Keys.Control | Keys.Shift | Keys.L;
         Button(settings, "LayoutSave", () => SaveLayout(true));
         Button(settings, "Reset", ResetLayout);
-        Button(settings, "SessionTitle", OpenSession);
         if (updater != null) Button(Group("UpdateTitle"), "UpdateCheck", ApplyUpdate).ShortcutKeys = Keys.Control | Keys.Shift | Keys.U;
 
         tabs.Button.CloseButtonAction = CloseButtonAction.None;
         tabs.Button.CloseButtonDisplay = ButtonDisplay.ShowEnabled;
+        tabs.Button.CloseButton.ToolTipTitle = T("Close");
         tabs.CloseAction += (_, e) =>
         {
             e.Action = CloseButtonAction.None;
@@ -151,8 +155,16 @@ internal sealed class ShellForm : AppForm
             Bounds = Bootstrap.Layout.Visible(layout.Window, screens, MinimumSize);
             navigation.Restore(layout, screens);
             Open("Documents");
-            if (recovered) status.Text = T("Recovered");
+            if (language.Recovered) status.Text = T("UiLanguageRecovered");
+            else if (recovered) status.Text = T("Recovered");
         };
+    }
+
+    private void OpenUiLanguage()
+    {
+        using var dialog = new UiLanguageDialog(language);
+        if (dialog.ShowDialog(this) == DialogResult.OK && dialog.SavedCultureName is string saved)
+            status.Text = T("UiLanguageConfirmed", UiLanguageDialog.DisplayName(saved));
     }
 
     private void Preview()
