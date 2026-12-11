@@ -1,10 +1,10 @@
 ﻿# WF-L10N-01 laptop qualification — English/Vietnamese client
 
-Status: **PLANNED / NOT_VERIFIED**. Execute after the [WF-DESIGN-01 dependency](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md) and [WF-L10N-01 design](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) are implemented. This documentation has not run a bilingual client. Record results in [WF-L10N-01 evidence](evidence/WF-L10N-01.md).
+Status: **IMPLEMENTED / QUALIFICATION OPEN**. Use the WF-L10N-01 implementation candidate after the accepted [WF-DESIGN-01 dependency](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md). Record results in [WF-L10N-01 evidence](evidence/WF-L10N-01.md).
 
 ## 1. Candidate, account and environment
 
-Use one stable implementation checkout, preferably at a short path, and record SHA plus clean/dirty status. Record the completed WF-DESIGN-01 prerequisite and any full delta affecting its evidence. The planned focused test classes below must exist; zero discovery is a failure.
+Use one stable implementation checkout, preferably at a short path, and record SHA plus clean/dirty status. Record the completed WF-DESIGN-01 prerequisite and any full delta affecting its evidence. The focused test classes are listed below; zero discovery is a failure.
 
 Record Windows edition/build, x64 architecture, Framework release/runtime, actual SDK/MSBuild/compiler, package-lock identities, current OS regional format, current UI culture, palette, display scale and monitor arrangement. Use current `global.json` and package pins. Visual Studio Designer qualification remains a separate observation if resources/layout require a new Designer run.
 
