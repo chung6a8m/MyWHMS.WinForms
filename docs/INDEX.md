@@ -45,6 +45,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-04 scope, evidence and closeout](acceptance/evidence/WF-04.md#closeout--2026-12-11-asiabangkok) | Accepted purchase orders, receipts, inventory inquiry, review closure, exact PR/main evidence and bounded local/backend verification. |
 | [WF-05 purchase-to-stock walkthrough](acceptance/WF-05-WALKTHROUGH.md) | Reproduce the isolated trial, compare booked amounts and record desktop observations. |
 | [WF-05 plan](superpowers/plans/2026-12-11-wf-05-first-flow.md) and [closeout](acceptance/evidence/WF-05.md#closeout--2026-12-11-asiabangkok) | Candidate impact, accepted native HTTP/STA and staged qualification, review fixes, exact PR/main evidence and remaining gate limits. |
+| [WF-07 impact and evidence](acceptance/evidence/WF-07.md) | Sales masters, orders, reservations, delivery, operation recovery and candidate verification. |
 | [WF-00 laptop procedure](acceptance/WF-00-LAPTOP.md) | Windows 10/11 startup, Designer and representative DPI observations. |
 | [Dependency notices](references/DEPENDENCY_NOTICES.md) | Resolved package licenses and attribution. |
 | [WF-00 implementation plan](superpowers/plans/2026-12-10-wf-00-foundation.md) | First executable foundation tasks and validation interface. |

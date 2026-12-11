@@ -234,7 +234,7 @@ public sealed partial class FirstFlowTests
         });
     }
 
-    private static void WithDialog(Action open, Func<Form, bool> match, Func<Form, Task> handle)
+    internal static void WithDialog(Action open, Func<Form, bool> match, Func<Form, Task> handle)
     {
         Exception? failure = null;
         bool found = false;

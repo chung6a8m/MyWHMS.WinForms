@@ -5,6 +5,25 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="PurchaseMenu" xml:space="preserve"><value>Mua hàng và tồn kho</value></data>
+  <data name="SalesMenu" xml:space="preserve"><value>Bán hàng và giao hàng</value></data>
+  <data name="SalesOrderList" xml:space="preserve"><value>Đơn bán hàng</value></data>
+  <data name="SalesOrderEditor" xml:space="preserve"><value>Đơn bán hàng</value></data>
+  <data name="SalesDeliveryList" xml:space="preserve"><value>Phiếu giao hàng</value></data>
+  <data name="SalesDeliveryEditor" xml:space="preserve"><value>Phiếu giao hàng</value></data>
+  <data name="SalesSourceOrder" xml:space="preserve"><value>Đơn bán nguồn</value></data>
+  <data name="SalesSourceLine" xml:space="preserve"><value>Dòng đơn bán nguồn</value></data>
+  <data name="SalesSourceClosed" xml:space="preserve"><value>Đơn bán nguồn hiện không mở để giao hàng.</value></data>
+  <data name="SalesNoSourceLines" xml:space="preserve"><value>Đơn bán không còn dòng giữ chỗ đủ điều kiện để giao.</value></data>
+  <data name="SalesInvalidHeader" xml:space="preserve"><value>Kiểm tra kho, ngày, khách hàng hoặc đơn bán nguồn. Chứng từ cần ít nhất một dòng.</value></data>
+  <data name="SalesActionClose" xml:space="preserve"><value>Đóng đơn bán</value></data>
+  <data name="SalesChangeParent" xml:space="preserve"><value>Đổi đơn bán nguồn sẽ bỏ các dòng giao hiện tại. Tiếp tục?</value></data>
+  <data name="SalesRelatedRefresh" xml:space="preserve"><value>Dữ liệu liên quan đến đơn bán đã thay đổi. Chọn Đọc lại để tải trạng thái và các dòng nguồn hiện tại.</value></data>
+  <data name="PurchaseReservedQuantity" xml:space="preserve"><value>Đang giữ chỗ (đv cơ sở)</value></data>
+  <data name="PurchaseDeliveredQuantity" xml:space="preserve"><value>Đã giao (đv cơ sở)</value></data>
+  <data name="PurchaseReleasedQuantity" xml:space="preserve"><value>Đã giải phóng (đv cơ sở)</value></data>
+  <data name="PurchaseStockValue" xml:space="preserve"><value>Biến động giá trị tồn kho</value></data>
+  <data name="PurchaseUnitCost" xml:space="preserve"><value>Đơn giá xuất kho</value></data>
+  <data name="SalesStockCurrency" xml:space="preserve"><value>Tiền tệ ghi nhận {0}</value></data>
   <data name="PurchaseOrderList" xml:space="preserve"><value>Đơn mua hàng</value></data>
   <data name="PurchaseReceiptList" xml:space="preserve"><value>Phiếu nhập hàng</value></data>
   <data name="PurchaseInventory" xml:space="preserve"><value>Tra cứu tồn kho</value></data>
@@ -81,7 +100,11 @@
   <data name="PurchaseCommitted" xml:space="preserve"><value>Máy chủ xác nhận thao tác gốc đã hoàn tất.</value></data>
   <data name="PurchaseSuperseded" xml:space="preserve"><value>Yêu cầu gốc xung đột với trạng thái hiện tại trên máy chủ.</value></data>
   <data name="PurchaseErrorPurchaseOrderRevisionConflict" xml:space="preserve"><value>Đơn mua đã đổi phiên bản. Kiểm tra thay đổi đang giữ trước khi đọc lại.</value></data>
-  <data name="PurchaseErrorInventoryDocumentRevisionConflict" xml:space="preserve"><value>Phiếu nhập đã đổi phiên bản. Kiểm tra thay đổi đang giữ trước khi đọc lại.</value></data>
+  <data name="PurchaseErrorInventoryDocumentRevisionConflict" xml:space="preserve"><value>Chứng từ đã đổi phiên bản. Kiểm tra thay đổi đang giữ trước khi đọc lại.</value></data>
+  <data name="PurchaseErrorSalesOrderRevisionConflict" xml:space="preserve"><value>Đơn bán đã đổi phiên bản. Kiểm tra thay đổi đang giữ trước khi đọc lại.</value></data>
+  <data name="PurchaseErrorSalesOrderPendingDeliveries" xml:space="preserve"><value>Hãy xử lý phiếu giao nháp hoặc đã xác nhận trước khi kết thúc đơn bán.</value></data>
+  <data name="PurchaseErrorSalesOrderTransitionInvalid" xml:space="preserve"><value>Trạng thái đơn bán hiện tại không cho phép thao tác.</value></data>
+  <data name="PurchaseErrorSalesCurrencyMismatch" xml:space="preserve"><value>Tiền tệ công ty hiện tại khác tiền tệ đơn bán đã xác nhận.</value></data>
   <data name="PurchaseErrorPurchaseOrderPendingReceipts" xml:space="preserve"><value>Hãy xử lý phiếu nhập nháp hoặc đã xác nhận trước khi kết thúc đơn mua.</value></data>
   <data name="PurchaseErrorPurchaseOrderTransitionInvalid" xml:space="preserve"><value>Trạng thái đơn mua hoặc tình trạng nhập hàng hiện tại không cho phép thao tác.</value></data>
   <data name="PurchaseErrorPurchaseQuantityExceeded" xml:space="preserve"><value>Số lượng nhập vượt số lượng còn lại của đơn mua.</value></data>

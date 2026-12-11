@@ -15,12 +15,12 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
     internal AppUserControl View { get; private set; } = null!;
     private EventHandler? changed;
     private Action<PurchaseKind>? purchaseChanged;
-    private Action<string>? orderChanged;
+    private Action<PurchaseKind, string>? orderChanged;
     private string caption = "";
 
     internal void Initialize(PageSession session, string caption, Action<int> open, Func<bool> canLeave, Action save, EventHandler notify,
         Action<PurchaseKind, string?, string?> openPurchase, Action<PurchaseKind> purchaseChanged,
-        Action<string> orderChanged, string? sourceOrderHint)
+        Action<PurchaseKind, string> orderChanged, string? sourceOrderHint)
     {
         this.caption = caption;
         Tab.UniqueName = session.Key.ToString("N");
@@ -33,16 +33,13 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
             "Master" => new MasterView(masters, canLeave, save),
             "BindingNative" => new BindingPreviewView(session),
             "Document" => new DocumentView(documents, session.Id, save),
-            "PurchaseOrderList" or "PurchaseReceiptList" or "PurchaseInventory" when session.Owner is { } listOwner =>
-                new PurchaseBrowseView(session.Kind switch
-                {
-                    "PurchaseOrderList" => PurchaseKind.Order,
-                    "PurchaseReceiptList" => PurchaseKind.Receipt,
-                    _ => null
-                }, listOwner, clientSession, purchasingDocuments, purchasingReads, session.Lifetime),
-            "PurchaseOrderEditor" or "PurchaseReceiptEditor" when session.Owner is { } editorOwner =>
-                new PurchaseEditorView(session, session.Kind == "PurchaseOrderEditor" ? PurchaseKind.Order : PurchaseKind.Receipt,
-                    editorOwner, clientSession, purchasingDocuments, masterApi, purchasingReads, sourceOrderHint),
+            "PurchaseInventory" when session.Owner is { } inventoryOwner =>
+                new PurchaseBrowseView(null, inventoryOwner, clientSession, purchasingDocuments, purchasingReads, session.Lifetime),
+            _ when session.Owner is { } listOwner && DocumentKind(session.Kind, "List") is { } listKind =>
+                new PurchaseBrowseView(listKind, listOwner, clientSession, purchasingDocuments, purchasingReads, session.Lifetime),
+            _ when session.Owner is { } editorOwner && DocumentKind(session.Kind, "Editor") is { } editorKind =>
+                new PurchaseEditorView(session, editorKind, editorOwner, clientSession, purchasingDocuments, masterApi,
+                    purchasingReads, sourceOrderHint),
             _ when session.Owner is { } owner => new PurchasingMasterView(session,
                 MasterDefinitions.All.First(definition => definition.Key == session.Kind), owner, clientSession, masterApi),
             _ => throw new ArgumentOutOfRangeException(nameof(session), session.Kind, "Unknown page kind.")
@@ -61,7 +58,7 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
         }
         if (View is PurchaseBrowseView browse && browse.Kind is { } kind)
         {
-            browse.Opened += document => openPurchase(kind, document.Id, document.PurchaseOrderId);
+            browse.Opened += document => openPurchase(kind, document.Id, document.SourceOrderId(kind));
             browse.NewRequested += () => openPurchase(kind, null, null);
         }
         if (View is PurchaseEditorView purchase)
@@ -77,6 +74,24 @@ internal sealed class PageContent(DocumentCatalog documents, MasterCatalog maste
         }
         Tab.Controls.Add(View);
     }
+
+    internal static string DocumentPage(PurchaseKind kind, string suffix) => (kind switch
+    {
+        PurchaseKind.Order => "PurchaseOrder",
+        PurchaseKind.Receipt => "PurchaseReceipt",
+        PurchaseKind.SalesOrder => "SalesOrder",
+        PurchaseKind.Delivery => "SalesDelivery",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    }) + suffix;
+
+    internal static PurchaseKind? DocumentKind(string page, string suffix) => page switch
+    {
+        _ when page == "PurchaseOrder" + suffix => PurchaseKind.Order,
+        _ when page == "PurchaseReceipt" + suffix => PurchaseKind.Receipt,
+        _ when page == "SalesOrder" + suffix => PurchaseKind.SalesOrder,
+        _ when page == "SalesDelivery" + suffix => PurchaseKind.Delivery,
+        _ => null
+    };
 
     internal void RefreshState(PageSession session)
     {

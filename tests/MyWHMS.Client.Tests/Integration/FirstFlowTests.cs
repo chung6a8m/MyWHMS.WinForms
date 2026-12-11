@@ -306,6 +306,25 @@ public sealed partial class FirstFlowTests
 
         internal Task<PurchaseDetail> Detail(PurchaseKind kind, string id) => documents.RetrieveAsync(context, kind, id, Token);
 
+        internal Task<PurchaseList> List(PurchaseKind kind, string search, bool confirmedOrders = false) =>
+            documents.ListAsync(context, kind, search, 0, 25, confirmedOrders, Token);
+
+        internal Task<MasterRow> Master(MasterDefinition definition, int id) =>
+            masters.RetrieveAsync(context, definition, id, Token);
+
+        internal Task<LookupPage> Lookup(MasterDefinition definition, string search) =>
+            masters.LookupAsync(context, definition, search, 0, 25, Token);
+
+        internal Task<int> UpdateMaster(MasterDefinition definition, int id, string description) =>
+            masters.SaveAsync(context, definition, new MasterChange(id,
+                new System.Collections.Generic.Dictionary<string, object?> { ["Description"] = description }), Token);
+
+        internal Task<bool> DeleteMaster(MasterDefinition definition, int id) =>
+            masters.DeleteAsync(context, definition, id, Token);
+
+        internal Task<BackendFile> ExportMaster(MasterDefinition definition, string search) =>
+            masters.ExportAsync(context, definition, search, Token);
+
         internal Task<WarehouseReport> Inventory(InventoryInquiry inquiry, string? search = null) =>
             reads.ReadInventoryAsync(context, inquiry, Warehouse, search, null, null, 0, 25, Token);
 

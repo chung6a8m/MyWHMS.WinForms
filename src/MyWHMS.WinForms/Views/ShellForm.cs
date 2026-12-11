@@ -168,13 +168,17 @@ internal sealed class ShellForm : AppForm
     {
         sessionStatus.Text = SessionViewModel.FormatSession(session, configuration.ServerBaseUri);
         var context = session.Context;
-        navigation?.SetMasterPages(MasterDefinitions.All.Where(definition => definition.CanList(context))
+        navigation?.SetMasterPages(MasterDefinitions.Purchasing.Where(definition => definition.CanList(context))
             .Select(definition => definition.Key).ToArray());
         var purchasing = new List<string>();
         if (PurchasingDocuments.Allows(context, PurchaseKind.Order, "List")) purchasing.Add("PurchaseOrderList");
         if (PurchasingDocuments.Allows(context, PurchaseKind.Receipt, "List")) purchasing.Add("PurchaseReceiptList");
         if (PurchasingReads.CanReadInventory(context)) purchasing.Add("PurchaseInventory");
         navigation?.SetPurchasingPages(purchasing.ToArray());
+        navigation?.SetSalesPages(new[] { PurchaseKind.SalesOrder, PurchaseKind.Delivery }
+            .Where(kind => PurchasingDocuments.Allows(context, kind, "List"))
+            .Select(kind => PageContent.DocumentPage(kind, "List")).ToArray(),
+            MasterDefinitions.Sales.Where(definition => definition.CanList(context)).Select(definition => definition.Key).ToArray());
         if (!session.HasAccount)
         {
             foreach (var page in workspace.Pages.Where(p => p.Owner != null && !p.IsDirty && !p.Blocked).ToArray())
@@ -228,11 +232,12 @@ internal sealed class ShellForm : AppForm
 
     private void Open(string key)
     {
-        if (key is "PurchaseOrderList" or "PurchaseReceiptList" or "PurchaseInventory")
+        var kind = PageContent.DocumentKind(key, "List");
+        if (kind != null || key == "PurchaseInventory")
         {
             if (session.Context is not { } context) return;
-            bool permitted = key == "PurchaseInventory" ? PurchasingReads.CanReadInventory(context) :
-                PurchasingDocuments.Allows(context, key == "PurchaseOrderList" ? PurchaseKind.Order : PurchaseKind.Receipt, "List");
+            bool permitted = kind is { } documentKind ? PurchasingDocuments.Allows(context, documentKind, "List") :
+                PurchasingReads.CanReadInventory(context);
             if (permitted) ShowPage(workspace.OpenPurchasing(key, context.Binding, null, singleton: true), T(key));
         }
         else if (MasterDefinitions.All.FirstOrDefault(definition => definition.Key == key) is { } master)
@@ -257,7 +262,7 @@ internal sealed class ShellForm : AppForm
         var context = session.Context;
         if (context == null || !PurchasingDocuments.Allows(context, kind, "Retrieve") ||
             (id == null && (!PurchasingDocuments.Allows(context, kind, "Create") || context.Warehouses.Count == 0))) return;
-        var key = kind == PurchaseKind.Order ? "PurchaseOrderEditor" : "PurchaseReceiptEditor";
+        var key = PageContent.DocumentPage(kind, "Editor");
         var page = workspace.OpenPurchasing(key, context.Binding, id, singleton: false);
         ShowPage(page, id == null ? T("PurchaseDraftTab", T(key), ++draftNumber) : T(key), sourceOrderHint);
     }
@@ -266,16 +271,16 @@ internal sealed class ShellForm : AppForm
     {
         if (disposing) return;
         var lists = pages.Values.Select(entry => entry.Content.View).OfType<PurchaseBrowseView>()
-            .Where(list => list.Kind == kind || list.Kind == null && kind == PurchaseKind.Receipt).ToArray();
+            .Where(list => list.Kind == kind || list.Kind == null && kind != PurchaseKind.Order).ToArray();
         await Task.WhenAll(lists.Select(list => list.RefreshAsync()));
     }
 
-    private void PurchaseOrderChanged(PageSession origin, string orderId)
+    private void PurchaseOrderChanged(PageSession origin, PurchaseKind kind, string orderId)
     {
         if (disposing) return;
         foreach (var entry in pages)
             if (!ReferenceEquals(entry.Key, origin) && ReferenceEquals(entry.Key.Owner, origin.Owner) &&
-                entry.Value.Content.View is PurchaseEditorView editor)
+                entry.Value.Content.View is PurchaseEditorView editor && editor.Kind.ParentOrder() == kind.ParentOrder())
                 editor.InvalidateDependency(orderId);
     }
 
@@ -289,7 +294,7 @@ internal sealed class ShellForm : AppForm
                 var content = scope.ServiceProvider.GetRequiredService<PageContent>();
                 content.Initialize(page, caption, id => OpenDocument(id), () => Resolve(new[] { page }),
                     SaveActive, (_, _) => Changed(page), OpenPurchase, PurchaseChanged,
-                    orderId => PurchaseOrderChanged(page, orderId), sourceOrderHint);
+                    (kind, orderId) => PurchaseOrderChanged(page, kind, orderId), sourceOrderHint);
                 entry = (scope, content);
                 pages.Add(page, entry);
                 content.RefreshState(page);

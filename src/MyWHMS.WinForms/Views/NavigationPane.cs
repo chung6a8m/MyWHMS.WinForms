@@ -19,8 +19,11 @@ internal sealed class NavigationPane : IDisposable
     private KryptonPage? navigation;
     private TreeNode? masterRoot;
     private TreeNode? purchasingRoot;
+    private TreeNode? salesRoot;
     private string[] masterKeys = Array.Empty<string>();
     private string[] purchasingKeys = Array.Empty<string>();
+    private string[] salesKeys = Array.Empty<string>();
+    private string[] salesMasterKeys = Array.Empty<string>();
 
     internal NavigationPane(Form owner, Control host, Action<string> open)
     {
@@ -47,7 +50,9 @@ internal sealed class NavigationPane : IDisposable
         masterRoot = tree.Nodes.Add(T("MasterPurchasing"));
         PopulateMaster();
         purchasingRoot = tree.Nodes.Add(T("PurchaseMenu"));
-        PopulatePurchasing();
+        PopulateDocuments(purchasingRoot, purchasingKeys);
+        salesRoot = tree.Nodes.Add(T("SalesMenu"));
+        PopulateSales();
         tree.NodeMouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left && e.Node.Tag is string key) open(key);
@@ -96,15 +101,32 @@ internal sealed class NavigationPane : IDisposable
     {
         if (keys.SequenceEqual(purchasingKeys)) return;
         purchasingKeys = keys;
-        PopulatePurchasing();
+        PopulateDocuments(purchasingRoot, purchasingKeys);
     }
 
-    private void PopulatePurchasing()
+    internal void SetSalesPages(string[] keys, string[] masterKeys)
     {
-        if (purchasingRoot == null) return;
-        purchasingRoot.Nodes.Clear();
-        foreach (var key in purchasingKeys) purchasingRoot.Nodes.Add(new TreeNode(T(key)) { Tag = key });
-        purchasingRoot.Expand();
+        if (keys.SequenceEqual(salesKeys) && masterKeys.SequenceEqual(salesMasterKeys)) return;
+        salesKeys = keys;
+        salesMasterKeys = masterKeys;
+        PopulateSales();
+    }
+
+    private void PopulateSales()
+    {
+        if (salesRoot == null) return;
+        PopulateDocuments(salesRoot, salesKeys);
+        foreach (var key in salesMasterKeys)
+            salesRoot.Nodes.Add(new TreeNode(T("MasterPage" + key)) { Tag = key });
+        salesRoot.Expand();
+    }
+
+    private static void PopulateDocuments(TreeNode? root, string[] keys)
+    {
+        if (root == null) return;
+        root.Nodes.Clear();
+        foreach (var key in keys) root.Nodes.Add(new TreeNode(T(key)) { Tag = key });
+        root.Expand();
     }
 
     private void PopulateMaster()
