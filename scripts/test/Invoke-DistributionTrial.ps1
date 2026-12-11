@@ -30,7 +30,7 @@ $installation = & $manager @installArguments
 [void][IO.Directory]::CreateDirectory($installation.UserData)
 Copy-Item -LiteralPath $next.Catalog -Destination (Join-Path $installation.UserData 'update-feed.json')
 $probePath = Join-Path $results 'installed-probe.json'
-$probe = Start-Process -FilePath $installation.Executable -ArgumentList @('--probe-output', ('"' + $probePath + '"')) -Wait -PassThru
+$probe = Start-Process -FilePath $installation.Executable -ArgumentList @('--probe-output', ('"' + $probePath + '"')) -WindowStyle Hidden -Wait -PassThru
 if ($probe.ExitCode -ne 0 -or !(Test-Path -LiteralPath $probePath)) { throw 'Installed package did not pass the startup probe.' }
 
 $env:MYWHMS_DISTRIBUTION_INSTALLATION = $installation.InstallRoot

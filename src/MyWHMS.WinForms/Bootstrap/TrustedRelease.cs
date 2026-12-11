@@ -51,22 +51,37 @@ internal sealed class TrustedRelease(ClientRelease display, Uri uri, string sha2
         using var output = new FileStream(destFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromMinutes(3));
+        try
+        {
+            await TransferAsync(output, deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested)
+        {
+            throw new TimeoutException("The approved package download timed out.");
+        }
+        progress?.Report(1);
+    }
+
+    private async Task TransferAsync(Stream output, CancellationToken token)
+    {
         if (uri.IsFile)
         {
             UpdateInstallation.CheckPath(uri.LocalPath);
             using var source = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
-            await VerifiedUpdatePackage.CopyBoundedAsync(source, output, VerifiedUpdatePackage.MaximumArchiveBytes, deadline.Token)
+            await VerifiedUpdatePackage.CopyBoundedAsync(source, output, VerifiedUpdatePackage.MaximumArchiveBytes, token)
                 .ConfigureAwait(false);
         }
         else
         {
-            using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
-            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
+            using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+            {
+                Timeout = Timeout.InfiniteTimeSpan
+            };
+            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             using var source = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-            await VerifiedUpdatePackage.CopyBoundedAsync(source, output, VerifiedUpdatePackage.MaximumArchiveBytes, deadline.Token)
+            await VerifiedUpdatePackage.CopyBoundedAsync(source, output, VerifiedUpdatePackage.MaximumArchiveBytes, token)
                 .ConfigureAwait(false);
         }
-        progress?.Report(1);
     }
 }

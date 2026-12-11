@@ -485,14 +485,8 @@ internal sealed class ShellForm : AppForm
                 status.Text = T("UpdateBlocked");
                 return;
             }
-            // Freeze editor input during an awaited Save. Discard only takes effect if the final close succeeds.
-            var failed = await CloseGuard.ResolveAsync(workspace.Pages, dirty =>
-            {
-                var choice = PromptClose(dirty);
-                if (choice == CloseChoice.Save) Enabled = false;
-                return choice;
-            }, ActivatePage);
-            Enabled = true;
+            // Discard only takes effect if the final close succeeds.
+            var failed = await CloseGuard.ResolveAsync(workspace.Pages, PromptClose, ActivatePage, SaveBeforeUpdateAsync);
             if (!ShowCloseBlocker(failed)) return;
 
             UpdateProgressDialog.Run<ClientRelease>(this, T("UpdatePreparing"), async token =>
@@ -514,8 +508,17 @@ internal sealed class ShellForm : AppForm
         finally
         {
             updateExit = applyingUpdate = false;
-            if (!disposing) Enabled = true;
         }
+    }
+
+    private async Task<bool> SaveBeforeUpdateAsync(PageSession page)
+    {
+        // Immediate validation can still focus the input. Freeze the shell only while the save is pending.
+        var save = page.SaveAsync();
+        if (save.IsCompleted) return await save;
+        Enabled = false;
+        try { return await save; }
+        finally { if (!disposing) Enabled = true; }
     }
 
     private bool Resolve(IEnumerable<PageSession> targets) => ShowCloseBlocker(CloseGuard.Resolve(targets, PromptClose, ActivatePage));

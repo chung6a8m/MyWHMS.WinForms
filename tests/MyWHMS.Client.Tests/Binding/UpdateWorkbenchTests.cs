@@ -42,6 +42,7 @@ public sealed class UpdateWorkbenchTests
     [Theory]
     [InlineData("dirty-cancel")]
     [InlineData("failed-save")]
+    [InlineData("save-before-update")]
     [InlineData("discard-launch-failure")]
     [InlineData("in-flight")]
     [InlineData("uncertain")]
@@ -51,11 +52,15 @@ public sealed class UpdateWorkbenchTests
         var updater = new FixtureUpdater { WaitForCancel = scenario == "cancel-preparation" };
         ShellTests.RunShellAsync(async (form, _, tabs, button) =>
         {
-            button("New").PerformClick();
+            var saving = scenario == "save-before-update";
+            if (saving)
+                Assert.IsType<Krypton.Toolkit.KryptonButton>(Assert.Single(tabs.SelectedPage!.Controls.Find("openRecord", true))).PerformClick();
+            else button("New").PerformClick();
             var tab = tabs.SelectedPage!;
             var page = Assert.IsType<PageSession>(tab.Tag);
             var title = Assert.Single(tab.Controls.Find("documentTitle", true));
-            title.Text = " ";
+            var edit = saving ? "Phiếu thử cập nhật" : " ";
+            title.Text = edit;
             page.Operation = scenario switch
             {
                 "in-flight" => Operation.InFlight,
@@ -76,7 +81,7 @@ public sealed class UpdateWorkbenchTests
                         dialog.DialogResult = scenario switch
                         {
                             "dirty-cancel" => DialogResult.Cancel,
-                            "failed-save" => DialogResult.Yes,
+                            "failed-save" or "save-before-update" => DialogResult.Yes,
                             _ => DialogResult.No
                         };
                     }
@@ -96,11 +101,11 @@ public sealed class UpdateWorkbenchTests
 
             Assert.True(consented);
             Assert.Equal(initialOperation == Operation.None, dirtyPrompt);
-            Assert.Equal(scenario is "discard-launch-failure" or "cancel-preparation" ? 1 : 0, updater.Preparations);
-            Assert.Equal(scenario == "discard-launch-failure" ? 1 : 0, updater.Launches);
+            Assert.Equal(scenario is "discard-launch-failure" or "cancel-preparation" or "save-before-update" ? 1 : 0, updater.Preparations);
+            Assert.Equal(scenario is "discard-launch-failure" or "save-before-update" ? 1 : 0, updater.Launches);
             Assert.Equal(initialOperation, page.Operation);
-            Assert.Equal(" ", title.Text);
-            Assert.True(page.IsDirty);
+            Assert.Equal(edit, title.Text);
+            Assert.Equal(!saving, page.IsDirty);
             Assert.False(form.IsDisposed);
 
             page.Operation = Operation.None;

@@ -154,7 +154,7 @@ internal static class CloseGuard
     }
 
     internal static async Task<PageSession?> ResolveAsync(IEnumerable<PageSession> pages, Func<PageSession[], CloseChoice> ask,
-        Action<PageSession> activate)
+        Action<PageSession> activate, Func<PageSession, Task<bool>>? save = null)
     {
         var snapshot = pages.ToArray();
         if (snapshot.All(page => page.AsyncEditor == null)) return Resolve(snapshot, ask, activate);
@@ -165,10 +165,11 @@ internal static class CloseGuard
         if (choice == CloseChoice.Cancel) return dirty[0];
         if (snapshot.FirstOrDefault(page => page.Blocked) is { } changed) return changed;
         if (choice == CloseChoice.Discard) return null;
+        save ??= static page => page.SaveAsync();
         foreach (var page in dirty)
         {
             activate(page);
-            if (!page.CanSave || !await page.SaveAsync() || page.Blocked || page.IsDirty) return page;
+            if (!page.CanSave || !await save(page) || page.Blocked || page.IsDirty) return page;
         }
         return snapshot.FirstOrDefault(page => page.Blocked || page.IsDirty);
     }

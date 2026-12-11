@@ -68,6 +68,7 @@ public sealed class UpdateTrialTests
         using (copyBlocker)
         {
             await WaitUntil(() => TryReadLog(onovaStorage).Contains("System.IO.IOException"));
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(root)!, "onova-copy-failure.log"), TryReadLog(onovaStorage));
             Assert.True(File.Exists(pendingFile));
             Assert.Equal(originalSlot, File.ReadAllText(active));
             Assert.Equal(originalHash, Hash(originalExe));
@@ -101,6 +102,7 @@ public sealed class UpdateTrialTests
             Assert.Equal(originalLayout, Hash(layout));
             Assert.Equal(originalSlot, File.ReadAllText(Path.Combine(root, "previous.txt")));
             Assert.Contains("Update completed successfully.", TryReadLog(onovaStorage));
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(root)!, "onova-restart.log"), TryReadLog(onovaStorage));
             Assert.Throws<IOException>(() => UpdateInstallation.Open(Path.GetDirectoryName(updatedPath)!));
         }
         finally
@@ -148,6 +150,8 @@ public sealed class UpdateTrialTests
                 if (found == null && HasWorkbench(process) && string.Equals(process.MainModule?.FileName, executable,
                     StringComparison.OrdinalIgnoreCase))
                 {
+                    // Keep a process handle so .NET Framework can read ExitCode after this child has exited.
+                    _ = process.Handle;
                     found = process;
                     continue;
                 }

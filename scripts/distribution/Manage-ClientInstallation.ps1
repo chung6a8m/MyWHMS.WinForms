@@ -59,6 +59,22 @@ function Get-Executable([string]$ReleaseSlot) {
     $executable
 }
 
+function Assert-PlainTree([string]$Path) {
+    Assert-PlainPath $Path
+    foreach ($item in Get-ChildItem -LiteralPath $Path -Force) {
+        Assert-PlainPath $item.FullName
+        if ($item.PSIsContainer) { Assert-PlainTree $item.FullName }
+    }
+}
+
+function Remove-ReleaseSlot([string]$ReleaseSlot) {
+    if ($ReleaseSlot -cnotmatch '^[a-f0-9]{32}$') { throw 'Invalid release slot.' }
+    $path = [IO.Path]::GetFullPath((Join-Path $versions $ReleaseSlot))
+    if ([IO.Path]::GetDirectoryName($path) -cne $versions) { throw 'Release slot is outside the installation.' }
+    Assert-PlainTree $path
+    Remove-Item -LiteralPath $path -Recurse
+}
+
 Assert-PlainPath $root
 if ($Action -eq 'Launch') {
     $exe = Get-Executable (Read-Slot $activeFile)
@@ -71,6 +87,7 @@ $lockPath = Join-Path $root 'instance.lock'
 Assert-PlainPath $lockPath
 $lease = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None')
 $updaterGuard = $null
+$newSlot = $null
 try {
     $digest = [Security.Cryptography.SHA256]::Create()
     try {
@@ -85,7 +102,11 @@ try {
 
     if ($Action -eq 'Install') {
         if (!$Archive -or !$ExpectedSha256) { throw 'Supply the archive and its independently approved SHA-256.' }
-        if (@(Get-ChildItem -LiteralPath $root -Force | Where-Object Name -ne 'instance.lock').Count -ne 0) {
+        Assert-PlainPath $versions
+        if (@(Get-ChildItem -LiteralPath $root -Force | Where-Object {
+            $_.Name -ne 'instance.lock' -and !($_.Name -eq 'versions' -and $_.PSIsContainer -and
+                @(Get-ChildItem -LiteralPath $versions -Force).Count -eq 0)
+        }).Count -ne 0) {
             throw 'First install requires a new or empty installation directory.'
         }
         Add-Type -AssemblyName System.IO.Compression
@@ -154,6 +175,11 @@ try {
                     $header.BaseStream.Position = $header.ReadUInt32()
                     if ($header.ReadUInt32() -ne 0x4550 -or $header.ReadUInt16() -ne 0x8664) { throw 'Expected a Windows x64 executable.' }
                 } finally { $header.Dispose() }
+                $report = Join-Path $root ([guid]::NewGuid().ToString('N') + '.probe')
+                try {
+                    $probe = Start-Process -FilePath $exe -ArgumentList @('--probe-output', ('"' + $report + '"')) -WindowStyle Hidden -PassThru -Wait
+                    if ($probe.ExitCode -ne 0 -or ![IO.File]::Exists($report)) { throw 'The extracted release failed its dependency probe.' }
+                } finally { [IO.File]::Delete($report) }
                 Set-Slot $activeFile $newSlot
                 [pscustomobject]@{ Executable = $exe; InstallRoot = $root; UserData = $data; Version = $metadata.Version }
             } finally { $zip.Dispose() }
@@ -176,12 +202,14 @@ try {
             ([IO.File]::Exists($previousFile) -and $Slot -eq (Read-Slot $previousFile))) {
             throw 'Specify an inactive, unretained release slot with no update pending.'
         }
-        $path = [IO.Path]::GetFullPath((Join-Path $versions $Slot))
-        if ([IO.Path]::GetDirectoryName($path) -cne $versions) { throw 'Release slot is outside the installation.' }
-        Assert-PlainPath $path
-        foreach ($item in Get-ChildItem -LiteralPath $path -Recurse -Force) { Assert-PlainPath $item.FullName }
-        Remove-Item -LiteralPath $path -Recurse
+        Remove-ReleaseSlot $Slot
     }
+} catch {
+    if ($newSlot -and ![IO.File]::Exists($activeFile) -and [IO.Directory]::Exists((Join-Path $versions $newSlot))) {
+        try { Remove-ReleaseSlot $newSlot }
+        catch { Write-Warning 'The incomplete installation directory could not be removed.' }
+    }
+    throw
 } finally {
     if ($updaterGuard) { $updaterGuard.Dispose() }
     $lease.Dispose()
