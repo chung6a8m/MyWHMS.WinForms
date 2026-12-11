@@ -47,6 +47,14 @@ For every used palette, check normal, focused, selected, selected-without-focus,
 
 Microsoft documents Framework high-DPI opt-in and warns about conflicting manifest settings: [High DPI support](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/high-dpi-support-in-windows-forms). Its TableLayoutPanel guidance also describes nesting and Designer visual-inheritance limitations: [TableLayoutPanel practices](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/best-practices-for-the-tablelayoutpanel-control).
 
+## Designer resource ownership
+
+Keep runtime messages owned by the application in standalone embedded resources. Keep Form/UserControl `.resx` files for property/resource data managed by Windows Forms Designer. The approved [WF-DESIGN-01 design](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md) plans migration of the ten runtime messages currently in WorkbenchForm.resx; the known Save failure is still unresolved until the [laptop procedure](../acceptance/WF-DESIGN-01-LAPTOP.md) has passing evidence.
+
+Runtime resource access for early startup must remain independent of Form types, Krypton, DI, configuration loading and HTTP. Preserve default Vietnamese values, format placeholders and UI-culture fallback, and verify the emitted assembly resource name. Actual required-message assertions must detect missing/empty values rather than accepting a fallback.
+
+Edit Designer-owned resources through the intended Designer. Review generated property/collection names by their rendered semantics, while requiring application-owned resource data to remain unchanged during Save. Preserve centralized font/DPI ownership, accessibility text, collection order and binding/disposal behavior. Use explicit metadata for the affected representative Form and qualify two real dirty Save/reopen cycles, followed by build/runtime checks of that source. Automatic key-restoration hooks or a successful headless build do not establish this contract.
+
 ## Input layout pattern
 
 Use a themed content surface containing a scroll host and a TableLayoutPanel-derived input layout. Prefer `KryptonTableLayoutPanel` when its background behavior fits. Native TableLayoutPanel is an allowed, documented exception for a transparent layout over a themed surface; see [control policy](UI_CONTROL_POLICY.md).

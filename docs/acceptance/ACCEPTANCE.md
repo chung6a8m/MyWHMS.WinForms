@@ -8,7 +8,7 @@ Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [roadmap](../roadmap/RO
 
 | Gate | Owning increments | Cases | Completion evidence |
 | --- | --- | --- | --- |
-| G-FOUNDATION | WF-00 | WF-BASE-* | Exact toolchain/dependencies, Windows build, Designer/MVVM, configuration/logging, test-runner and packaged-launch evidence |
+| G-FOUNDATION | WF-00; WF-DESIGN-01 for the Designer/resource subset | WF-BASE-*; DES-01..08 subset | Exact toolchain/dependencies, Windows build, Designer/MVVM, configuration/logging, test-runner and packaged-launch evidence |
 | G-WORKBENCH | WF-01 | WF-UI-* | Actual Windows theme/DPI/layout/navigation observations and focused automated assertions |
 | G-EDITOR | WF-01, WF-03, WF-04A/B | WF-EDIT-* | Verified reusable editor first, then real master-data and document bindings |
 | G-API | WF-02 and each endpoint adapter increment | WF-API-* | Real HTTP against the declared disposable backend plus typed-contract tests |
@@ -31,6 +31,23 @@ Do not declare a whole gate PASS while an applicable case is FAIL, BLOCKED or NO
 | WF-BASE-06 | The selected xunit.v3 runner discovers and executes the actual `net48` test project on Windows; a deliberate failing fixture is reported as failure and the restored fixture reports success. | NOT_VERIFIED |
 | WF-BASE-07 | Configuration precedence is deterministic; invalid server configuration produces an actionable error. Logs redact credentials/cookies/tokens/business bodies and have bounded retention outside binary files. | NOT_VERIFIED |
 | WF-BASE-08 | Evidence identifies source revision, exact toolchain/packages, architecture, OS builds and reference provenance. Package metadata or a source review is not labeled runtime verification. | NOT_VERIFIED |
+
+## WF-DESIGN-01 — Designer resource preservation
+
+Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The [specification](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md#6-acceptance-matrix) defines these bounded cases; the [laptop procedure](WF-DESIGN-01-LAPTOP.md) supplies actual IDE steps and the [evidence record](evidence/WF-DESIGN-01.md) separates source review, historical failure and new execution. The known WF-05 save-preservation FAIL remains visible. All new candidate checks below are NOT_VERIFIED.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| DES-01 | Supported Visual Studio opens WorkbenchForm with committed metadata and representative Krypton controls. | NOT_VERIFIED |
+| DES-02 | Two dirty edit/Save/close/reopen cycles retain application-owned key/value/placeholder data and persist the intended layout edits. | NOT_VERIFIED |
+| DES-03 | The post-save assembly resolves all ten original runtime messages, configuration formats and UI-culture/neutral fallback. | NOT_VERIFIED |
+| DES-04 | Local constructors and the actual preview preserve configured/unconfigured status, captions, accessibility names and collection contents. | NOT_VERIFIED |
+| DES-05 | Shared font/DPI convention, layout/scrolling, Reset/bindings and disposal survive serialization. | NOT_VERIFIED |
+| DES-06 | The matching stage emits useful localized diagnostic text with correct exits, no modal window and retained incomplete-dependency behavior. | NOT_VERIFIED |
+| DES-07 | Locked build, affected tests and configured PR CI pass on their recorded inputs; interactive Designer is separately proved. | NOT_VERIFIED |
+| DES-08 | Evidence distinguishes actual tested SHA, dirty trial patch/digest, IDE observations, build/package identities and PR CI. | NOT_VERIFIED |
+
+These cases own the Designer portion of WF-BASE-05 and affected WF-BASE-03/07 and WF-UI-02/04/05/10 subsets. A narrow PASS does not close other G-FOUNDATION cases or qualify an untested Windows/VS/DPI environment. Application resource checks require real nonempty expected messages; an empty-string or key-name fallback is not proof that the resource exists.
 
 ## Workbench and visual system
 
