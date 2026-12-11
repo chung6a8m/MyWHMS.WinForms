@@ -198,6 +198,29 @@ public sealed class PurchasingDocumentTests
     }
 
     [Fact]
+    public async Task ReloadClearsTheDependencyNoticeForAConfirmedReceipt()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var context = await SignInAsync(fixture, session);
+        var editor = new PurchaseEditor(PurchaseKind.Receipt, "9007199254741001", context.Binding, session,
+            new PurchasingDocuments(session), CancellationToken.None);
+        _ = fixture.Reply(HttpFixture.Json(ConfirmedReceipt));
+        await editor.RefreshAsync(false);
+        Assert.True(editor.CanTransition(PurchaseAction.Post));
+
+        Assert.True(editor.InvalidateDependency("9007199254740993"));
+        Assert.True(editor.DependencyStale);
+        Assert.False(editor.CanTransition(PurchaseAction.Post));
+
+        var reloaded = fixture.Reply(HttpFixture.Json(ConfirmedReceipt));
+        await editor.RefreshAsync(false);
+        Assert.EndsWith("/PurchaseReceipt/Retrieve", (await reloaded).Line);
+        Assert.False(editor.DependencyStale);
+        Assert.True(editor.CanTransition(PurchaseAction.Post));
+    }
+
+    [Fact]
     public async Task UnrelatedOrderChangeDoesNotRetireTheFirstReceiptRead()
     {
         using var fixture = new HttpFixture();

@@ -523,6 +523,8 @@ internal sealed class PurchaseEditor : ObservableObject
         var row = detail.Entity!;
         acknowledgement = null;
         requiresRead = revisionConflict = detailStale = false;
+        if (!IsOrder && row.State != (int)PurchaseReceiptState.Draft)
+            sourceStale = false;
         WarehouseId = row.WarehouseId;
         VendorId = row.VendorId;
         VendorName = row.VendorName;
