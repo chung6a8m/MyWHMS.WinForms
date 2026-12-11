@@ -14,6 +14,8 @@ Use `vi-VN` and `en-US` as the only supported preference values. Neutral resourc
 
 Instantly translating all open tabs, changing numeric/date conventions, translating business records, changing backend localization, and publishing a new release are outside this increment. No live language-reload framework or new dependency is needed.
 
+The Owner also selected [WF-ICON-01](2026-12-11-wf-icon-01-ribbon-navigation.md) for Ribbon/Navigation pictograms. Its raw embedded PNGs are culture-neutral, outside this translated-string inventory, and use stable identifiers rather than captions. When the two features are integrated, repeat the affected minimum-size/long-English-label layout checks on the actual combined candidate. Icon availability alone does not establish English UI qualification.
+
 ## 2. Current capability and resource owners
 
 At the reviewed source baseline there is no client-language selector, saved UI-culture preference, production assignment to `CurrentUICulture`, or English satellite resource set. `ShellText` already performs resource lookup using `CurrentUICulture`, but the available neutral resources supply Vietnamese text.

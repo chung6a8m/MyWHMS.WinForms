@@ -24,6 +24,18 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-L10N-01 laptop procedure](acceptance/WF-L10N-01-LAPTOP.md) | Real VI→EN→VI restart, pre-login access, dirty/uncertain-state safety, formatting and translated layout observations. |
 | [WF-L10N-01 evidence](acceptance/evidence/WF-L10N-01.md) | Owner direction, source findings, implementation impact and initial NOT_VERIFIED register. |
 
+## Approved Ribbon and Navigation icons
+
+**WF-ICON-01: option A selected; design approved; implementation PLANNED; ICON-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13. Fluent Regular, small icons with text and embedded PNGs are the selected direction. All three dossiers retain distinct implementation and evidence scopes.
+
+| Document | Purpose |
+| --- | --- |
+| [WF-ICON-01 specification](superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md) | Approved visual/delivery choices, theme/DPI/state boundaries and ICON-01..08. |
+| [WF-ICON-01 implementation plan](superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) | Exact asset/embedding/helper seams, representative trial, ownership, tests and staged verification. |
+| [WF-ICON-01 icon map](ui/WF-ICON-01-ICON-MAP.md) | Current command/route inventory, semantic IDs, source candidates and immutable Fluent provenance. |
+| [WF-ICON-01 laptop procedure](acceptance/WF-ICON-01-LAPTOP.md) | Pilot and final staged UI, palette/DPI, disabled/selected state, docking and editor preservation. |
+| [WF-ICON-01 evidence](acceptance/evidence/WF-ICON-01.md) | Owner selection, source findings, planned impact and initial unexecuted cases. |
+
 ## Decisions and design
 
 | Document | Purpose |

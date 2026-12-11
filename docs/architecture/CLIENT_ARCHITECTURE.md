@@ -73,6 +73,14 @@ A BCL-only early seam selects the allowed UI culture once before argument error 
 
 The [implementation plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) defines exact future files and tests. No backend culture endpoint, new configuration framework, live retranslation service, editor serialization or automatic restart is required. The per-user preference is nonbusiness state under OWN-WF-03, not an extension of the draft-persistence boundary.
 
+## Approved icon-resource extension
+
+[WF-ICON-01](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md) introduces a small UI-only catalogue for the approved Fluent Regular pictograms. Stable command/route identifiers map to semantic IconIds, while resource-based labels and existing authorization/routing remain unchanged. A shared catalogue owns decoded bitmaps; Ribbon controls borrow them, and Navigation separately owns its ImageList lifecycle. Palette/DPI changes replace image references without reconstructing live editors or changing document/session state.
+
+The [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) places curated SVG provenance, the export manifest and generated PNGs under `src/MyWHMS.WinForms/Resources/Icons`, with the development-only export script under `scripts/icons`. Existing build-input capture covers those roots. PNGs are explicitly embedded with stable names and `WithCulture=false`; the normal build requires no SVG renderer or network. UI image decoding stays outside Program's BCL-only early diagnostic path. Images do not live in Form Designer resources or language satellites, and have no backend persistence or per-user configuration.
+
+Implementation is PLANNED. Qualification records actual rendered controls, image ownership and exact resources in the staged executable; a successful dependency probe alone does not prove icon rendering. [Icon map](../ui/WF-ICON-01-ICON-MAP.md) · [Evidence](../acceptance/evidence/WF-ICON-01.md).
+
 ## Async and interaction rules
 
 Use cancellation for superseded loads and closed views; also check a generation/context token before applying late responses. A cancelled HTTP wait does not prove a mutation rolled back. Disable duplicate submission while a command is running; surface uncertainty separately from validation failures. Keep an editor's working copy stable through transport/session errors.
