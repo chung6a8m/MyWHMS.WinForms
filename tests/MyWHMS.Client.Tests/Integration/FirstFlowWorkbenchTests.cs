@@ -153,14 +153,25 @@ public sealed partial class FirstFlowTests
 
             var inquiry = Navigate("PurchaseInventory");
             var inventory = Find<KryptonListView>(inquiry, "purchaseResults");
-            await UntilAsync(() => inventory.Enabled && inventory.Items.Cast<ListViewItem>().Any(row =>
-                row.SubItems.Cast<ListViewItem.ListViewSubItem>().Any(cell => cell.Text == fixture.Marker)));
-            var stockRow = inventory.Items.Cast<ListViewItem>().Single(row =>
-                row.SubItems.Cast<ListViewItem.ListViewSubItem>().Any(cell => cell.Text == fixture.Marker));
-            Assert.Contains(stockRow.SubItems.Cast<ListViewItem.ListViewSubItem>(), cell => cell.Text == "3,000000");
-            Assert.Contains(stockRow.SubItems.Cast<ListViewItem.ListViewSubItem>(), cell => cell.Text == "10,000001");
+            await UntilAsync(() => inventory.Enabled && inventory.Items.Count > 0);
+            int warehouseColumn = DisplayedStockColumn(inventory, expectedStock, "Warehouse");
+            int productColumn = DisplayedStockColumn(inventory, expectedStock, "Product");
+            int onHandColumn = DisplayedStockColumn(inventory, expectedStock, "OnHand");
+            int valueColumn = DisplayedStockColumn(inventory, expectedStock, "Value");
+            var stockRow = Assert.Single(inventory.Items.Cast<ListViewItem>(), row =>
+                row.SubItems[warehouseColumn].Text == fixture.WarehouseName &&
+                row.SubItems[productColumn].Text == fixture.Marker);
+            Assert.Equal("3,000000", stockRow.SubItems[onHandColumn].Text);
+            Assert.Equal("10,000001", stockRow.SubItems[valueColumn].Text);
             // Normal shell close must settle with only clean tabs.
         }, timeout: TimeSpan.FromSeconds(65), server: fixture.Endpoint);
+    }
+
+    private static int DisplayedStockColumn(KryptonListView inventory, WarehouseReport contract, string key)
+    {
+        var field = Assert.Single(contract.Columns!, column => column.Key == key);
+        string? heading = field.Format == "Money" ? $"{field.Title} ({contract.Currency})" : field.Title;
+        return Assert.Single(inventory.Columns.Cast<ColumnHeader>(), column => column.Text == heading).Index;
     }
 
     private static TControl Find<TControl>(Control parent, string name) where TControl : Control =>

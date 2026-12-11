@@ -32,8 +32,18 @@ public sealed partial class FirstFlowTests
         var firstPost = fixture.StockOperation(PurchaseAction.Post, pending, null);
         Assert.Equal("Unknown", await fixture.InspectAsync(firstPost));
         var first = await fixture.DispatchAsync(firstPost);
+        Assert.False(first.Replayed);
         Assert.Equal("Committed", await fixture.InspectAsync(firstPost));
-        Assert.True((await fixture.DispatchAsync(firstPost)).Replayed);
+        string ledgerId = await AssertPostedSnapshotAsync(fixture, first);
+
+        var replay = await fixture.DispatchAsync(firstPost);
+        Assert.True(replay.Replayed);
+        Assert.Equal((first.Id, first.Revision, first.State, first.OperationId),
+            (replay.Id, replay.Revision, replay.State, replay.OperationId));
+        Assert.Equal(first.Amounts!.Select(amount => (amount.LineId, amount.Amount)),
+            replay.Amounts!.Select(amount => (amount.LineId, amount.Amount)));
+        Assert.Equal(ledgerId, await AssertPostedSnapshotAsync(fixture, first));
+        Assert.Equal("Committed", await fixture.InspectAsync(firstPost));
         Assert.Equal("Conflicted", await fixture.InspectAsync(fixture.StockOperation(PurchaseAction.Post, pending, null)));
         var second = await fixture.Post(await fixture.ConfirmReceipt(order));
         await Reject("InventoryDocumentTransitionInvalid", () => fixture.Send(Receipt, Cancel, Revision(first)));
@@ -125,6 +135,36 @@ public sealed partial class FirstFlowTests
         Assert.Equal((int)PurchaseOrderState.Confirmed, (await documents.SendAsync(context, confirm, fixture.Token)).State);
     }
 
+    private static async Task<string> AssertPostedSnapshotAsync(Trial fixture, PurchaseAcknowledgement posted)
+    {
+        Assert.Equal((int)PurchaseReceiptState.Posted, posted.State);
+        var amount = Assert.Single(posted.Amounts!);
+        Assert.Equal(ReceiptLine, amount.LineId);
+        Assert.Equal("10.000001", amount.Amount);
+
+        var receipt = await fixture.Detail(Receipt, posted.Id);
+        var entity = Assert.IsType<PurchaseDocument>(receipt.Entity);
+        Assert.Equal((posted.Id, posted.Revision, posted.State), (entity.Id, entity.Revision, entity.State));
+        var line = Assert.Single(receipt.Lines!);
+        Assert.Equal(ReceiptLine, line.LineId);
+        Assert.Equal("3.000000", line.BaseQuantity);
+        Assert.Equal("10.000001", line.AcquisitionAmount);
+
+        var stock = await fixture.Inventory(InventoryInquiry.Stock, fixture.Marker);
+        Assert.Equal("3.000000", Cell(stock, "OnHand"));
+        Assert.Equal("10.000001", Cell(stock, "Value"));
+        var journal = await fixture.Inventory(InventoryInquiry.Transactions, entity.Number);
+        Assert.False(journal.HasMore);
+        Assert.Equal(entity.Number, Cell(journal, "DocumentNumber"));
+        Assert.Equal(fixture.WarehouseName, Cell(journal, "Warehouse"));
+        Assert.Equal(fixture.Marker, Cell(journal, "Product"));
+        Assert.Equal("3.000000", Cell(journal, "Quantity"));
+        Assert.Equal("10.000001", Cell(journal, "Value"));
+        string? ledgerId = Cell(journal, "LedgerId");
+        Assert.Matches("^[1-9][0-9]*$", ledgerId!);
+        return ledgerId!;
+    }
+
     private static async Task Reject(string code, Func<Task<PurchaseAcknowledgement>> send)
     {
         var failure = await Record.ExceptionAsync(send);
@@ -156,6 +196,7 @@ public sealed partial class FirstFlowTests
         internal CancellationToken Token { get; }
         internal readonly string Marker = "WF05-" + Guid.NewGuid().ToString("N").Substring(0, 8);
         internal readonly string Date = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        internal string WarehouseName => Marker + " kho";
         internal Uri Endpoint { get; }
         internal int Warehouse { get; private set; }
         internal int Vendor { get; private set; }
@@ -180,7 +221,7 @@ public sealed partial class FirstFlowTests
             try
             {
                 trial.context = await trial.session.SignInAsync("admin", Required("PASSWORD"), trial.Token);
-                trial.Warehouse = await trial.Create(MasterDefinitions.Warehouse, trial.Marker);
+                trial.Warehouse = await trial.Create(MasterDefinitions.Warehouse, trial.WarehouseName);
                 trial.context = await trial.session.RefreshAsync(full: true, trial.Token);
                 int unit = await trial.Create(MasterDefinitions.UnitMeasure, trial.Marker + " cái");
                 trial.CaseUnit = await trial.Create(MasterDefinitions.UnitMeasure, trial.Marker + " thùng");
