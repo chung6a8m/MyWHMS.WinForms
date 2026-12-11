@@ -42,21 +42,18 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         if (skip < 0 || take is < 1 or > 100 || skip > int.MaxValue - take)
             throw new ArgumentOutOfRangeException(nameof(take));
         var conversion = definition == MasterDefinitions.Conversion;
-        // The conversion row has no QuickSearch metadata. Filter its two projected labels.
-        var criteria = conversion && !string.IsNullOrWhiteSpace(search)
-            ? new object[] { new object[] { new[] { "ProductNumber" }, "like", "%" + search + "%" }, "or",
-                new object[] { new[] { "UnitMeasureName" }, "like", "%" + search + "%" } }
-            : null;
+        var grants = definition == MasterDefinitions.WarehouseGrant;
         var request = new
         {
-            ContainsText = conversion ? null : search,
-            Criteria = criteria,
+            ContainsText = conversion || grants ? null : search,
+            Criteria = conversion ? ConversionCriteria(search) : grants && !string.IsNullOrWhiteSpace(search)
+                ? new object[] { new[] { "Username" }, "like", "%" + search + "%" } : null,
             Skip = skip,
             Take = take,
             ColumnSelection = 4,
             IncludeColumns = definition.ListColumns,
             ExcludeTotalCount = false,
-            Sort = new[] { definition.ListColumns[0], "Id" }
+            Sort = new[] { definition.ListColumns[0], definition.IdentityColumn }
         };
         var result = await session.ReadAsync(context, (client, account) =>
             client.JsonAsync<ListResponse>(definition.Path + "List", account, request,
@@ -91,12 +88,12 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         var request = new
         {
             EntityId = id,
-            IncludeColumns = definition.Fields.SelectMany(field => field.LabelColumn is { } label
-                ? new[] { field.Name, label } : new[] { field.Name }).ToArray()
+            IncludeColumns = definition.Fields.Where(field => !field.Secret).SelectMany(field => field.LabelColumn is { } label
+                ? new[] { field.Name, label } : new[] { field.Name }).Concat(definition.ListColumns).Distinct().ToArray()
         };
         var result = await session.ReadAsync(context, (client, account) =>
             client.JsonAsync<RetrieveResponse>(definition.Path + "Retrieve", account, request,
-                data => data.Entity?.Id == id && ValidRow(data.Entity, definition, context) &&
+                data => ValidRow(data.Entity, definition, context) && data.Entity!.Id == id &&
                     definition.Fields.All(field => field.ValidRead(data.Entity)), token),
             warehouseReadScopeMayHideRecord: definition.IsWarehouse).ConfigureAwait(false);
         return result.Entity!;
@@ -117,6 +114,13 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         }
         if (entity.Count == 0 || change.Fields.Keys.Any(name => !entity.ContainsKey(name)))
             throw new BackendException(BackendFailure.Validation);
+        if (definition == MasterDefinitions.User)
+        {
+            entity.TryGetValue("Password", out var password);
+            entity.TryGetValue("PasswordConfirm", out var confirmation);
+            if (creating && password == null || !Equals(password, confirmation))
+                throw new BackendException(BackendFailure.Validation);
+        }
         var path = definition.Path + (creating ? "Create" : "Update");
         object request = creating ? new { Entity = entity } : new { EntityId = change.Id, Entity = entity };
         bool sent = false;
@@ -148,7 +152,8 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         {
             var response = await session.WriteAsync(context, (client, account) => client.JsonAsync<DeleteResponse>(
                 definition.Path + "Delete", account, new { EntityId = id },
-                result => result.WasAlreadyDeleted.HasValue, token, onDispatch: () => sent = true)).ConfigureAwait(false);
+                result => result.WasAlreadyDeleted.HasValue, token, onDispatch: () => sent = true),
+                warehouseReadScopeMayHideRecord: definition.IsWarehouse).ConfigureAwait(false);
             return response.WasAlreadyDeleted!.Value;
         }
         catch (BackendException error) when (sent && !DefiniteRejection(error))
@@ -165,11 +170,13 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         CancellationToken token)
     {
         Demand(definition.CanExport(context));
+        var conversion = definition == MasterDefinitions.Conversion;
         var columns = new[] { nameof(MasterRow.Id) }.Concat(definition.Fields.Select(field =>
-            field.LabelColumn ?? field.Name)).ToArray();
+            field.Name == nameof(MasterRow.UnitPriceText) ? "UnitPriceDisplay" : field.LabelColumn ?? field.Name)).ToArray();
         var request = new
         {
-            ContainsText = search,
+            ContainsText = conversion ? null : search,
+            Criteria = conversion ? ConversionCriteria(search) : null,
             Skip = 0,
             Take = 0,
             ColumnSelection = 4,
@@ -185,9 +192,17 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         return file;
     }
 
-    private static bool ValidRow(MasterRow? row, MasterDefinition definition, SessionContext context) =>
-        row != null && row.Id > 0 && !string.IsNullOrWhiteSpace(definition.Title(row)) &&
-        definition.InScope(context, row.Id);
+    // The conversion row has no QuickSearch metadata.
+    private static object[]? ConversionCriteria(string? search) => string.IsNullOrWhiteSpace(search) ? null :
+        [new object[] { new[] { "ProductNumber" }, "like", "%" + search + "%" }, "or",
+         new object[] { new[] { "UnitMeasureName" }, "like", "%" + search + "%" }];
+
+    private static bool ValidRow(MasterRow? row, MasterDefinition definition, SessionContext context)
+    {
+        if (row == null) return false;
+        row.Id = definition.ReadId(row);
+        return row.Id > 0 && !string.IsNullOrWhiteSpace(definition.Title(row)) && definition.InScope(context, row.Id);
+    }
 
     private static bool DefiniteRejection(BackendException error) => error.Code == "EntityNotFound" || error.Failure is
         BackendFailure.Validation or BackendFailure.Conflict or BackendFailure.Denied or

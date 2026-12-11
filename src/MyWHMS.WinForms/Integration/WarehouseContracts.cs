@@ -228,10 +228,11 @@ internal sealed class WarehouseList<T>
     public int? TotalCount { get; set; }
 }
 
-internal sealed class WarehouseDetail(WarehouseHeader header, WarehouseLine[] lines)
+internal sealed class WarehouseDetail(WarehouseHeader header, WarehouseLine[] lines, TransferReceipt[]? receiptHistory = null)
 {
     internal WarehouseHeader Header { get; } = header;
     internal WarehouseLine[] Lines { get; } = lines;
+    internal IReadOnlyList<TransferReceipt> ReceiptHistory { get; } = Array.AsReadOnly(receiptHistory ?? []);
     internal IEnumerable<int> Warehouses(WarehouseKind kind) => kind switch
     {
         WarehouseKind.WarehouseTransfer => [Header.SourceWarehouseId, Header.DestinationWarehouseId],
@@ -244,6 +245,14 @@ internal sealed class WarehouseDetailEnvelope
 {
     public WarehouseHeader? Entity { get; set; }
     public WarehouseLine[]? Lines { get; set; }
+    public TransferReceipt[]? ReceiptHistory { get; set; }
+}
+
+internal sealed class TransferReceipt
+{
+    public string Revision { get; set; } = "";
+    public string DocumentDate { get; set; } = "";
+    public bool? Reversed { get; set; }
 }
 
 internal sealed class WarehouseReturnDetail : WarehouseHeader

@@ -73,19 +73,19 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         var actions = new KryptonTableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 4, AutoSize = true };
         foreach (var button in new[] { create, save, reload, check })
             actions.Controls.Add(button);
-        if (definition.CustomerMaintenance)
+        if (definition.HasDelete)
         {
             actions.Controls.Add(delete, 0, 1);
-            actions.Controls.Add(export, 1, 1);
             delete.Click += async (_, _) => await DeleteAsync();
+        }
+        else delete.Dispose();
+        if (definition.HasExport)
+        {
+            actions.Controls.Add(export, 1, 1);
             export.Click += async (_, _) => await ExportAsync();
             list.LoadStateChanged += ProjectExport;
         }
-        else
-        {
-            delete.Dispose();
-            export.Dispose();
-        }
+        else export.Dispose();
         create.Click += async (_, _) => await NewRecordAsync();
         reload.Click += async (_, _) =>
         {
@@ -143,34 +143,8 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         try
         {
             var file = await api.ExportAsync(context, editor.Definition, filter, page.Lifetime);
-            if (!CanFinishExport(context)) return;
-            using var save = new SaveFileDialog
-            {
-                Title = T("MasterExport"), Filter = T("MasterExcelFilter"), DefaultExt = "xlsx",
-                AddExtension = true, FileName = file.FileName, OverwritePrompt = false, RestoreDirectory = true
-            };
-            if (save.ShowDialog(FindForm()) != DialogResult.OK || !CanFinishExport(context)) return;
-            var destination = save.FileName;
-            bool overwrite = File.Exists(destination);
-            if (overwrite && KryptonMessageBox.Show(FindForm(), T("MasterConfirmOverwrite", Path.GetFileName(destination)),
-                    T("MasterExport"), KryptonMessageBoxButtons.YesNo, KryptonMessageBoxIcon.Warning,
-                    KryptonMessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-            if (!CanFinishExport(context)) return;
-            string temporary = Path.Combine(Path.GetDirectoryName(destination)!, Guid.NewGuid().ToString("N") + ".tmp");
-            bool owned = false;
-            try
-            {
-                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, useAsync: true))
-                {
-                    owned = true;
-                    await stream.WriteAsync(file.Content, 0, file.Content.Length, page.Lifetime);
-                }
-                if (!CanFinishExport(context)) return;
-                if (overwrite) File.Replace(temporary, destination, null);
-                else File.Move(temporary, destination);
+            if (await FileOutput.SaveAsync(FindForm(), file, () => CanFinishExport(context), page.Lifetime))
                 exportFeedback = T("MasterExportSaved");
-            }
-            finally { if (owned) File.Delete(temporary); }
         }
         catch (BackendException error) when (!IsDisposed) { editor.ReportError(error); }
         catch (BackendException) { }
@@ -227,7 +201,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
 
     private void ProjectDelete()
     {
-        if (editor.Definition.CustomerMaintenance) delete.Enabled = CanDeleteSelection;
+        if (editor.Definition.HasDelete) delete.Enabled = CanDeleteSelection;
     }
 
     private async Task TransitionAsync(Func<Task<bool>> transition)
@@ -310,7 +284,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         }
         else
         {
-            var input = new KryptonTextBox { AccessibleName = caption, Dock = DockStyle.Fill };
+            var input = new KryptonTextBox { AccessibleName = caption, Dock = DockStyle.Fill, UseSystemPasswordChar = field.Secret };
             input.TextChanged += (_, _) =>
             {
                 if (!loadingFields) editor.Edit(field.Name, input.Text.Length == 0 && field.Kind == MasterFieldKind.Text ? null : input.Text);
@@ -416,11 +390,8 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
             reload.Enabled = editor.CanBrowse;
             check.Visible = editor.Submission is ViewModels.Operation.OutcomeUnknown or ViewModels.Operation.Reconciling;
             check.Enabled = editor.CanCheckOutcome;
-            if (editor.Definition.CustomerMaintenance)
-            {
-                ProjectDelete();
-                ProjectExport();
-            }
+            ProjectDelete();
+            if (editor.Definition.HasExport) ProjectExport();
         }
         finally { loadingFields = false; }
     }

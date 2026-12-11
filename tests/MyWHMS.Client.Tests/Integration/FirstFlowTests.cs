@@ -201,6 +201,7 @@ public sealed partial class FirstFlowTests
         internal SessionContext Context => context;
         internal IClientSession ClientSession => session;
         internal WarehouseDocuments WarehouseApi => new(session);
+        internal NativeSession Session => session;
         internal int Warehouse { get; private set; }
         internal int Vendor { get; private set; }
         internal int Product { get; private set; }

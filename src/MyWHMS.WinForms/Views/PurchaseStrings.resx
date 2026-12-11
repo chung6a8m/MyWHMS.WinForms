@@ -26,7 +26,84 @@
   <data name="SalesStockCurrency" xml:space="preserve"><value>Tiền tệ ghi nhận {0}</value></data>
   <data name="PurchaseOrderList" xml:space="preserve"><value>Đơn mua hàng</value></data>
   <data name="PurchaseReceiptList" xml:space="preserve"><value>Phiếu nhập hàng</value></data>
-  <data name="PurchaseInventory" xml:space="preserve"><value>Tra cứu tồn kho</value></data>
+  <data name="PurchaseInventory" xml:space="preserve"><value>Tra cứu tồn kho và báo cáo</value></data>
+  <data name="PurchaseReportPurchasing" xml:space="preserve"><value>Báo cáo mua hàng</value></data>
+  <data name="PurchaseReportSales" xml:space="preserve"><value>Báo cáo bán hàng</value></data>
+  <data name="PurchaseReportDashboard" xml:space="preserve"><value>Tổng quan kho</value></data>
+  <data name="OutputDashboardSection" xml:space="preserve"><value>Nội dung tổng quan</value></data>
+  <data name="OutputSummary" xml:space="preserve"><value>Tổng hợp theo kho</value></data>
+  <data name="OutputClassifications" xml:space="preserve"><value>Phân nhóm đối tác</value></data>
+  <data name="OutputRecentPurchases" xml:space="preserve"><value>Dòng đơn mua gần đây</value></data>
+  <data name="OutputRecentSales" xml:space="preserve"><value>Dòng đơn bán gần đây</value></data>
+  <data name="OutputPartner" xml:space="preserve"><value>Đối tác</value></data>
+  <data name="OutputCurrency" xml:space="preserve"><value>Tiền tệ</value></data>
+  <data name="OutputUnitPrice" xml:space="preserve"><value>Đơn giá</value></data>
+  <data name="OutputInventoryValue" xml:space="preserve"><value>Giá trị tồn ({0})</value></data>
+  <data name="OutputUnvalued" xml:space="preserve"><value>Mặt hàng chưa định giá</value></data>
+  <data name="OutputStockItems" xml:space="preserve"><value>Mặt hàng tồn kho</value></data>
+  <data name="OutputOpenPurchases" xml:space="preserve"><value>Đơn mua đang mở</value></data>
+  <data name="OutputOpenSales" xml:space="preserve"><value>Đơn bán đang mở</value></data>
+  <data name="OutputPostedMovements" xml:space="preserve"><value>Biến động đã ghi sổ</value></data>
+  <data name="OutputDetailExcel" xml:space="preserve"><value>Xuất Excel chi tiết hiện tại</value></data>
+  <data name="OutputReceiptExcel" xml:space="preserve"><value>Xuất Excel lần nhận kho</value></data>
+  <data name="OutputNoReceiptHistory" xml:space="preserve"><value>Chứng từ chưa có lần nhận kho nào.</value></data>
+  <data name="OutputRevision" xml:space="preserve"><value>Phiên bản</value></data>
+  <data name="OutputTabularPreview" xml:space="preserve"><value>Xem trước bản in dạng bảng</value></data>
+  <data name="OutputPrinterFailed" xml:space="preserve"><value>Không thể mở bản in với máy in hiện tại.</value></data>
+  <data name="OutputDownload" xml:space="preserve"><value>Tải tệp</value></data>
+  <data name="OutputFiles" xml:space="preserve"><value>Tệp (*.*)|*.*</value></data>
+  <data name="OutputSelectWarehouse" xml:space="preserve"><value>Hãy chọn lại kho để chạy báo cáo.</value></data>
+  <data name="Attachments" xml:space="preserve"><value>Tệp đính kèm chứng từ</value></data>
+  <data name="OutputOwnerKind" xml:space="preserve"><value>Loại chứng từ</value></data>
+  <data name="OutputPreview" xml:space="preserve"><value>Xem trước ảnh</value></data>
+  <data name="OutputUpload" xml:space="preserve"><value>Thêm tệp</value></data>
+  <data name="OutputInspect" xml:space="preserve"><value>Kiểm tra kết quả</value></data>
+  <data name="OutputFileSize" xml:space="preserve"><value>Dung lượng (byte)</value></data>
+  <data name="OutputFileDate" xml:space="preserve"><value>Ngày tải lên (UTC)</value></data>
+  <data name="OutputOwnerFiles" xml:space="preserve"><value>{0} · {1} tệp đính kèm</value></data>
+  <data name="OutputAttachmentTypes" xml:space="preserve"><value>Tệp đính kèm (*.pdf;*.png;*.jpg;*.jpeg;*.docx;*.xlsx)|*.pdf;*.png;*.jpg;*.jpeg;*.docx;*.xlsx</value></data>
+  <data name="OutputFileSaved" xml:space="preserve"><value>Đã lưu tệp.</value></data>
+  <data name="OutputFileFailed" xml:space="preserve"><value>Không thể đọc, xem trước hoặc lưu tệp đã chọn.</value></data>
+  <data name="OutputConfirmRemove" xml:space="preserve"><value>Xóa tệp đính kèm “{0}” khỏi chứng từ?</value></data>
+  <data name="OutputAttachmentUnknown" xml:space="preserve"><value>Chưa xác định kết quả gửi tệp. Hãy kiểm tra danh sách hiện tại. Ứng dụng giữ yêu cầu trong phiên để tránh gửi lại.</value></data>
+  <data name="OutputRemovalObserved" xml:space="preserve"><value>Tệp được chọn đã không còn trong danh sách của chứng từ.</value></data>
+  <data name="SupportMenu" xml:space="preserve"><value>Cá nhân và hỗ trợ</value></data>
+  <data name="PersonalProfile" xml:space="preserve"><value>Hồ sơ cá nhân</value></data>
+  <data name="ProfileFirstName" xml:space="preserve"><value>Tên</value></data>
+  <data name="ProfileLastName" xml:space="preserve"><value>Họ</value></data>
+  <data name="ProfileCompany" xml:space="preserve"><value>Tên công ty hiển thị</value></data>
+  <data name="ProfileAvatar" xml:space="preserve"><value>Ảnh đại diện</value></data>
+  <data name="ProfileUploadAvatar" xml:space="preserve"><value>Đổi ảnh đại diện</value></data>
+  <data name="ProfileImageTypes" xml:space="preserve"><value>Ảnh PNG hoặc JPEG (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value></data>
+  <data name="PersonalUnknown" xml:space="preserve"><value>Kết quả lưu chưa xác định. Hãy kiểm tra lại dữ liệu trên máy chủ. Yêu cầu vẫn được giữ trong phiên.</value></data>
+  <data name="PersonalCurrentMatch" xml:space="preserve"><value>Dữ liệu hiện tại trên máy chủ khớp với kết quả đã yêu cầu.</value></data>
+  <data name="PersonalTodo" xml:space="preserve"><value>Danh sách việc cá nhân</value></data>
+  <data name="TodoCompleted" xml:space="preserve"><value>Hoàn tất</value></data>
+  <data name="TodoProgress" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="TodoAddItem" xml:space="preserve"><value>Thêm việc</value></data>
+  <data name="TodoRemoveItem" xml:space="preserve"><value>Xóa việc</value></data>
+  <data name="TodoConfirmDelete" xml:space="preserve"><value>Xóa danh sách việc “{0}”?</value></data>
+  <data name="AdministrationMenu" xml:space="preserve"><value>Quản trị</value></data>
+  <data name="Role" xml:space="preserve"><value>Vai trò</value></data>
+  <data name="User" xml:space="preserve"><value>Tài khoản</value></data>
+  <data name="UserWarehouseGrant" xml:space="preserve"><value>Phạm vi kho theo tài khoản</value></data>
+  <data name="UserRole" xml:space="preserve"><value>Vai trò của tài khoản</value></data>
+  <data name="RolePermission" xml:space="preserve"><value>Quyền của vai trò</value></data>
+  <data name="UserPermission" xml:space="preserve"><value>Quyền riêng của tài khoản</value></data>
+  <data name="AdminPermission" xml:space="preserve"><value>Khóa quyền</value></data>
+  <data name="AdminInherited" xml:space="preserve"><value>Theo vai trò</value></data>
+  <data name="AdminAllow" xml:space="preserve"><value>Cấp</value></data>
+  <data name="AdminDeny" xml:space="preserve"><value>Từ chối</value></data>
+  <data name="AdminDefault" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="AdminChooseTarget" xml:space="preserve"><value>Chọn tài khoản hoặc vai trò</value></data>
+  <data name="AdminRefresh" xml:space="preserve"><value>Tải lại quyền hiện tại trước khi cập nhật khi cần.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="Language" xml:space="preserve"><value>Ngôn ngữ</value></data>
+  <data name="Translation" xml:space="preserve"><value>Bản dịch máy chủ</value></data>
+  <data name="AdminLanguageCode" xml:space="preserve"><value>Mã ngôn ngữ</value></data>
+  <data name="AdminTranslationKey" xml:space="preserve"><value>Khóa bản dịch</value></data>
+  <data name="AdminCustomText" xml:space="preserve"><value>Bản dịch tùy chỉnh</value></data>
+  <data name="AdminOriginalText" xml:space="preserve"><value>{0} · Gốc: {1} · Hiện tại: {2}</value></data>
   <data name="PurchaseOrderEditor" xml:space="preserve"><value>Đơn mua hàng</value></data>
   <data name="PurchaseReceiptEditor" xml:space="preserve"><value>Phiếu nhập hàng</value></data>
   <data name="PurchaseTab" xml:space="preserve"><value>{0}</value></data>

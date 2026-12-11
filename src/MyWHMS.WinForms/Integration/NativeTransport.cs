@@ -109,6 +109,25 @@ internal sealed class NativeTransport : IDisposable
         return new BackendFile(name!, type!, bytes);
     }
 
+    internal async Task<BackendFile> AvatarAsync(string path, string account, int maximum, CancellationToken token)
+    {
+        using var response = await SendAsync(path, account, null, "image/png, image/jpeg", token).ConfigureAwait(false);
+        if (MediaType(response) == "application/json")
+        {
+            using var json = await ReadJsonAsync(response).ConfigureAwait(false);
+            CheckError(response, json.RootElement);
+            throw new BackendException(BackendFailure.Protocol);
+        }
+        if (response.StatusCode != HttpStatusCode.OK) throw Failure(response);
+        var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+        var type = MediaType(response);
+        if (type is not ("image/png" or "image/jpeg") || bytes.Length == 0 || bytes.Length > maximum ||
+            response.Headers.Contains("X-MyWHMS-Session-Error"))
+            throw new BackendException(BackendFailure.Protocol);
+        token.ThrowIfCancellationRequested();
+        return new BackendFile(type == "image/png" ? "avatar.png" : "avatar.jpg", type, bytes);
+    }
+
     internal void RequireAuthenticatedCookies()
     {
         if (cookies.GetCookies(new Uri(client.BaseAddress!, "Services/"))[".AspNetAuth"] is not { Value.Length: > 0 })
@@ -146,7 +165,9 @@ internal sealed class NativeTransport : IDisposable
         if (body != null)
         {
             request.Headers.Add("X-CSRF-TOKEN", CsrfToken(path));
-            request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+            request.Content = body is MultipartFormDataContent form
+                ? form
+                : new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
         }
         try
         {
@@ -215,10 +236,11 @@ internal sealed class NativeTransport : IDisposable
             (HttpStatusCode.BadRequest or HttpStatusCode.Forbidden, "AccessDenied" or "WarehouseScopeDenied", null) =>
                 BackendFailure.Denied,
             (HttpStatusCode.Forbidden, null, null) => BackendFailure.Denied,
-            (HttpStatusCode.NotFound, null, null) or (HttpStatusCode.BadRequest, "DocumentUnavailable" or "EntityNotFound", null) =>
+            (HttpStatusCode.NotFound, null, null) or
+                (HttpStatusCode.BadRequest, "DocumentUnavailable" or "EntityNotFound" or "AttachmentUnavailable" or "TodoUnavailable", null) =>
                 BackendFailure.Unavailable,
             (HttpStatusCode.BadRequest, "PurchaseOrderRevisionConflict" or "SalesOrderRevisionConflict" or
-                "InventoryDocumentRevisionConflict", null) =>
+                "InventoryDocumentRevisionConflict" or "TodoRevisionConflict", null) =>
                 BackendFailure.Conflict,
             ((HttpStatusCode)429, _, null) or (HttpStatusCode.ServiceUnavailable, "AttachmentValidationBusy", null) =>
                 BackendFailure.Busy,

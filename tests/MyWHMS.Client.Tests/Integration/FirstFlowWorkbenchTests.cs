@@ -174,7 +174,7 @@ public sealed partial class FirstFlowTests
         return Assert.Single(inventory.Columns.Cast<ColumnHeader>(), column => column.Text == heading).Index;
     }
 
-    private static TControl Find<TControl>(Control parent, string name) where TControl : Control =>
+    internal static TControl Find<TControl>(Control parent, string name) where TControl : Control =>
         Assert.Single(parent.Controls.Find(name, true).OfType<TControl>());
 
     private static void SelectDocument(Control list, string number)
@@ -221,7 +221,7 @@ public sealed partial class FirstFlowTests
         await UntilAsync(() => !button.Enabled && !session.Blocked);
     }
 
-    private static void SessionDialogAction(Func<string, KryptonRibbonGroupButton> ribbon, string name, int expectedWarehouses,
+    internal static void SessionDialogAction(Func<string, KryptonRibbonGroupButton> ribbon, string name, int expectedWarehouses,
         Action<Form, KryptonButton> click)
     {
         WithDialog(() => ribbon("SessionTitle").PerformClick(), form => form is SessionDialog, async dialog =>
