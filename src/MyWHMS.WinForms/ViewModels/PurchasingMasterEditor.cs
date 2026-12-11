@@ -23,6 +23,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
     private MasterChange? unresolved;
     private bool hasEditor;
     private bool reading;
+    private bool awaitingWarehouseCreateScope;
     private string message = "";
 
     internal PurchasingMasterEditor(MasterDefinition definition, SessionBinding owner, IClientSession session,
@@ -200,18 +201,22 @@ internal sealed class PurchasingMasterEditor : ObservableObject
 
         try
         {
-            Id = await api.SaveAsync(context, Definition, change, lifetime);
+            int id = await api.SaveAsync(context, Definition, change, lifetime);
+            if (lifetime.IsCancellationRequested) return;
+            Id = id;
             acknowledged = true;
             // Record acknowledgement before any separate read can fail or become obsolete.
             NeedsRefresh = true;
+            awaitingWarehouseCreateScope = Definition.IsWarehouse && change.Id == null;
             reading = true;
             Submission = Operation.Resolved;
             message = T("MasterSavedNeedsRefresh");
             Notify();
-            context = await RefreshNewWarehouseScopeAsync(context, Id.Value);
-            if (!IsCurrent(context)) return;
-            var row = await api.RetrieveAsync(context, Definition, Id.Value, lifetime);
-            if (!IsCurrent(context)) return;
+            if (Context is not { } latest) return;
+            latest = await RefreshNewWarehouseScopeAsync(latest, id);
+            if (!IsCurrent(latest) || !Definition.CanList(latest) || !Definition.CanRetrieve(latest, id)) return;
+            var row = await api.RetrieveAsync(latest, Definition, id, lifetime);
+            if (!IsCurrent(latest)) return;
             Adopt(row);
             message = T("MasterSavedServer");
         }
@@ -243,7 +248,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
 
     private async Task<SessionContext> RefreshNewWarehouseScopeAsync(SessionContext context, int id)
     {
-        if (NeedsRefresh && Id == id && Definition.IsWarehouse && !Definition.InScope(context, id) && IsCurrent(context))
+        if (awaitingWarehouseCreateScope && Id == id && !Definition.InScope(context, id) && IsCurrent(context))
             return await session.RefreshAsync(true, lifetime);
         return context;
     }
@@ -260,6 +265,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         saved = row;
         hasEditor = true;
         NeedsRefresh = false;
+        awaitingWarehouseCreateScope = false;
         Submission = Operation.None;
         unresolved = null;
         ErrorField = null;

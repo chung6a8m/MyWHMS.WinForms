@@ -120,7 +120,7 @@ internal sealed class PurchasingMasterApi(NativeSession session, IPurchasingRead
         bool sent = false;
         try
         {
-            var response = await session.ReadAsync(context, (client, account) =>
+            var response = await session.WriteAsync(context, (client, account) =>
                 client.JsonAsync<SaveResponse>(path, account, request,
                     saved => saved.EntityId is > 0 && (creating || saved.EntityId == change.Id), token,
                     onDispatch: () => sent = true),

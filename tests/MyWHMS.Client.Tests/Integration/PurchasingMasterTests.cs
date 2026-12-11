@@ -11,6 +11,72 @@ namespace MyWHMS.Client.Tests.Integration;
 [Trait("Suite", "Unit")]
 public sealed class PurchasingMasterTests
 {
+    [Theory(Timeout = 30000)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task FullRefreshPreservesTheSaveAcknowledgementAndReauthorizesDetail(bool create, bool revokeWarehouse)
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var grants = Grants();
+        NativeSessionTests.Login(fixture, grants);
+        var token = TestContext.Current.CancellationToken;
+        var context = await session.SignInAsync("fixture", "test-only", token);
+        var definition = create ? MasterDefinitions.UnitMeasure : MasterDefinitions.Warehouse;
+        var api = new PurchasingMasterApi(session, new PurchasingReads(session));
+        var editor = new PurchasingMasterEditor(definition, context.Binding, session, api, token);
+        int id = create ? 41 : 2;
+        if (create) Assert.True(editor.BeginNew());
+        else
+        {
+            _ = fixture.Reply(HttpFixture.Json("""{"Entity":{"Id":2,"Name":"Kho cũ"}}"""));
+            Assert.True(await editor.SelectAsync(id));
+        }
+        editor.Edit("Name", "Đã gửi");
+
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var write = fixture.Reply(HttpFixture.Json($$"""{"EntityId":{{id}}}"""), release.Task);
+        var saving = editor.TrySaveAsync();
+        var request = await write;
+        Assert.Equal("POST /client/" + definition.Path + (create ? "Create" : "Update"), request.Line);
+        Assert.Equal("user/token", request.Headers["X-CSRF-TOKEN"]);
+        Assert.True(editor.BlocksClose);
+
+        var refreshedGrants = revokeWarehouse ? grants.Body.Replace("""[{"Id":2,"Name":"Kho"}]""", "[]") : grants.Body;
+        _ = fixture.Reply(HttpFixture.Json(refreshedGrants, headers: grants.Headers.Replace("user%2Ftoken", "new%2Ftoken")));
+        var refreshed = await session.RefreshAsync(true, token);
+        Assert.Same(context.Binding, refreshed.Binding);
+        Assert.NotSame(context, refreshed);
+
+        Task<HttpFixture.Request>? retrieve = revokeWarehouse ? null
+            : fixture.Reply(HttpFixture.Json(JsonSerializer.Serialize(new { Entity = new { Id = id, Name = "Máy chủ" } })));
+        var listProbe = fixture.Reply(HttpFixture.Json("""{"Entities":[],"TotalCount":0}"""));
+        release.SetResult(true);
+        Assert.True(await saving);
+        Assert.Equal(id, editor.Id);
+        Assert.False(editor.IsDirty);
+        Assert.False(editor.BlocksClose);
+        Assert.False(editor.CanSave);
+        Assert.False(await editor.TrySaveAsync());
+        if (retrieve != null)
+        {
+            var read = await retrieve;
+            Assert.Equal("POST /client/" + definition.Path + "Retrieve", read.Line);
+            Assert.Equal("new/token", read.Headers["X-CSRF-TOKEN"]);
+            Assert.Equal("Máy chủ", editor.Value("Name"));
+            Assert.False(editor.NeedsRefresh);
+        }
+        else
+        {
+            Assert.True(editor.NeedsRefresh);
+            Assert.False(editor.CanShowEditor);
+            await Assert.ThrowsAsync<BackendException>(() => api.RetrieveAsync(refreshed, definition, id, token));
+        }
+        await api.ListAsync(refreshed, definition, null, 0, 25, token);
+        Assert.Equal("POST /client/" + definition.Path + "List", (await listProbe).Line);
+    }
+
     [Fact(Timeout = 30000)]
     public async Task ConversionUpdateUsesExactTextAndServerIdentity()
     {

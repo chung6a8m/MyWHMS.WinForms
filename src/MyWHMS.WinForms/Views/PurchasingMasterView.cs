@@ -51,7 +51,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         list = new MasterListPane(page.Lifetime, LoadListAsync);
-        list.Loaded += () => list.SelectId(editor.Id);
+        list.Loaded += RestoreSelection;
         list.SelectionChanged += RecordSelected;
         layout.Controls.Add(list, 0, 0);
 
@@ -93,6 +93,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
     public bool IsDirty => editor.IsDirty;
     public bool BlocksClose => editor.BlocksClose;
     public bool CanSave => editor.CanSave && !editor.Save.IsRunning;
+    private bool CanSelectRecord => !transitioning && !editor.Save.IsRunning && editor.CanSelect;
     internal Task NewRecordAsync() => editor.CanStart
         ? TransitionAsync(() => Task.FromResult(editor.BeginNew())) : Task.CompletedTask;
     public async Task<bool> TrySaveAsync()
@@ -112,13 +113,20 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
 
     private void RecordSelected()
     {
-        if (list.Selected is not { } item || editor.Id == item.Id || !editor.CanSelect) return;
+        if (list.Selected is not { } item || editor.Id == item.Id) return;
         dispatcher?.TryPost(async () =>
         {
             if (list.Selected?.Id != item.Id) return;
+            if (!CanSelectRecord)
+            {
+                RestoreSelection();
+                return;
+            }
             await TransitionAsync(() => editor.SelectAsync(item.Id));
         });
     }
+
+    private void RestoreSelection() => list.SelectId(editor.CanShowEditor ? editor.Id : null);
 
     private async Task TransitionAsync(Func<Task<bool>> transition)
     {
@@ -128,7 +136,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
         try
         {
             // Defer restoring the selection until the native notification has unwound.
-            list.SelectId(editor.Id);
+            RestoreSelection();
             if (editor.IsDirty)
             {
                 using var prompt = new CloseDialog(T("MasterPage" + editor.Definition.Key));
@@ -146,8 +154,8 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
             transitioning = false;
             if (!IsDisposed)
             {
-                list.SelectId(editor.Id);
-                list.SetSelectionEnabled(!editor.Save.IsRunning);
+                RestoreSelection();
+                list.SetSelectionEnabled(CanSelectRecord);
             }
         }
     }
@@ -300,7 +308,7 @@ internal sealed class PurchasingMasterView : AppUserControl, IAsyncEditor
             scroll.Visible = editor.CanShowEditor;
             foreach (var project in projectFields) project();
             feedback.Text = editor.Message;
-            list.SetSelectionEnabled(!transitioning && !editor.Save.IsRunning);
+            list.SetSelectionEnabled(CanSelectRecord);
             create.Enabled = editor.CanStart;
             reload.Enabled = editor.CanBrowse;
             check.Visible = editor.Submission is ViewModels.Operation.OutcomeUnknown or ViewModels.Operation.Reconciling;
