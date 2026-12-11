@@ -108,7 +108,7 @@ internal sealed class WarehouseEditorView : AppUserControl, IAsyncEditor
         reason.TextChanged += (_, _) => Input(() => model.Reason = reason.Text);
         warehouse.SelectedIndexChanged += (_, _) => Input(() => model.Warehouse = Selected<int>(warehouse));
         destination.SelectedIndexChanged += (_, _) => Input(() => model.Destination = Selected<int>(destination));
-        adjustment.SelectedIndexChanged += (_, _) => Input(() => model.Adjustment = Selected<AdjustmentKind>(adjustment));
+        adjustment.SelectedIndexChanged += (_, _) => ChangeAdjustmentKind();
         returnKind.SelectedIndexChanged += (_, _) =>
         {
             if (projecting || !model.CanEdit || Selected<ReturnKind>(returnKind) == model.Return) return;
@@ -184,6 +184,20 @@ internal sealed class WarehouseEditorView : AppUserControl, IAsyncEditor
         if (projecting || !model.CanEdit) return;
         change();
         model.Notify();
+    }
+
+    private void ChangeAdjustmentKind()
+    {
+        if (projecting || !model.CanEdit || model.Id != null ||
+            adjustment.SelectedItem is not Option<AdjustmentKind> selected || selected.Value == model.Adjustment)
+            return;
+        if (!grid.PrepareAdjustmentChange(selected.Value))
+        {
+            model.Show("WarehouseResolveAdjustmentCell");
+            return;
+        }
+        model.Adjustment = selected.Value;
+        model.Show("");
     }
 
     private async Task TransitionAsync(WarehouseAction action, string name)

@@ -28,6 +28,7 @@
   <data name="WarehouseOpenCanonical" xml:space="preserve"><value>Mở tab chứng từ chính</value></data>
   <data name="WarehouseInvalidHeader" xml:space="preserve"><value>Kiểm tra ngày, kho, lý do và thêm ít nhất một dòng.</value></data>
   <data name="WarehouseInvalidLine" xml:space="preserve"><value>Kiểm tra hàng hóa, đơn vị tính, kho, số lượng và đơn giá trên từng dòng.</value></data>
+  <data name="WarehouseResolveAdjustmentCell" xml:space="preserve"><value>Hãy xác nhận giá trị trong ô đang nhập hoặc nhấn Esc để hủy, rồi chọn lại loại chứng từ.</value></data>
   <data name="WarehouseInspectUnknown" xml:space="preserve"><value>Máy chủ chưa xác định kết quả. Có thể gửi lại chính xác yêu cầu ban đầu.</value></data>
   <data name="WarehouseInspectCommitted" xml:space="preserve"><value>Máy chủ xác nhận thao tác ban đầu đã được ghi nhận.</value></data>
   <data name="WarehouseInspectConflicted" xml:space="preserve"><value>Yêu cầu ban đầu xung đột với trạng thái hiện tại.</value></data>

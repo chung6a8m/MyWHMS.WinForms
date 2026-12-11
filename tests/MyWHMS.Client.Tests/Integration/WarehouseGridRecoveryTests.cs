@@ -130,6 +130,116 @@ public sealed class WarehouseGridRecoveryTests
         });
     }
 
+    [Theory]
+    [InlineData("Cost", "7,654321", 2)]
+    [InlineData("Warehouse", "Kho đang nhập", 3)]
+    public void AdjustmentKindKeepsTheHeldCellReachableUntilTheOperatorCancelsIt(
+        string field, string input, int targetKind)
+    {
+        using var http = new HttpFixture();
+        NativeSessionTests.Login(http, HttpFixture.Json(PurchasingDocumentTests.Context, headers: Csrf));
+        ShellTests.RunShellAsync(async (shell, root, tabs, button) =>
+        {
+            var tree = SignIn(shell, () => button("SessionTitle").PerformClick());
+            var warehouse = tree.Nodes.Cast<TreeNode>().Single(node => node.Text == T("WarehouseMenu"));
+            tree.SelectedNode = warehouse.Nodes.Cast<TreeNode>().Single(node => (string)node.Tag == "StockAdjustmentList");
+            var listed = http.Reply(HttpFixture.Json("""{"Entities":[],"TotalCount":0}"""));
+            PressEnter(tree);
+            var listing = tabs.SelectedPage!;
+            Assert.EndsWith("/Adjustments/StockAdjustment/List", (await listed).Line);
+            var create = Find<KryptonButton>(listing, "New");
+            await UntilAsync(() => create.Enabled);
+            create.PerformClick();
+            var editor = tabs.SelectedPage!;
+            var page = Assert.IsType<PageSession>(editor.Tag);
+            var grid = Find<WarehouseLinesGrid>(editor, "warehouseLines");
+            tabs.SelectedPage = listing;
+            button("Close").PerformClick();
+            await UntilAsync(() => listing.IsDisposed);
+            tabs.SelectedPage = editor;
+
+            _ = http.Reply(HttpFixture.Json("""
+                {"Entities":[{"Id":9,"Name":"Cáp","Number":"CAB","BaseUnitMeasureId":5}],"TotalCount":1}
+                """));
+            Find<KryptonButton>(editor, "PurchaseAddLine").PerformClick();
+            var popup = Assert.Single(grid.Controls.OfType<KryptonListBox>());
+            await UntilAsync(() => popup.Visible && popup.Items.Count == 1);
+            Assert.True(PressGridKey(grid, Keys.Enter));
+            var row = grid.Rows[0];
+            grid.CurrentCell = row.Cells["Warehouse"];
+            Assert.True(grid.BeginEdit(true));
+            await UntilAsync(() => popup.Visible && popup.Items.Count == 1);
+            Assert.True(PressGridKey(grid, Keys.Enter));
+            TypeQuantity(grid, row.Cells["Quantity"], "2,000001");
+            Assert.True(grid.EndEdit());
+
+            TypeQuantity(grid, row.Cells[field], input);
+            RefreshDraftAuthorization(http, grid, button, canCreate: false);
+            Assert.False(grid.IsCurrentCellInEditMode);
+            Assert.True(grid.Pending);
+            RefreshDraftAuthorization(http, grid, button, canCreate: true);
+            Assert.True(grid.Pending);
+
+            var kind = Find<KryptonComboBox>(editor, "warehouseAdjustmentKind");
+            kind.SelectedIndex = targetKind - 1;
+            Assert.Equal(0, kind.SelectedIndex);
+            Assert.True(grid.Columns[field].Visible);
+            await UntilAsync(() => grid.IsCurrentCellInEditMode && ReferenceEquals(grid.CurrentCell, row.Cells[field]));
+            Assert.Equal(input, grid.EditingControl!.Text);
+            kind.SelectedIndex = targetKind - 1;
+            Assert.Equal(0, kind.SelectedIndex);
+            Assert.Equal(input, grid.EditingControl!.Text);
+            Assert.True(PressGridKey(grid, Keys.Escape));
+            Assert.False(grid.Pending);
+            Assert.Equal("2,000001", row.Cells["Quantity"].Value);
+
+            kind.SelectedIndex = targetKind - 1;
+            Assert.Equal(targetKind - 1, kind.SelectedIndex);
+            Assert.False(grid.Columns[field].Visible);
+            if (targetKind == 3) Find<KryptonComboBox>(editor, "warehouseHeader").SelectedIndex = 0;
+            else Find<KryptonTextBox>(editor, "warehouseReason").Text = "Điều chỉnh kiểm thử";
+            TypeQuantity(grid, row.Cells["Quantity"], "4,000002");
+            Assert.True(grid.EndEdit());
+
+            var written = http.Reply(HttpFixture.Json("""{"Id":"9007199254740993","Revision":"1","State":1}"""));
+            var scrap = targetKind == 3 ? ",\"ScrapWarehouseId\":2" : "";
+            _ = http.Reply(HttpFixture.Json($$"""
+                {"Entity":{"Id":"9007199254740993","Revision":"1","State":1,"Number":"AD-01","DocumentDate":"2026-12-11",
+                "Kind":{{targetKind}}{{scrap}}},"Lines":[{"LineId":"1","WarehouseId":2,"ProductId":9,"ProductName":"Cáp",
+                "UnitMeasureId":5,"UnitName":"Mét","Quantity":"4.000002"}]}
+                """));
+            var save = Find<KryptonButton>(editor, "Save");
+            Assert.True(save.Enabled);
+            save.PerformClick();
+            var request = await written;
+            Assert.EndsWith("/Adjustments/StockAdjustment/Create", request.Line);
+            using var json = JsonDocument.Parse(request.Body);
+            var payload = json.RootElement;
+            var submitted = payload.GetProperty("Lines")[0];
+            Assert.Equal(targetKind, payload.GetProperty("Kind").GetInt32());
+            Assert.Equal((9, 5), (submitted.GetProperty("ProductId").GetInt32(), submitted.GetProperty("UnitMeasureId").GetInt32()));
+            Assert.Equal("4.000002", submitted.GetProperty("Quantity").GetString());
+            Assert.Equal(targetKind == 3 ? 0 : 2, submitted.GetProperty("WarehouseId").GetInt32());
+            if (targetKind == 3) Assert.Equal(2, payload.GetProperty("ScrapWarehouseId").GetInt32());
+            Assert.Equal(JsonValueKind.Null, submitted.GetProperty("BaseUnitCost").ValueKind);
+            await UntilAsync(() => !page.IsDirty && !page.Blocked);
+        }, server: http.Address);
+    }
+
+    private static void RefreshDraftAuthorization(HttpFixture http, WarehouseLinesGrid grid,
+        Func<string, KryptonRibbonGroupButton> button, bool canCreate)
+    {
+        var context = canCreate ? PurchasingDocumentTests.Context : PurchasingDocumentTests.Context
+            .Replace("\"Warehouse:Create\":true", "\"Warehouse:Create\":false");
+        var refreshed = http.Reply(HttpFixture.Json(context, headers: Csrf));
+        FirstFlowTests.WithDialog(() => button("SessionTitle").PerformClick(), form => form is SessionDialog, async dialog =>
+        {
+            Find<KryptonButton>(dialog, "sessionRefresh").PerformClick();
+            await refreshed;
+            await UntilAsync(() => grid.ReadOnly == !canCreate);
+        });
+    }
+
     private static void RunCountEditor(
         Func<HttpFixture, Control, WarehouseLinesGrid, Func<string, KryptonRibbonGroupButton>, Task> inspect)
     {

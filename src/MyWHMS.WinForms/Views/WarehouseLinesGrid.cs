@@ -165,8 +165,8 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
             foreach (var line in editor.Lines) Rows[Rows.Add()].Tag = line;
         }
         if (Columns.Contains(Cost)) Columns[Cost].Visible = editor.Kind == WarehouseKind.StockCount ||
-            editor.Adjustment == AdjustmentKind.Positive;
-        if (Columns.Contains(Warehouse)) Columns[Warehouse].Visible = editor.Adjustment != AdjustmentKind.Scrap;
+            AdjustmentColumnVisible(Cost, editor.Adjustment);
+        if (Columns.Contains(Warehouse)) Columns[Warehouse].Visible = AdjustmentColumnVisible(Warehouse, editor.Adjustment);
         if (Columns.Contains("Remaining")) Columns["Remaining"].Visible = editor.SourceReady;
         foreach (var fact in facts)
             Columns[fact.Key].Visible = editor.Lines.Any(line => line.Facts is { } saved && fact.Value(saved) != null);
@@ -345,6 +345,27 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
         editor.Show("WarehouseInvalidLine");
         return false;
     }
+
+    internal bool PrepareAdjustmentChange(AdjustmentKind kind)
+    {
+        if (AdjustmentColumnVisible(held?.Field ?? Field, kind)) return true;
+        if (!Pending)
+        {
+            CancelInput();
+            return true;
+        }
+
+        RestoreHeldEdit();
+        input?.Focus();
+        return false;
+    }
+
+    private static bool AdjustmentColumnVisible(string field, AdjustmentKind kind) => field switch
+    {
+        Cost => kind == AdjustmentKind.Positive,
+        Warehouse => kind != AdjustmentKind.Scrap,
+        _ => true
+    };
 
     private static bool IsHeldCell(DataGridViewCell? cell, (WarehouseDraftLine Line, string Field, string Text) pending) =>
         ReferenceEquals(cell?.OwningRow.Tag, pending.Line) && cell?.OwningColumn.Name == pending.Field;
