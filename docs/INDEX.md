@@ -26,7 +26,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 
 ## Approved Ribbon and Navigation icons
 
-**WF-ICON-01: option A selected; design approved; implementation PLANNED; ICON-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13. Fluent Regular, small icons with text and embedded PNGs are the selected direction. All three dossiers retain distinct implementation and evidence scopes.
+**WF-ICON-01: implemented; bounded Windows verification at 96 DPI.** The Owner requested these documents on PR #13. Fluent Regular, small icons with text and embedded PNGs are the selected direction. All three dossiers retain distinct implementation and evidence scopes.
 
 | Document | Purpose |
 | --- | --- |
@@ -34,7 +34,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-ICON-01 implementation plan](superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) | Exact asset/embedding/helper seams, representative trial, ownership, tests and staged verification. |
 | [WF-ICON-01 icon map](ui/WF-ICON-01-ICON-MAP.md) | Current command/route inventory, semantic IDs, source candidates and immutable Fluent provenance. |
 | [WF-ICON-01 laptop procedure](acceptance/WF-ICON-01-LAPTOP.md) | Pilot and final staged UI, palette/DPI, disabled/selected state, docking and editor preservation. |
-| [WF-ICON-01 evidence](acceptance/evidence/WF-ICON-01.md) | Owner selection, source findings, planned impact and initial unexecuted cases. |
+| [WF-ICON-01 evidence](acceptance/evidence/WF-ICON-01.md) | Owner selection, bounded pilot and package verification, and remaining qualification. |
 
 ## Decisions and design
 

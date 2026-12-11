@@ -1,6 +1,6 @@
 ﻿# WF-ICON-01 — Ribbon and Navigation icons
 
-Date: 2026-12-11 (Asia/Bangkok). Design: **OWNER_APPROVED** through the Owner's selection of option A and request to add the necessary documents to PR #13. Implementation: **PLANNED**. ICON-01..08: **NOT_VERIFIED**. This documentation does not add image assets, change controls or establish Windows rendering results.
+Date: 2026-12-11 (Asia/Bangkok). Design: **OWNER_APPROVED** through the Owner's selection of option A and request to add the necessary documents to PR #13. See the evidence record for implementation and verification status.
 
 Source review baseline: `b5a4226cd01991fd5f2f484ddba7c4b1cb78e601`; documentation parent: `2af54e76944122e3d24c9f61350473f603fc7ebc`, with identical product source. Read the [implementation plan](../plans/2026-12-11-wf-icon-01-ribbon-navigation.md), [icon map](../../ui/WF-ICON-01-ICON-MAP.md), [laptop procedure](../../acceptance/WF-ICON-01-LAPTOP.md), [evidence record](../../acceptance/evidence/WF-ICON-01.md), [testing policy](../../engineering/TESTING_CI_POLICY.md) and [UI design system](../../ui/UI_DESIGN_SYSTEM.md).
 
@@ -16,7 +16,7 @@ Large Ribbon buttons, new Ribbon groups, document-tab/grid/status icon expansion
 
 ## 2. Reviewed current surfaces
 
-`ShellForm` constructs buttons in a local `Button(...)` helper, explicitly assigning null to both image properties. `bindingLoad` is constructed separately. Groups have Medium minimum/maximum size and buttons have a Medium maximum. `NavigationPane` constructs a `KryptonTreeView` and ordinary `TreeNode` objects without an ImageList. Its leaf `Tag` values route actions; `ShellForm.UpdateSessionStatus()` supplies the authorized page keys.
+At the original source-review baseline, `ShellForm` constructs buttons in a local `Button(...)` helper, explicitly assigning null to both image properties. `bindingLoad` is constructed separately. Groups have Medium minimum/maximum size and buttons have a Medium maximum. `NavigationPane` constructs a `KryptonTreeView` and ordinary `TreeNode` objects without an ImageList. Its leaf `Tag` values route actions; `ShellForm.UpdateSessionStatus()` supplies the authorized page keys.
 
 | Surface at the source baseline | Count | Coverage boundary |
 | --- | --- | --- |
