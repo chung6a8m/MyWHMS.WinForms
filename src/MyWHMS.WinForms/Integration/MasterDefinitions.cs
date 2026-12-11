@@ -60,6 +60,16 @@ internal sealed class MasterRow
     public string? SequenceKey { get; set; }
     public string? Prefix { get; set; }
     public int? LastValue { get; set; }
+    public int? RoleId { get; set; }
+    public string? RoleName { get; set; }
+    public int? UserId { get; set; }
+    public string? Username { get; set; }
+    public string? DisplayName { get; set; }
+    public string? Email { get; set; }
+    public short? IsActive { get; set; }
+    public int? WarehouseId { get; set; }
+    public string? WarehouseName { get; set; }
+    public bool? AllWarehouses { get; set; }
 }
 
 internal enum MasterFieldKind { Text, ExactDecimal, Boolean, Integer, Reference }
@@ -92,6 +102,7 @@ internal sealed class MasterField
     internal MasterFieldKind Kind { get; }
     internal bool Create { get; }
     internal bool Update { get; }
+    internal bool Secret => Name is "Password" or "PasswordConfirm";
     internal object? Initial { get; }
     internal string? Lookup { get; }
     internal string? LabelColumn { get; }
@@ -129,6 +140,23 @@ internal sealed class MasterField
     internal static MasterField Flag(string name, Func<MasterRow, object?> read, bool initial) =>
         new(name, MasterFieldKind.Boolean, read, input => (input is bool, input), initial: initial);
 
+    internal static MasterField Active() => new(nameof(MasterRow.IsActive), MasterFieldKind.Boolean,
+        row => row.IsActive == 1, input => input is bool enabled ? (true, (short)(enabled ? 1 : 0)) :
+            input is short value && value is 0 or 1 ? (true, value) : (false, null), create: false, initial: true);
+
+    internal static MasterField PositiveId(string name, Func<MasterRow, object?> read, bool required) =>
+        new(name, MasterFieldKind.Integer, read, input =>
+        {
+            var text = Convert.ToString(input, CultureInfo.InvariantCulture);
+            if (string.IsNullOrWhiteSpace(text)) return (!required, null);
+            return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int id) && id > 0
+                ? (true, id) : (false, null);
+        });
+
+    internal static MasterField Password(string name) =>
+        new(name, MasterFieldKind.Text, _ => null,
+            input => (input is null or string { Length: <= 50 }, input), readOnlyValue: _ => true);
+
     internal static MasterField Digits(string name, Func<MasterRow, object?> read) =>
         new(name, MasterFieldKind.Integer, read, input =>
             short.TryParse(Convert.ToString(input, CultureInfo.InvariantCulture), NumberStyles.None,
@@ -149,7 +177,7 @@ internal sealed class MasterDefinition
 {
     internal MasterDefinition(string key, string group, string read, string? create, string? update,
         MasterField[] fields, string[] listColumns, Func<MasterRow, string?> title, Func<MasterRow, string?>? subtitle = null,
-        bool customerMaintenance = false)
+        string? delete = null, string? export = null, string identityColumn = "Id")
     {
         Key = key;
         Path = "Services/" + group + "/" + key + "/";
@@ -160,7 +188,9 @@ internal sealed class MasterDefinition
         ListColumns = listColumns;
         Title = title;
         Subtitle = subtitle ?? (_ => null);
-        CustomerMaintenance = customerMaintenance;
+        DeletePermission = delete;
+        ExportPermission = export;
+        IdentityColumn = identityColumn;
     }
 
     internal string Key { get; }
@@ -173,7 +203,17 @@ internal sealed class MasterDefinition
     internal Func<MasterRow, string?> Title { get; }
     internal Func<MasterRow, string?> Subtitle { get; }
     internal bool IsWarehouse => Key == "Warehouse";
-    internal bool CustomerMaintenance { get; }
+    private string? DeletePermission { get; }
+    private string? ExportPermission { get; }
+    internal bool HasDelete => DeletePermission != null;
+    internal bool HasExport => ExportPermission != null;
+    internal string IdentityColumn { get; }
+    internal int ReadId(MasterRow row) => IdentityColumn switch
+    {
+        "RoleId" => row.RoleId ?? 0,
+        "UserId" => row.UserId ?? 0,
+        _ => row.Id
+    };
 
     internal bool CanList(SessionContext? context) => Allows(context, ReadPermission, "List");
     internal bool CanRetrieve(SessionContext? context, int id) =>
@@ -182,10 +222,10 @@ internal sealed class MasterDefinition
         CanList(context) && (id is int saved
             ? CanRetrieve(context, saved) && Allows(context, UpdatePermission, "Update")
             : Allows(context, CreatePermission, "Create"));
-    internal bool CanDelete(SessionContext? context, int id) => CustomerMaintenance && CanList(context) &&
-        CanRetrieve(context, id) && Allows(context, UpdatePermission, "Delete");
-    internal bool CanExport(SessionContext? context) => CustomerMaintenance && CanList(context) &&
-        Allows(context, ReadPermission, "ListExcel");
+    internal bool CanDelete(SessionContext? context, int id) => CanList(context) &&
+        CanRetrieve(context, id) && Allows(context, DeletePermission, "Delete");
+    internal bool CanExport(SessionContext? context) => CanList(context) &&
+        Allows(context, ExportPermission, "ListExcel");
     internal bool InScope(SessionContext context, int id) =>
         !IsWarehouse || context.Warehouses.Any(w => w.Id == id);
 
@@ -202,15 +242,18 @@ internal static class MasterDefinitions
     private const string MasterManage = "MasterData:Manage";
     private const string SettingsRead = "Settings:Read";
     private const string SettingsManage = "Settings:Manage";
+    private const string AdminSecurity = "Administration:Security";
+    private const string ManageScope = "Warehouse:ManageScope";
 
     internal static readonly MasterDefinition Warehouse = new("Warehouse", "MasterData", "Warehouse:View",
-        "Warehouse:Create", "Warehouse:Update", [Name, Description], ["Name"], row => row.Name);
+        "Warehouse:Create", "Warehouse:Update", [Name, Description], ["Name"], row => row.Name,
+        delete: "Warehouse:Delete", export: "Warehouse:Export");
     internal static readonly MasterDefinition ProductGroup = Standard("ProductGroup", [Name, Description]);
     internal static readonly MasterDefinition UnitMeasure = Standard("UnitMeasure", [Name, Description]);
     internal static readonly MasterDefinition VendorGroup = Standard("VendorGroup", [Name, Description]);
     internal static readonly MasterDefinition VendorCategory = Standard("VendorCategory", [Name, Description]);
-    internal static readonly MasterDefinition CustomerGroup = Standard("CustomerGroup", [Name, Description], customerMaintenance: true);
-    internal static readonly MasterDefinition CustomerCategory = Standard("CustomerCategory", [Name, Description], customerMaintenance: true);
+    internal static readonly MasterDefinition CustomerGroup = Standard("CustomerGroup", [Name, Description]);
+    internal static readonly MasterDefinition CustomerCategory = Standard("CustomerCategory", [Name, Description]);
     internal static readonly MasterDefinition Product = Standard("Product", [
         Number, Name, Description, Flag(nameof(MasterRow.Physical), row => row.Physical, true),
         Amount(nameof(MasterRow.UnitPriceText), row => row.UnitPriceText, 0m, 9999999999999.999999m, 6, "0"),
@@ -226,7 +269,8 @@ internal static class MasterDefinitions
             Reference(nameof(MasterRow.UnitMeasureId), row => row.UnitMeasureId,
                 "UnitMeasure", nameof(MasterRow.UnitMeasureName), row => row.UnitMeasureName, update: false),
             Amount(nameof(MasterRow.FactorText), row => row.FactorText, 0.000000001m, 9999999999.999999999m, 9)
-        ], ["ProductNumber", "UnitMeasureName", "FactorText"], row => row.ProductNumber, row => row.UnitMeasureName);
+        ], ["ProductNumber", "UnitMeasureName", "FactorText"], row => row.ProductNumber, row => row.UnitMeasureName,
+        delete: MasterManage, export: MasterRead);
     internal static readonly MasterDefinition Vendor = Standard("Vendor", [
         Number, Name, Description, .. Address(true), .. SocialLinks(),
         Reference(nameof(MasterRow.VendorGroupId), row => row.VendorGroupId,
@@ -240,7 +284,7 @@ internal static class MasterDefinitions
             "CustomerGroup", nameof(MasterRow.CustomerGroupName), row => row.CustomerGroupName),
         Reference(nameof(MasterRow.CustomerCategoryId), row => row.CustomerCategoryId,
             "CustomerCategory", nameof(MasterRow.CustomerCategoryName), row => row.CustomerCategoryName)
-    ], numbered: true, customerMaintenance: true);
+    ], numbered: true);
     internal static readonly MasterDefinition VendorContact = Standard("VendorContact", [
         Number, Name, Description, Text(nameof(MasterRow.JobTitle), row => row.JobTitle, 120, true),
         Text(nameof(MasterRow.PhoneNumber), row => row.PhoneNumber, 40, true),
@@ -254,21 +298,35 @@ internal static class MasterDefinitions
         Text(nameof(MasterRow.EmailAddress), row => row.EmailAddress, 254, true),
         Reference(nameof(MasterRow.CustomerId), row => row.CustomerId,
             "Customer", nameof(MasterRow.CustomerNumber), row => row.CustomerNumber, required: false)
-    ], numbered: true, customerMaintenance: true);
+    ], numbered: true);
     internal static readonly MasterDefinition Tax = new("Tax", "Settings", SettingsRead, SettingsManage, SettingsManage,
         [Name, Description, Amount(nameof(MasterRow.PercentageText), row => row.PercentageText, 0m, 100m, 6)],
-        ["Name", "PercentageText"], row => row.Name, row => row.PercentageText);
+        ["Name", "PercentageText"], row => row.Name, row => row.PercentageText, delete: SettingsManage, export: SettingsRead);
     internal static readonly MasterDefinition Company = new("CompanySettings", "Settings", SettingsRead, null, SettingsManage, [
         Name, Description, Text(nameof(MasterRow.BaseCurrency), row => row.BaseCurrency, 3, true),
         Digits(nameof(MasterRow.DisplayDecimals), row => row.DisplayDecimals),
         Text(nameof(MasterRow.BusinessTimeZone), row => row.BusinessTimeZone, 100, true),
         .. Address(false)
-    ], ["Name", "BaseCurrency"], row => row.Name, row => row.BaseCurrency);
+    ], ["Name", "BaseCurrency"], row => row.Name, row => row.BaseCurrency, export: SettingsRead);
     internal static readonly MasterDefinition NumberSequence = new("NumberSequence", "Settings", SettingsRead, null, null, [
         ReadOnly(nameof(MasterRow.SequenceKey), row => row.SequenceKey),
         ReadOnly(nameof(MasterRow.Prefix), row => row.Prefix),
         ReadOnly(nameof(MasterRow.LastValue), row => row.LastValue, value => value is int number && number >= 0)
-    ], ["SequenceKey", "Prefix", "LastValue"], row => row.SequenceKey, row => row.Prefix);
+    ], ["SequenceKey", "Prefix", "LastValue"], row => row.SequenceKey, row => row.Prefix, export: SettingsRead);
+    internal static readonly MasterDefinition Role = new("Role", "Administration", AdminSecurity, AdminSecurity, AdminSecurity,
+        [Text(nameof(MasterRow.RoleName), row => row.RoleName, 100, true)], ["RoleName"], row => row.RoleName,
+        delete: AdminSecurity, identityColumn: "RoleId");
+    internal static readonly MasterDefinition User = new("User", "Administration", AdminSecurity, AdminSecurity, AdminSecurity,
+        [Text(nameof(MasterRow.Username), row => row.Username, 100, true),
+         Text(nameof(MasterRow.DisplayName), row => row.DisplayName, 100, true),
+         Text(nameof(MasterRow.Email), row => row.Email, 100), Active(), Password("Password"), Password("PasswordConfirm")],
+        ["Username", "DisplayName"], row => row.Username, row => row.DisplayName, delete: AdminSecurity, identityColumn: "UserId");
+    internal static readonly MasterDefinition WarehouseGrant = new("UserWarehouseGrant", "WarehouseSecurity", ManageScope, ManageScope, ManageScope,
+        [PositiveId(nameof(MasterRow.UserId), row => row.UserId, required: true),
+         PositiveId(nameof(MasterRow.WarehouseId), row => row.WarehouseId, required: false),
+         Flag(nameof(MasterRow.AllWarehouses), row => row.AllWarehouses, false)],
+        ["Username", "WarehouseName", "AllWarehouses"], row => row.Username, row => row.WarehouseName,
+        delete: ManageScope);
 
     internal static IReadOnlyList<MasterDefinition> Purchasing { get; } = Array.AsReadOnly(new[] {
         Warehouse, ProductGroup, UnitMeasure, Product, Conversion, VendorGroup, VendorCategory, Vendor,
@@ -276,11 +334,12 @@ internal static class MasterDefinitions
     });
     internal static IReadOnlyList<MasterDefinition> Sales { get; } =
         Array.AsReadOnly(new[] { CustomerGroup, CustomerCategory, Customer, CustomerContact });
-    internal static IReadOnlyList<MasterDefinition> All { get; } = Array.AsReadOnly(Purchasing.Concat(Sales).ToArray());
+    internal static IReadOnlyList<MasterDefinition> Administration { get; } = Array.AsReadOnly(new[] { Role, User, WarehouseGrant });
+    internal static IReadOnlyList<MasterDefinition> All { get; } = Array.AsReadOnly(Purchasing.Concat(Sales).Concat(Administration).ToArray());
 
-    private static MasterDefinition Standard(string key, MasterField[] fields, bool numbered = false, bool customerMaintenance = false) =>
+    private static MasterDefinition Standard(string key, MasterField[] fields, bool numbered = false) =>
         new(key, "MasterData", MasterRead, MasterManage, MasterManage, fields, numbered ? ["Name", "Number"] : ["Name"],
-            row => row.Name, row => row.Number, customerMaintenance);
+            row => row.Name, row => row.Number, delete: MasterManage, export: MasterRead);
 
     private static MasterField[] Address(bool required) => [
         Text(nameof(MasterRow.Street), row => row.Street, 250, required),

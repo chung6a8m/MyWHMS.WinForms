@@ -92,10 +92,16 @@ internal sealed class WarehouseDocuments(NativeSession session) : IWarehouseDocu
             return new(detail, detail.Lines!);
         }
         var wrapped = await session.ReadAsync(context, (transport, account) => transport.JsonAsync<WarehouseDetailEnvelope>(
-            Path(kind) + "Retrieve", account, request, result => Valid(result.Entity, result.Lines), token),
+            Path(kind) + "Retrieve", account, request, result => Valid(result.Entity, result.Lines) &&
+                (kind != WarehouseKind.WarehouseTransfer || ValidHistory(result)), token),
             warehouseReadScopeMayHideRecord: true).ConfigureAwait(false);
-        return new(wrapped.Entity!, wrapped.Lines!);
+        return new(wrapped.Entity!, wrapped.Lines!, kind == WarehouseKind.WarehouseTransfer ? wrapped.ReceiptHistory : null);
     }
+
+    private static bool ValidHistory(WarehouseDetailEnvelope result) => result.ReceiptHistory is not { } history ||
+        history.All(row => row != null && Identity(row.Revision) > 1 && Identity(row.Revision) <= Identity(result.Entity!.Revision) &&
+            row.DocumentDate is { Length: 10 } && WarehouseWorkflow.Date(row.DocumentDate) == row.DocumentDate && row.Reversed.HasValue) &&
+        history.Select(row => row.Revision).Distinct().Count() == history.Length;
 
     public Task<WarehouseList<WarehouseSource>> SourcesAsync(SessionContext context, ReturnKind kind, string? text,
         int skip, int take, CancellationToken token)
@@ -169,7 +175,7 @@ internal sealed class WarehouseDocuments(NativeSession session) : IWarehouseDocu
         return response.Outcome;
     }
 
-    private static bool ValidHeader(SessionContext context, WarehouseKind kind, WarehouseHeader? row) =>
+    internal static bool ValidHeader(SessionContext context, WarehouseKind kind, WarehouseHeader? row) =>
         row != null && Identity(row.Id) > 0 && Identity(row.Revision) > 0 && row.DocumentDate.HasValue &&
         !string.IsNullOrWhiteSpace(row.Number) && row.State >= 1 &&
         row.State <= (kind == WarehouseKind.WarehouseTransfer ? 6 : 5) && (kind switch

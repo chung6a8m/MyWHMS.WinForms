@@ -17,6 +17,7 @@ internal sealed class WarehouseBrowseView : AppUserControl
     private readonly SessionBinding owner;
     private readonly IClientSession session;
     private readonly IWarehouseDocuments api;
+    private readonly DocumentExports? exports;
     private readonly CancellationToken lifetime;
     private readonly ReturnKind? sourceKind;
     private readonly KryptonListView rows = new()
@@ -29,6 +30,10 @@ internal sealed class WarehouseBrowseView : AppUserControl
     private readonly KryptonButton create = Button("New");
     private readonly KryptonButton previous = Button("MasterPrevious");
     private readonly KryptonButton next = Button("MasterNext");
+    private readonly KryptonButton export = Button("MasterExport");
+    private readonly KryptonButton exportDetail = Button("OutputDetailExcel");
+    private readonly KryptonButton exportReceipt = Button("OutputReceiptExcel");
+    private readonly KryptonButton print = Button("OutputTabularPreview");
     private readonly KryptonWrapLabel status = new() { AutoSize = true, Dock = DockStyle.Fill };
     private WinFormsDispatcher? dispatcher;
     private CancellationTokenSource? loading;
@@ -36,14 +41,17 @@ internal sealed class WarehouseBrowseView : AppUserControl
     private string? filter;
     private int offset;
     private bool more;
+    private bool exporting;
+    private bool hasResult;
 
     internal WarehouseBrowseView(WarehouseKind kind, SessionBinding owner, IClientSession session,
-        IWarehouseDocuments api, CancellationToken lifetime, ReturnKind? sourceKind = null)
+        IWarehouseDocuments api, CancellationToken lifetime, ReturnKind? sourceKind = null, DocumentExports? exports = null)
     {
         Kind = kind;
         this.owner = owner;
         this.session = session;
         this.api = api;
+        this.exports = exports;
         this.lifetime = lifetime;
         this.sourceKind = sourceKind;
         var layout = new KryptonTableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(6) };
@@ -51,7 +59,15 @@ internal sealed class WarehouseBrowseView : AppUserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.Controls.Add(sourceKind == null ? Strip(search, find, open, create) : Strip(search, find, open), 0, 0);
+        var toolbar = sourceKind == null ? Strip(search, find, open, create) : Strip(search, find, open);
+        if (exports != null && sourceKind == null)
+        {
+            toolbar.Controls.Add(export);
+            toolbar.Controls.Add(exportDetail);
+            toolbar.Controls.Add(print);
+            if (Kind == WarehouseKind.WarehouseTransfer) toolbar.Controls.Add(exportReceipt);
+        }
+        layout.Controls.Add(toolbar, 0, 0);
         layout.Controls.Add(rows, 0, 1);
         layout.Controls.Add(status, 0, 2);
         layout.Controls.Add(Strip(previous, next), 0, 3);
@@ -78,6 +94,10 @@ internal sealed class WarehouseBrowseView : AppUserControl
         };
         previous.Click += async (_, _) => await LoadAsync(Math.Max(0, offset - PageSize), filter);
         next.Click += async (_, _) => await LoadAsync(offset + PageSize, filter);
+        export.Click += async (_, _) => await ExportAsync(detail: false);
+        exportDetail.Click += async (_, _) => await ExportAsync(detail: true);
+        exportReceipt.Click += async (_, _) => await ExportAsync(detail: true, receipt: true);
+        print.Click += async (_, _) => await ExportAsync(detail: true, preview: true);
         Project();
     }
 
@@ -88,7 +108,8 @@ internal sealed class WarehouseBrowseView : AppUserControl
     private SessionContext? Context => session.Context is { } context && ReferenceEquals(context.Binding, owner) &&
         WarehouseDocuments.Allows(context, Kind, sourceKind == null ? "List" : "SourceList") &&
         (sourceKind == null || WarehouseDocuments.Allows(context, Kind, "Create")) ? context : null;
-    private bool CanOpen => loading == null && rows.SelectedItems.Count == 1 && Context != null &&
+    private WarehouseHeader? Selected => rows.SelectedItems.Count == 1 ? rows.SelectedItems[0].Tag as WarehouseHeader : null;
+    private bool CanOpen => !exporting && loading == null && rows.SelectedItems.Count == 1 && Context != null &&
         ReferenceEquals(Context, observed) && (sourceKind != null || WarehouseDocuments.Allows(Context, Kind, "Retrieve"));
 
     internal static bool CanCreate(SessionContext? context, WarehouseKind kind) =>
@@ -114,7 +135,7 @@ internal sealed class WarehouseBrowseView : AppUserControl
 
     private async Task LoadAsync(int start, string? text)
     {
-        if (Context is not { } context || lifetime.IsCancellationRequested || IsDisposed || !IsHandleCreated) return;
+        if (Context is not { } context || exporting || lifetime.IsCancellationRequested || IsDisposed || !IsHandleCreated) return;
         loading?.Cancel();
         using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         loading = request;
@@ -150,6 +171,7 @@ internal sealed class WarehouseBrowseView : AppUserControl
             }
             finally { rows.EndUpdate(); }
             observed = context;
+            hasResult = true;
             offset = start;
             filter = text;
             more = offset + items.Length < total;
@@ -183,14 +205,102 @@ internal sealed class WarehouseBrowseView : AppUserControl
     internal static string State(WarehouseKind kind, int state) => T((kind == WarehouseKind.WarehouseTransfer ?
         "WarehouseTransferState" : "WarehouseState") + state);
 
+    private async Task ExportAsync(bool detail, bool receipt = false, bool preview = false)
+    {
+        if (Context is not { } context || !ReferenceEquals(context, observed) || exporting || loading != null ||
+            !hasResult || exports == null || sourceKind != null ||
+            !(receipt ? DocumentExports.AllowsReceiptHistory(context) : DocumentExports.Allows(context, Kind, detail))) return;
+        var selected = Selected;
+        if (detail && selected == null) return;
+        bool CurrentOutput() => !IsDisposed && IsHandleCreated && !lifetime.IsCancellationRequested &&
+            ReferenceEquals(Context, context) && ReferenceEquals(observed, context) &&
+            (!detail || ReferenceEquals(selected, Selected));
+        exporting = true;
+        Project();
+        try
+        {
+            BackendFile file;
+            if (receipt)
+            {
+                var transfer = await api.RetrieveAsync(context, Kind, selected!.Id, lifetime);
+                if (!CurrentOutput()) return;
+                if (transfer.ReceiptHistory.Count == 0)
+                {
+                    status.Text = T("OutputNoReceiptHistory");
+                    return;
+                }
+                var choice = ChooseReceipt(transfer);
+                if (choice == null || !CurrentOutput()) return;
+                file = await exports.ReceiptAsync(context, transfer, choice, lifetime);
+            }
+            else file = detail ? await exports.DetailAsync(context, Kind, selected!, lifetime) :
+                await exports.ListAsync(context, Kind, filter, lifetime);
+            if (preview) await WorkbookPrint.PreviewAsync(FindForm(), file, CurrentOutput, lifetime);
+            else if (await FileOutput.SaveAsync(FindForm(), file, CurrentOutput, lifetime))
+                status.Text = T("MasterExportSaved");
+        }
+        catch (BackendException error) { if (CurrentOutput()) status.Text = T("Session" + error.Failure); }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException)
+        {
+            if (CurrentOutput()) status.Text = T("MasterExportFailed");
+        }
+        catch (System.Drawing.Printing.InvalidPrinterException) { if (CurrentOutput()) status.Text = T("OutputPrinterFailed"); }
+        finally
+        {
+            exporting = false;
+            if (!IsDisposed)
+            {
+                Project();
+                if (Context is { } refreshed && !ReferenceEquals(context, refreshed)) await LoadAsync(0, filter);
+            }
+        }
+    }
+
+    private TransferReceipt? ChooseReceipt(WarehouseDetail transfer)
+    {
+        using var picker = new AppForm
+        {
+            Text = T("OutputReceiptExcel"), Width = 540, Height = 340, ShowInTaskbar = false,
+            StartPosition = FormStartPosition.CenterParent
+        };
+        var revisions = new KryptonListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false };
+        revisions.Columns.Add(T("OutputRevision"), 125);
+        revisions.Columns.Add(T("PurchaseDate"), 145);
+        revisions.Columns.Add(T("PurchaseState"), 160);
+        revisions.Items.AddRange(transfer.ReceiptHistory.Select(row => new ListViewItem([row.Revision, row.DocumentDate,
+            T(row.Reversed == true ? "WarehouseState5" : "WarehouseState3")]) { Tag = row }).ToArray());
+        var choose = Button("MasterChoose");
+        choose.Dock = DockStyle.Bottom;
+        choose.Enabled = false;
+        choose.DialogResult = DialogResult.OK;
+        revisions.SelectedIndexChanged += (_, _) => choose.Enabled = revisions.SelectedItems.Count == 1;
+        revisions.ItemActivate += (_, _) => { if (choose.Enabled) picker.DialogResult = DialogResult.OK; };
+        picker.AcceptButton = choose;
+        picker.Controls.Add(revisions);
+        picker.Controls.Add(choose);
+        return picker.ShowDialog(FindForm()) == DialogResult.OK && revisions.SelectedItems.Count == 1
+            ? revisions.SelectedItems[0].Tag as TransferReceipt : null;
+    }
+
     private void Project()
     {
         rows.Visible = Context != null && ReferenceEquals(Context, observed);
-        find.Enabled = Context != null;
+        bool idle = !exporting && loading == null;
+        find.Enabled = Context != null && !exporting;
+        rows.Enabled = !exporting;
         open.Enabled = CanOpen;
         create.Enabled = CanCreate(Context, Kind);
-        previous.Enabled = rows.Visible && loading == null && offset > 0;
-        next.Enabled = rows.Visible && loading == null && more;
+        previous.Enabled = rows.Visible && idle && offset > 0;
+        next.Enabled = rows.Visible && idle && more;
+        export.Visible = exports != null && DocumentExports.Allows(Context, Kind, false);
+        exportDetail.Visible = exports != null && DocumentExports.Allows(Context, Kind, true);
+        export.Enabled = export.Visible && rows.Visible && idle && hasResult;
+        exportDetail.Enabled = exportDetail.Visible && rows.Visible && idle && Selected != null;
+        print.Visible = exportDetail.Visible;
+        print.Enabled = exportDetail.Enabled;
+        exportReceipt.Visible = exports != null && Kind == WarehouseKind.WarehouseTransfer && DocumentExports.AllowsReceiptHistory(Context);
+        exportReceipt.Enabled = exportReceipt.Visible && rows.Visible && idle && Selected != null;
         if (Context == null) status.Text = T("SessionDenied");
     }
 
@@ -207,6 +317,7 @@ internal sealed class WarehouseBrowseView : AppUserControl
         if (!ReferenceEquals(observed, Context))
         {
             rows.Items.Clear();
+            hasResult = false;
             Project();
             await LoadAsync(0, filter);
         }

@@ -173,14 +173,32 @@ internal sealed class ShellForm : AppForm
         var purchasing = new List<string>();
         if (PurchasingDocuments.Allows(context, PurchaseKind.Order, "List")) purchasing.Add("PurchaseOrderList");
         if (PurchasingDocuments.Allows(context, PurchaseKind.Receipt, "List")) purchasing.Add("PurchaseReceiptList");
-        if (PurchasingReads.CanReadInventory(context)) purchasing.Add("PurchaseInventory");
+        if (PurchasingReads.CanReadInventory(context) || PurchasingReads.CanReadDashboard(context)) purchasing.Add("PurchaseInventory");
         navigation?.SetPurchasingPages(purchasing.ToArray());
         navigation?.SetSalesPages(new[] { PurchaseKind.SalesOrder, PurchaseKind.Delivery }
             .Where(kind => PurchasingDocuments.Allows(context, kind, "List"))
             .Select(kind => PageContent.DocumentPage(kind, "List")).ToArray(),
             MasterDefinitions.Sales.Where(definition => definition.CanList(context)).Select(definition => definition.Key).ToArray());
-        navigation?.SetWarehousePages(WarehouseWorkflow.Kinds.Where(kind => WarehouseDocuments.Allows(context, kind, "List"))
-            .Select(kind => kind + "List").ToArray());
+        var warehouse = WarehouseWorkflow.Kinds.Where(kind => WarehouseDocuments.Allows(context, kind, "List"))
+            .Select(kind => kind + "List").ToList();
+        if (AttachmentsApi.Allows(context, "Owners") && AttachmentsApi.Allows(context, "List")) warehouse.Add("Attachments");
+        navigation?.SetWarehousePages(warehouse.ToArray());
+        var support = new List<string>();
+        if (PersonalApi.ProfileAllows(context, "Retrieve")) support.Add("PersonalProfile");
+        if (PersonalApi.TodoAllows(context, "List")) support.Add("PersonalTodo");
+        navigation?.SetSupportPages(support.ToArray());
+        var admin = MasterDefinitions.Administration.Where(definition => definition.CanList(context))
+            .Select(definition => definition.Key).ToList();
+        foreach (AssignmentKind assignment in Enum.GetValues(typeof(AssignmentKind)))
+            if (AccessAssignments.Allows(context, assignment, "List") &&
+                (assignment == AssignmentKind.RolePermission ? MasterDefinitions.Role : MasterDefinitions.User).CanList(context))
+                admin.Add(assignment.ToString());
+        if (LocalizationAdmin.Allows(context, "Language", "List"))
+        {
+            admin.Add("Language");
+            if (LocalizationAdmin.Allows(context, "Translation", "List")) admin.Add("Translation");
+        }
+        navigation?.SetAdminPages(admin.ToArray());
         if (!session.HasAccount)
         {
             foreach (var page in workspace.Pages.Where(p => p.Owner != null && !p.IsDirty && !p.Blocked).ToArray())
@@ -234,12 +252,28 @@ internal sealed class ShellForm : AppForm
 
     private void Open(string key)
     {
+        var assignment = PageContent.AssignmentPage(key);
+        if (key is "Attachments" or "PersonalProfile" or "PersonalTodo" or "Language" or "Translation" || assignment != null)
+        {
+            var allowed = key switch
+            {
+                "Attachments" => AttachmentsApi.Allows(session.Context, "Owners") && AttachmentsApi.Allows(session.Context, "List"),
+                "PersonalProfile" => PersonalApi.ProfileAllows(session.Context, "Retrieve"),
+                "PersonalTodo" => PersonalApi.TodoAllows(session.Context, "List"),
+                "Language" or "Translation" => LocalizationAdmin.Allows(session.Context, "Language", "List") &&
+                    LocalizationAdmin.Allows(session.Context, key, "List"),
+                _ => assignment is { } mode && AccessAssignments.Allows(session.Context, mode, "List")
+            };
+            if (session.Context is { } current && allowed)
+                ShowPage(workspace.OpenPurchasing(key, current.Binding, null, singleton: true), T(key));
+            return;
+        }
         var kind = PageContent.DocumentKind(key, "List");
         if (kind != null || key == "PurchaseInventory")
         {
             if (session.Context is not { } context) return;
             bool permitted = kind is { } documentKind ? PurchasingDocuments.Allows(context, documentKind, "List") :
-                PurchasingReads.CanReadInventory(context);
+                PurchasingReads.CanReadInventory(context) || PurchasingReads.CanReadDashboard(context);
             if (permitted) ShowPage(workspace.OpenPurchasing(key, context.Binding, null, singleton: true), T(key));
         }
         else if (PageContent.WarehousePageKind(key, "List") is { } warehouseKind)

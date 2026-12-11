@@ -209,7 +209,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
                 return null;
             }
             var fields = unresolved!.Fields;
-            return string.Join(Environment.NewLine, Definition.Fields.Where(field => fields.ContainsKey(field.Name))
+            return string.Join(Environment.NewLine, Definition.Fields.Where(field => !field.Secret && fields.ContainsKey(field.Name))
                 .Select(field => T("MasterOutcomeField", T("MasterField" + field.Name),
                     Convert.ToString(fields[field.Name], CultureInfo.CurrentCulture) ?? "",
                     Convert.ToString(field.Read(row), CultureInfo.CurrentCulture) ?? "")));
@@ -265,6 +265,7 @@ internal sealed class PurchasingMasterEditor : ObservableObject
             if (lifetime.IsCancellationRequested) return;
             Id = id;
             acknowledged = true;
+            foreach (var field in Definition.Fields.Where(field => field.Secret)) values[field.Name] = null;
             // Record acknowledgement before any separate read can fail or become obsolete.
             NeedsRefresh = true;
             awaitingWarehouseCreateScope = Definition.IsWarehouse && change.Id == null;

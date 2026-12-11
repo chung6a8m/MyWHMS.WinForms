@@ -29,6 +29,11 @@ public sealed class ClientBootstrapper : IDisposable
             registrations.AddSingleton(_ => new NativeSession(configuration.ServerBaseUri));
             registrations.AddSingleton<IClientSession>(provider => provider.GetRequiredService<NativeSession>());
             registrations.AddSingleton<IPurchasingReads, PurchasingReads>();
+            registrations.AddSingleton<DocumentExports>();
+            registrations.AddSingleton<AttachmentsApi>();
+            registrations.AddSingleton<PersonalApi>();
+            registrations.AddSingleton<AccessAssignments>();
+            registrations.AddSingleton<LocalizationAdmin>();
             registrations.AddSingleton<IPurchasingMasterApi, PurchasingMasterApi>();
             registrations.AddSingleton<IPurchasingDocuments, PurchasingDocuments>();
             registrations.AddSingleton<IWarehouseDocuments, WarehouseDocuments>();

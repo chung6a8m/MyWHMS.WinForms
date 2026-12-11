@@ -70,6 +70,8 @@ Every row starts **PLANNED / NOT_VERIFIED**. At implementation entry, expand the
 
 ## Coverage tracking rule
 
+[WF-09 coverage ledger and evidence](../acceptance/evidence/WF-09.md#coverage-ledger) records the current desktop entry points, permissions, endpoint contracts and outstanding first-party surfaces for reporting, administration and support.
+
 For each delivered feature record: endpoint/page reference, request/response contract, functional permission, warehouse/ownership scope, concurrency/command identity, desktop entry point, validation, print/export/download path if applicable, acceptance IDs and tested client/backend SHAs. Mark a feature `BLOCKED` if a required authorized JSON/file interface is absent. A web-only fallback can be a documented interim limitation, but is not final full-client acceptance.
 
 Do not map every backend page to a new Form automatically. Shared catalogs can use master/detail pages; documents use independent editor tabs; reports and administration use appropriate read-only lists and input panels. Keep domain-specific state commands visible and distinct from ordinary Save.

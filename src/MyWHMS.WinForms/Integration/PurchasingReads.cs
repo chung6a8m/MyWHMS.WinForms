@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 namespace MyWHMS.WinForms.Integration;
 
 internal enum LookupKind { Warehouse, Vendor, Product, UnitMeasure, PhysicalProduct }
-internal enum InventoryInquiry { Stock, Movements, Transactions }
+internal enum InventoryInquiry { Stock, Movements, Transactions, Purchasing, Sales, Dashboard }
 
 internal interface IPurchasingReads
 {
@@ -21,6 +21,10 @@ internal interface IPurchasingReads
         DateTime? toDate, int skip, int take, CancellationToken token);
     Task<WarehouseReport> ReadInventoryAsync(SessionContext context, InventoryInquiry report, int? warehouseId,
         string? search, DateTime? fromDate, DateTime? toDate, int skip, int take, CancellationToken token);
+    Task<BackendFile> ExportReportAsync(SessionContext context, InventoryInquiry report, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, CancellationToken token);
+    Task<WarehouseDashboard> ReadDashboardAsync(SessionContext context, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, CancellationToken token);
 }
 
 internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
@@ -91,16 +95,38 @@ internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
     internal static bool CanReadInventory(SessionContext? context) => context != null &&
         context.HasPermission("Warehouse:View") && !context.IsDenied(ReportPath + "List");
 
+    internal static bool CanReadDashboard(SessionContext? context) => context != null &&
+        context.HasPermission("Warehouse:View") && !context.IsDenied(ReportPath + "Dashboard");
+
+    internal static bool CanExportReport(SessionContext? context) => CanReadInventory(context) &&
+        context!.HasPermission("Warehouse:Export") && !context.IsDenied(ReportPath + "Export");
+
+    public Task<BackendFile> ExportReportAsync(SessionContext context, InventoryInquiry report, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, CancellationToken token)
+    {
+        if (report == InventoryInquiry.Dashboard) throw new BackendException(BackendFailure.Validation);
+        var request = ReportRequest(context, CanExportReport(context), report, warehouseId, search, fromDate, toDate, 0, 0);
+        return session.ReadAsync(context, (client, account) =>
+            client.FileAsync(ReportPath + "Export", account, request, true, token));
+    }
+
+    public Task<WarehouseDashboard> ReadDashboardAsync(SessionContext context, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, CancellationToken token)
+    {
+        var request = ReportRequest(context, CanReadDashboard(context), InventoryInquiry.Dashboard, warehouseId,
+            search, fromDate, toDate, 0, 0);
+        return session.ReadAsync(context, (client, account) =>
+            client.JsonAsync<WarehouseDashboard>(ReportPath + "Dashboard", account, request,
+                dashboard => dashboard.ValidFor(context, warehouseId), token));
+    }
+
     public Task<WarehouseReport> ReadInventoryAsync(SessionContext context, InventoryInquiry report, int? warehouseId,
         string? search, DateTime? fromDate, DateTime? toDate, int skip, int take, CancellationToken token)
     {
-        if (!CanReadInventory(context) || warehouseId is int warehouse && !PurchasingDocuments.InScope(context, warehouse))
-            throw new BackendException(BackendFailure.Denied);
-        ValidateWarehouse(warehouseId);
         ValidatePage(skip, take);
-        if (fromDate?.Date > toDate?.Date || search is { Length: > 200 } || search?.Any(char.IsControl) == true)
+        if (report == InventoryInquiry.Dashboard)
             throw new BackendException(BackendFailure.Validation);
-        var request = new InventoryRequest(report, warehouseId, search, fromDate, toDate, skip, take);
+        var request = ReportRequest(context, CanReadInventory(context), report, warehouseId, search, fromDate, toDate, skip, take);
         return session.ReadAsync(context, (client, account) => client.JsonAsync<WarehouseReport>(ReportPath + "List", account,
             request, result => result.Columns is { Length: > 0 } && result.HasMore.HasValue &&
                 result.Columns.All(column => column != null && !string.IsNullOrWhiteSpace(column.Key) &&
@@ -108,6 +134,18 @@ internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
                 !string.IsNullOrWhiteSpace(result.Currency) && result.DisplayDecimals.HasValue &&
                 result.Rows != null && result.Rows.Length <= take &&
                 result.Rows.All(row => row?.Values?.Length == result.Columns.Length), token));
+    }
+
+    private static InventoryRequest ReportRequest(SessionContext context, bool allowed, InventoryInquiry report, int? warehouseId,
+        string? search, DateTime? fromDate, DateTime? toDate, int skip, int take)
+    {
+        if (!allowed || warehouseId is int warehouse && !PurchasingDocuments.InScope(context, warehouse))
+            throw new BackendException(BackendFailure.Denied);
+        if (!Enum.IsDefined(typeof(InventoryInquiry), report) || fromDate?.Date > toDate?.Date ||
+            report == InventoryInquiry.Stock && (fromDate.HasValue || toDate.HasValue) ||
+            search is { Length: > 200 } || search?.Any(char.IsControl) == true)
+            throw new BackendException(BackendFailure.Validation);
+        return new InventoryRequest(report, warehouseId, search, fromDate, toDate, skip, take);
     }
 
     private sealed class InventoryRequest(InventoryInquiry report, int? warehouse, string? search,

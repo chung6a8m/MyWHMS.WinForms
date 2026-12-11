@@ -72,6 +72,18 @@
   <data name="MasterPageCompanySettings" xml:space="preserve"><value>Cấu hình công ty</value></data>
   <data name="MasterPageNumberSequence" xml:space="preserve"><value>Dãy số chứng từ</value></data>
   <data name="MasterFieldName" xml:space="preserve"><value>Tên</value></data>
+  <data name="MasterPageRole" xml:space="preserve"><value>Vai trò</value></data>
+  <data name="MasterPageUser" xml:space="preserve"><value>Tài khoản</value></data>
+  <data name="MasterPageUserWarehouseGrant" xml:space="preserve"><value>Phạm vi kho theo tài khoản</value></data>
+  <data name="MasterFieldRoleName" xml:space="preserve"><value>Tên vai trò</value></data>
+  <data name="MasterFieldUsername" xml:space="preserve"><value>Tên đăng nhập</value></data>
+  <data name="MasterFieldDisplayName" xml:space="preserve"><value>Tên hiển thị</value></data>
+  <data name="MasterFieldEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="MasterFieldIsActive" xml:space="preserve"><value>Đang hoạt động</value></data>
+  <data name="MasterFieldPassword" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="MasterFieldPasswordConfirm" xml:space="preserve"><value>Xác nhận mật khẩu</value></data>
+  <data name="MasterFieldUserId" xml:space="preserve"><value>Mã tài khoản (ID)</value></data>
+  <data name="MasterFieldAllWarehouses" xml:space="preserve"><value>Tất cả kho</value></data>
   <data name="MasterFieldNumber" xml:space="preserve"><value>Mã do máy chủ cấp</value></data>
   <data name="MasterFieldDescription" xml:space="preserve"><value>Mô tả</value></data>
   <data name="MasterFieldPhysical" xml:space="preserve"><value>Hàng vật lý</value></data>

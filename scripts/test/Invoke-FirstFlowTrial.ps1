@@ -27,6 +27,7 @@ $listener.Start()
 try { $url = "http://127.0.0.1:$($listener.LocalEndpoint.Port)" }
 finally { $listener.Stop() }
 $runtimeConfig = Get-Content -Raw -LiteralPath (Join-Path $publish 'MyWHMS.Web.runtimeconfig.json') | ConvertFrom-Json
+$loopbackAccountPermitLimit = 40
 $config = @{
     DOTNET_ENVIRONMENT = 'Development'
     ASPNETCORE_ENVIRONMENT = 'Development'
@@ -34,6 +35,7 @@ $config = @{
     Data__Default__ProviderName = 'Microsoft.Data.SqlClient'
     StartNodeScripts = ''
     ClamAV__Enabled = 'false'
+    AccountRateLimit__PermitLimit = $loopbackAccountPermitLimit.ToString([Globalization.CultureInfo]::InvariantCulture)
     Logging__LogLevel__Default = 'Warning'
     Logging__LogLevel__Serenity__Data = 'Warning'
     UploadSettings__Path = (Join-Path $folder 'upload')
@@ -58,6 +60,7 @@ $fixtureReceipt = [ordered]@{
     instance = $instance
     endpoint = $url
     method = $Method
+    loopbackAccountPermitLimit = $loopbackAccountPermitLimit
     startedUtc = [DateTime]::UtcNow.ToString('o')
     result = 'FAIL'
 }
