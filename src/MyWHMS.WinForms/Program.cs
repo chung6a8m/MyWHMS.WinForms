@@ -71,7 +71,10 @@ internal static class Program
             var userDataDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "MyWHMS.WinForms");
-            using (var bootstrapper = new ClientBootstrapper(AppDomain.CurrentDomain.BaseDirectory, userDataDirectory))
+            var binaryDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            using (var installation = OpenInstallation(binaryDirectory))
+            using (var bootstrapper = new ClientBootstrapper(binaryDirectory,
+                installation?.GetUserDataDirectory(userDataDirectory) ?? userDataDirectory, installation))
             {
                 bootstrapper.Run();
             }
@@ -84,12 +87,25 @@ internal static class Program
             ShowStartupError(FormatConfigurationError(exception));
             return 1;
         }
+        catch (ManagedStartupException)
+        {
+            ShowStartupError(Views.ShellText.T("UpdateStartupBlocked"));
+            return 1;
+        }
         catch (Exception)
         {
             ShowStartupError(ReadMessage("StartupFailure"));
             return 1;
         }
     }
+
+    private static UpdateInstallation? OpenInstallation(string binaryDirectory)
+    {
+        try { return UpdateInstallation.Open(binaryDirectory); }
+        catch (Exception error) { throw new ManagedStartupException(error); }
+    }
+
+    private sealed class ManagedStartupException(Exception cause) : Exception("Managed application startup failed.", cause);
 
     private static string FormatConfigurationError(ClientConfigurationException exception)
     {

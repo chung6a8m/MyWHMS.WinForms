@@ -21,6 +21,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [Workbench patterns](ui/WORKBENCH_PATTERNS.md) | Docking, master-detail, document tabs, inline lookup and lifecycle. |
 | [Recovery contract](engineering/RECOVERY_CONTRACT.md) | RAM-only edits, session recovery, uncertain commands and restart limits. |
 | [Distribution and updates](engineering/DISTRIBUTION_UPDATE.md) | Per-user delivery, Onova coordination, package trust and recovery qualification. |
+| [WF-06 operator guide](engineering/WF-06-OPERATOR.md) and [evidence](acceptance/evidence/WF-06.md) | Prepare, install, launch, update and recover a managed Windows package. |
 
 ## Engineering and implementation
 

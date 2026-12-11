@@ -8,6 +8,7 @@
     <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.IO.Compression" />
     <ProjectReference Include="..\..\src\MyWHMS.WinForms\MyWHMS.WinForms.csproj" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

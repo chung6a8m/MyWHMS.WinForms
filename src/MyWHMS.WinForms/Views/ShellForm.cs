@@ -24,6 +24,7 @@ internal sealed class ShellForm : AppForm
     private readonly IServiceScopeFactory scopes;
     private readonly ClientConfiguration configuration;
     private readonly IClientSession session;
+    private readonly IApplicationUpdater? updater;
     private WinFormsDispatcher? sessionDispatcher;
     private readonly ClientTheme theme;
     private readonly LayoutStore preferences;
@@ -38,15 +39,18 @@ internal sealed class ShellForm : AppForm
     private int draftNumber;
     private bool disposing;
     private bool resolvingClose;
+    private bool applyingUpdate;
+    private bool updateExit;
     private PageSession? Active => tabs.SelectedPage?.Tag as PageSession;
     private static Rectangle[] Screens => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
 
     public ShellForm(IServiceScopeFactory scopes, ClientConfiguration configuration, ClientTheme theme, LayoutStore preferences,
-        IClientSession session)
+        IClientSession session, IApplicationUpdater? updater = null)
     {
         this.scopes = scopes;
         this.configuration = configuration;
         this.session = session;
+        this.updater = updater;
         this.theme = theme;
         this.preferences = preferences;
         layout = preferences.Load(out bool recovered);
@@ -126,6 +130,7 @@ internal sealed class ShellForm : AppForm
         Button(settings, "LayoutSave", () => SaveLayout(true));
         Button(settings, "Reset", ResetLayout);
         Button(settings, "SessionTitle", OpenSession);
+        if (updater != null) Button(Group("UpdateTitle"), "UpdateCheck", ApplyUpdate).ShortcutKeys = Keys.Control | Keys.Shift | Keys.U;
 
         tabs.Button.CloseButtonAction = CloseButtonAction.None;
         tabs.Button.CloseButtonDisplay = ButtonDisplay.ShowEnabled;
@@ -457,6 +462,65 @@ internal sealed class ShellForm : AppForm
 
     private void ActivatePage(PageSession page) => tabs.SelectedPage = pages[page].Content.Tab;
 
+    private async void ApplyUpdate()
+    {
+        if (updater == null || applyingUpdate || resolvingClose || disposing) return;
+        applyingUpdate = true;
+        try
+        {
+            var release = UpdateProgressDialog.Run<ClientRelease>(this, T("UpdateChecking"), updater.CheckAsync);
+            if (release == null)
+            {
+                status.Text = T("UpdateUnavailable");
+                return;
+            }
+            var consent = string.Format(T("UpdateConsent"), release.Version, release.BackendRevision.Substring(0, 12));
+            if (KryptonMessageBox.Show(this, consent, T("UpdateTitle"), KryptonMessageBoxButtons.OKCancel,
+                KryptonMessageBoxIcon.Question) != DialogResult.OK) return;
+
+            var blocked = workspace.Pages.FirstOrDefault(page => page.Blocked);
+            if (blocked != null)
+            {
+                ShowCloseBlocker(blocked);
+                status.Text = T("UpdateBlocked");
+                return;
+            }
+            // Discard only takes effect if the final close succeeds.
+            var failed = await CloseGuard.ResolveAsync(workspace.Pages, PromptClose, ActivatePage, SaveBeforeUpdateAsync);
+            if (!ShowCloseBlocker(failed)) return;
+
+            UpdateProgressDialog.Run<ClientRelease>(this, T("UpdatePreparing"), async token =>
+            {
+                await updater.PrepareAsync(release, token).ConfigureAwait(false);
+                return release;
+            });
+            updateExit = true;
+            Close();
+        }
+        catch (OperationCanceledException)
+        {
+            status.Text = T("UpdateCancelled");
+        }
+        catch (Exception)
+        {
+            status.Text = T("UpdateFailed");
+        }
+        finally
+        {
+            updateExit = applyingUpdate = false;
+        }
+    }
+
+    private async Task<bool> SaveBeforeUpdateAsync(PageSession page)
+    {
+        // Immediate validation can still focus the input. Freeze the shell only while the save is pending.
+        var save = page.SaveAsync();
+        if (save.IsCompleted) return await save;
+        Enabled = false;
+        try { return await save; }
+        finally { if (!disposing) Enabled = true; }
+    }
+
     private bool Resolve(IEnumerable<PageSession> targets) => ShowCloseBlocker(CloseGuard.Resolve(targets, PromptClose, ActivatePage));
 
     private async Task<bool> ResolveAsync(IEnumerable<PageSession> targets) =>
@@ -473,7 +537,7 @@ internal sealed class ShellForm : AppForm
 
     private async void CloseTab(PageSession? page)
     {
-        if (disposing || resolvingClose || page == null || !pages.ContainsKey(page)) return;
+        if (disposing || resolvingClose || applyingUpdate || page == null || !pages.ContainsKey(page)) return;
         resolvingClose = true;
         try
         {
@@ -514,6 +578,24 @@ internal sealed class ShellForm : AppForm
     {
         base.OnFormClosing(e);
         if (e.Cancel || disposing) return;
+        if (applyingUpdate)
+        {
+            e.Cancel = true;
+            if (!updateExit) return;
+            if (!ShowCloseBlocker(workspace.Pages.FirstOrDefault(page => page.Blocked)))
+            {
+                status.Text = T("UpdateBlocked");
+                return;
+            }
+            try
+            {
+                SaveLayout(false);
+                updater!.LaunchPrepared();
+                e.Cancel = false;
+            }
+            catch (Exception) { status.Text = T("UpdateFailed"); }
+            return;
+        }
         e.Cancel = true;
         if (resolvingClose) return;
         resolvingClose = true;

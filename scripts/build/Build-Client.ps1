@@ -3,7 +3,8 @@
 param(
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Release',
     [switch]$LockedRestore,
-    [string]$PackageDirectory
+    [string]$PackageDirectory,
+    [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')][string]$ClientVersion
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -38,6 +39,7 @@ try {
     # Per-run receipts stay separate, and both modes retain the shared NuGet cache.
     # Pass exactly the same output/configuration properties to restore, build and TargetPath queries.
     $buildProperties = @("-p:Configuration=$Configuration", '-p:Platform=x64', "-p:SourceRevisionId=$sourceSha", "-p:ArtifactsPath=$artifactsPath")
+    if ($ClientVersion) { $buildProperties += "-p:Version=$ClientVersion" }
     $restoreArguments = @('restore', 'MyWHMS.WinForms.sln', '--configfile', 'NuGet.config', '--verbosity', 'minimal', '-m:1') + $buildProperties
     if ($LockedRestore) { $restoreArguments += '--locked-mode' }
     & dotnet @restoreArguments
@@ -84,6 +86,7 @@ try {
     $appOutput = Get-ClientFileInventory -Directory $outputDirectory
     $testOutput = Get-ClientFileInventory -Directory (Split-Path $testExe)
     $appSha256 = (Get-FileHash -LiteralPath $appExe -Algorithm SHA256).Hash.ToLowerInvariant()
+    $appVersion = [Reflection.AssemblyName]::GetAssemblyName($appExe).Version.ToString()
     $testSha256 = (Get-FileHash -LiteralPath $testExe -Algorithm SHA256).Hash.ToLowerInvariant()
     $testApplicationCopy = Join-Path (Split-Path $testExe) 'MyWHMS.WinForms.exe'
     if (-not (Test-Path -LiteralPath $testApplicationCopy -PathType Leaf) -or
@@ -112,7 +115,7 @@ try {
         runnerImage = $env:ImageOS; runnerImageVersion = $env:ImageVersion
         githubRunId = $env:GITHUB_RUN_ID; githubRunAttempt = $env:GITHUB_RUN_ATTEMPT
         locks = $locks; appExecutable = $appExe; testExecutable = $testExe
-        appSha256 = $appSha256; testSha256 = $testSha256
+        appSha256 = $appSha256; appVersion = $appVersion; testSha256 = $testSha256
         appOutput = $appOutput; testOutput = $testOutput; buildDirectory = $buildDirectory; artifactsPath = $artifactsPath; outputMode = $outputMode; package = $null
         inputSnapshots = [ordered]@{ beforeBuildUtc = $beforeBuild.utc; afterCompileUtc = $afterCompile.utc; verifiedUtc = $verifiedInputs.utc; unchanged = $true }
         lockedRestore = [bool]$LockedRestore; powerShell = $PSVersionTable.PSVersion.ToString(); inputs = $inputs; exitCode = 0; result = 'PASS'
