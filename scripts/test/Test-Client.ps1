@@ -1,7 +1,7 @@
 ﻿#Requires -Version 7.2
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Unit', 'PackageProbe', 'RunnerQualification')][string]$Suite,
+    [Parameter(Mandatory)][ValidateSet('Unit', 'PackageProbe', 'RunnerQualification', 'FirstFlow')][string]$Suite,
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Release',
     [Parameter(Mandatory)][string]$ResultsDirectory,
     [string]$PackageDirectory,
