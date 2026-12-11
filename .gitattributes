@@ -30,3 +30,4 @@
 *.dll binary
 *.exe binary
 *.pdb binary
+src/MyWHMS.WinForms/Resources/Icons/Source/** -text

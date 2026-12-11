@@ -27,7 +27,8 @@ public sealed class ShellTests
         using var host = new KryptonPanel { Dock = DockStyle.Fill };
         shell.Controls.Add(host);
         host.BringToFront();
-        using var pane = new NavigationPane(shell, host, _ => { });
+        using var icons = new UiIcons();
+        using var pane = new NavigationPane(shell, host, _ => { }, icons);
         var area = Screen.FromControl(shell).WorkingArea;
         foreach (var mode in new[] { "hidden", "floating", "docked" })
         {
@@ -35,6 +36,15 @@ public sealed class ShellTests
             pane.Restore(expected, new[] { area });
             var captured = new Layout();
             pane.Capture(captured);
+            if (mode != "hidden")
+            {
+                var owner = mode == "floating" ? Application.OpenForms.Cast<Form>().Single(form =>
+                    form != shell && form.Controls.Find("navigationTree", true).Length == 1) : host;
+                var current = Assert.IsType<KryptonTreeView>(Assert.Single(owner.Controls.Find("navigationTree", true)));
+                Assert.Equal("Catalogue", current.Nodes[0].ImageKey);
+                Assert.Equal(current.Nodes[0].ImageKey, current.Nodes[0].SelectedImageKey);
+                Assert.True(current.ImageList!.Images.ContainsKey(current.Nodes[0].ImageKey));
+            }
             Assert.Equal(mode, captured.Mode);
             if (mode == "floating") Assert.True(area.Contains(captured.Floating));
             else
@@ -46,6 +56,7 @@ public sealed class ShellTests
                     pane.Show();
                     var tree = Assert.Single(host.Controls.Find("navigationTree", true));
                     Assert.True(tree.Visible);
+                    Assert.NotNull(Assert.IsType<KryptonTreeView>(tree).ImageList);
                 }
             }
         }

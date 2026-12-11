@@ -28,6 +28,10 @@ internal sealed class ShellForm : AppForm
     private readonly IApplicationUpdater? updater;
     private WinFormsDispatcher? sessionDispatcher;
     private readonly ClientTheme theme;
+    private readonly UiIcons icons;
+    private readonly Dictionary<KryptonRibbonGroupButton, UiIconId> ribbonIcons = new();
+    private UiIconImages? ribbonImages;
+    private readonly KryptonRibbon ribbon;
     private readonly LayoutStore preferences;
     private readonly NavigationPane navigation;
     private readonly KryptonNavigator tabs = new() { Dock = DockStyle.Fill, Name = "workspace", AllowPageDrag = false };
@@ -46,7 +50,7 @@ internal sealed class ShellForm : AppForm
     private static Rectangle[] Screens => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
 
     public ShellForm(IServiceScopeFactory scopes, ClientConfiguration configuration, ClientTheme theme, LayoutStore preferences,
-        IClientSession session, UiLanguageContext language, IApplicationUpdater? updater = null)
+        IClientSession session, UiLanguageContext language, UiIcons icons, IApplicationUpdater? updater = null)
     {
         this.scopes = scopes;
         this.configuration = configuration;
@@ -54,6 +58,7 @@ internal sealed class ShellForm : AppForm
         this.language = language;
         this.updater = updater;
         this.theme = theme;
+        this.icons = icons;
         this.preferences = preferences;
         layout = preferences.Load(out bool recovered);
         theme.Apply(layout.Dark);
@@ -77,7 +82,7 @@ internal sealed class ShellForm : AppForm
         UpdateSessionStatus();
         surface.Controls.Add(rows);
         Controls.Add(surface);
-        var ribbon = new KryptonRibbon { Dock = DockStyle.Top, Name = "ribbon" };
+        ribbon = new KryptonRibbon { Dock = DockStyle.Top, Name = "ribbon" };
         ribbon.RibbonFileAppButton.AppButtonVisible = false;
         ribbon.RibbonFileAppButton.FormCloseBoxVisible = true;
         var home = new KryptonRibbonTab { Text = T("Home") };
@@ -95,7 +100,7 @@ internal sealed class ShellForm : AppForm
             home.Groups.Add(group);
             return buttons;
         }
-        KryptonRibbonGroupButton Button(KryptonRibbonGroupTriple group, string key, Action action)
+        KryptonRibbonGroupButton Button(KryptonRibbonGroupTriple group, string key, UiIconId icon, Action action)
         {
             var button = new KryptonRibbonGroupButton
             {
@@ -103,40 +108,42 @@ internal sealed class ShellForm : AppForm
             };
             button.Click += (_, _) => action();
             group.Items!.Add(button);
+            ribbonIcons.Add(button, icon);
             return button;
         }
         var browse = Group("Catalogue");
-        Button(browse, "Documents", () => Open("Documents"));
-        Button(browse, "Master", () => Open("Master"));
-        Button(browse, "Preview", Preview);
+        Button(browse, "Documents", UiIconId.Document, () => Open("Documents"));
+        Button(browse, "Master", UiIconId.Catalogue, () => Open("Master"));
+        Button(browse, "Preview", UiIconId.Preview, Preview);
         var purchasing = Group("MasterPurchasing");
-        Button(purchasing, "MasterBrowse", () =>
+        Button(purchasing, "MasterBrowse", UiIconId.Catalogue, () =>
         {
             if (session.Context == null) OpenSession();
             if (session.Context != null) navigation!.Show();
         });
-        Button(purchasing, "SessionTitle", OpenSession);
+        Button(purchasing, "SessionTitle", UiIconId.Account, OpenSession);
         var edit = Group("Work");
-        Button(edit, "New", NewActive);
-        save = Button(edit, "Save", SaveActive);
-        close = Button(edit, "Close", () => CloseTab(Active));
+        Button(edit, "New", UiIconId.New, NewActive);
+        save = Button(edit, "Save", UiIconId.Save, SaveActive);
+        close = Button(edit, "Close", UiIconId.Close, () => CloseTab(Active));
         var view = Group("View");
-        Button(view, "Light", () => ApplyTheme(false));
-        Button(view, "Dark", () => ApplyTheme(true));
-        Button(view, "Panel", () => navigation!.Show());
+        Button(view, "Light", UiIconId.ThemeLight, () => ApplyTheme(false));
+        Button(view, "Dark", UiIconId.ThemeDark, () => ApplyTheme(true));
+        Button(view, "Panel", UiIconId.Navigation, () => navigation!.Show());
         var binding = Group("BindingTrial");
-        Button(binding, "BindingNative", () => Open("BindingNative"));
+        Button(binding, "BindingNative", UiIconId.Preview, () => Open("BindingNative"));
         bindingLoad = new KryptonRibbonGroupButton
         {
             TextLine1 = T("BindingRibbonLoad"), ImageLarge = null, ImageSmall = null,
             ItemSizeMaximum = GroupItemSize.Medium, Enabled = false
         };
         binding.Items!.Add(bindingLoad);
+        ribbonIcons.Add(bindingLoad, UiIconId.Refresh);
         var settings = Group("UiPreferences", allowCollapsed: false);
-        Button(settings, "UiLanguage", OpenUiLanguage).ShortcutKeys = Keys.Control | Keys.Shift | Keys.L;
-        Button(settings, "LayoutSave", () => SaveLayout(true));
-        Button(settings, "Reset", ResetLayout);
-        if (updater != null) Button(Group("UpdateTitle"), "UpdateCheck", ApplyUpdate).ShortcutKeys = Keys.Control | Keys.Shift | Keys.U;
+        Button(settings, "UiLanguage", UiIconId.Language, OpenUiLanguage).ShortcutKeys = Keys.Control | Keys.Shift | Keys.L;
+        Button(settings, "LayoutSave", UiIconId.Save, () => SaveLayout(true));
+        Button(settings, "Reset", UiIconId.Refresh, ResetLayout);
+        if (updater != null) Button(Group("UpdateTitle"), "UpdateCheck", UiIconId.Update, ApplyUpdate).ShortcutKeys = Keys.Control | Keys.Shift | Keys.U;
 
         tabs.Button.CloseButtonAction = CloseButtonAction.None;
         tabs.Button.CloseButtonDisplay = ButtonDisplay.ShowEnabled;
@@ -149,7 +156,9 @@ internal sealed class ShellForm : AppForm
         };
         tabs.SelectedPageChanged += (_, _) => UpdateCommands();
         host.Controls.Add(tabs);
-        navigation = new NavigationPane(this, host, Open);
+        navigation = new NavigationPane(this, host, Open, icons);
+        ribbon.HandleCreated += (_, _) => RefreshRibbonImages();
+        ribbon.DpiChangedAfterParent += (_, _) => RefreshRibbonImages();
         Load += (_, _) =>
         {
             var screens = Screens;
@@ -244,10 +253,23 @@ internal sealed class ShellForm : AppForm
 
     private void SessionChanged(object? sender, EventArgs e) => sessionDispatcher?.TryPost(UpdateSessionStatus);
 
+    private void RefreshRibbonImages()
+    {
+        if (disposing) return;
+        int pixels = UiIcons.PixelSize(ribbon.DeviceDpi);
+        if (ribbonImages?.Matches(theme.Dark, pixels) == true) return;
+
+        var previous = ribbonImages;
+        ribbonImages = new UiIconImages(icons, theme.Dark, pixels);
+        foreach (var pair in ribbonIcons) pair.Key.ImageSmall = ribbonImages.Get(pair.Value);
+        previous?.Dispose();
+    }
+
     private void ApplyTheme(bool dark)
     {
         layout.Dark = dark;
         theme.Apply(dark);
+        RefreshRibbonImages();
         foreach (var tree in Controls.Find("navigationTree", true).OfType<KryptonTreeView>())
             tree.ExpandAll();
     }
@@ -639,5 +661,10 @@ internal sealed class ShellForm : AppForm
             navigation?.Dispose();
         }
         base.Dispose(disposing);
+        if (disposing)
+        {
+            ribbonImages?.Dispose();
+            ribbonImages = null;
+        }
     }
 }

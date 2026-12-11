@@ -25,10 +25,13 @@ internal sealed class ClientTheme : IDisposable
         }
     }
 
+    internal bool Dark { get; private set; }
+
     internal void Apply(bool dark)
     {
         manager.GlobalPaletteMode = dark ? PaletteMode.SparkleBlue : PaletteMode.Microsoft365Blue;
         manager.BaseFont = bodyFont;
+        Dark = dark;
     }
 
     internal static Font CreateBodyFont()

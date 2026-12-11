@@ -16,7 +16,11 @@ internal sealed class NavigationPane : IDisposable
     private readonly KryptonDockingManager manager = new();
     private readonly Control host;
     private readonly Action<string> open;
+    private readonly UiIcons icons;
     private KryptonPage? navigation;
+    private KryptonTreeView? tree;
+    private ImageList? imageList;
+    private UiIconImages? images;
     private TreeNode? masterRoot;
     private TreeNode? purchasingRoot;
     private TreeNode? salesRoot;
@@ -31,10 +35,11 @@ internal sealed class NavigationPane : IDisposable
     private string[] supportKeys = Array.Empty<string>();
     private string[] adminKeys = Array.Empty<string>();
 
-    internal NavigationPane(Form owner, Control host, Action<string> open)
+    internal NavigationPane(Form owner, Control host, Action<string> open, UiIcons icons)
     {
         this.host = host;
         this.open = open;
+        this.icons = icons;
         manager.Strings.TextFloat = T("Float");
         manager.Strings.TextDock = T("Dock");
         manager.Strings.TextAutoHide = T("AutoHide");
@@ -47,24 +52,27 @@ internal sealed class NavigationPane : IDisposable
 
     internal void Restore(Layout layout, Rectangle[] screens)
     {
-        if (navigation != null) manager.RemovePage(navigation, true);
+        RemoveNavigation();
         var tree = new KryptonTreeView { Name = "navigationTree", Dock = DockStyle.Fill, HideSelection = false };
-        var root = tree.Nodes.Add(T("Catalogue"));
+        this.tree = tree;
+        var root = AddRoot(tree, "Catalogue");
         foreach (var key in new[] { "Documents", "Master", "New" })
-            root.Nodes.Add(new TreeNode(T(key)) { Tag = key });
+            root.Nodes.Add(Leaf(key, key));
         root.Expand();
-        masterRoot = tree.Nodes.Add(T("MasterPurchasing"));
+        masterRoot = AddRoot(tree, "MasterPurchasing");
         PopulateMaster();
-        purchasingRoot = tree.Nodes.Add(T("PurchaseMenu"));
+        purchasingRoot = AddRoot(tree, "PurchaseMenu");
         PopulateDocuments(purchasingRoot, purchasingKeys);
-        salesRoot = tree.Nodes.Add(T("SalesMenu"));
+        salesRoot = AddRoot(tree, "SalesMenu");
         PopulateSales();
-        warehouseRoot = tree.Nodes.Add(T("WarehouseMenu"));
+        warehouseRoot = AddRoot(tree, "WarehouseMenu");
         PopulateDocuments(warehouseRoot, warehouseKeys);
-        supportRoot = tree.Nodes.Add(T("SupportMenu"));
+        supportRoot = AddRoot(tree, "SupportMenu");
         PopulateDocuments(supportRoot, supportKeys);
-        adminRoot = tree.Nodes.Add(T("AdministrationMenu"));
+        adminRoot = AddRoot(tree, "AdministrationMenu");
         PopulateDocuments(adminRoot, adminKeys);
+        tree.HandleCreated += RefreshOnTreeChange;
+        tree.DpiChangedAfterParent += RefreshOnTreeChange;
         tree.NodeMouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left && e.Node.Tag is string key) open(key);
@@ -100,6 +108,52 @@ internal sealed class NavigationPane : IDisposable
             if (vertical) dock.Width = extent;
             else dock.Height = extent;
         }
+    }
+
+    private static TreeNode AddRoot(KryptonTreeView tree, string key)
+    {
+        var node = Node(key, NavigationIconMap.Root(key));
+        tree.Nodes.Add(node);
+        return node;
+    }
+
+    private static TreeNode Leaf(string key, string captionKey)
+    {
+        var node = Node(captionKey, NavigationIconMap.Leaf(key));
+        node.Tag = key;
+        return node;
+    }
+
+    private static TreeNode Node(string captionKey, UiIconId? id)
+    {
+        var key = id?.ToString() ?? "";
+        return new TreeNode(T(captionKey)) { ImageKey = key, SelectedImageKey = key };
+    }
+
+    private void RefreshOnTreeChange(object? sender, EventArgs e) => RefreshImages();
+
+    private void RefreshImages()
+    {
+        if (tree is not { IsHandleCreated: true } current) return;
+        int pixels = UiIcons.PixelSize(current.DeviceDpi);
+        // Both supported palettes use a light Navigation canvas, including SparkleBlue.
+        if (images?.Matches(false, pixels) == true) return;
+
+        var nextImages = new UiIconImages(icons, false, pixels);
+        ImageList? nextList = null;
+        if (pixels > 0)
+        {
+            nextList = new ImageList { ColorDepth = ColorDepth.Depth32Bit, ImageSize = new Size(pixels, pixels) };
+            foreach (UiIconId icon in NavigationIconMap.TreeIcons)
+                if (nextImages.Get(icon) is { } image) nextList.Images.Add(icon.ToString(), image);
+        }
+
+        var previousList = imageList;
+        var previousImages = images;
+        current.ImageList = imageList = nextList;
+        images = nextImages;
+        previousList?.Dispose();
+        previousImages?.Dispose();
     }
 
     internal void SetMasterPages(string[] keys)
@@ -150,7 +204,7 @@ internal sealed class NavigationPane : IDisposable
         if (salesRoot == null) return;
         PopulateDocuments(salesRoot, salesKeys);
         foreach (var key in salesMasterKeys)
-            salesRoot.Nodes.Add(new TreeNode(T("MasterPage" + key)) { Tag = key });
+            salesRoot.Nodes.Add(Leaf(key, "MasterPage" + key));
         salesRoot.Expand();
     }
 
@@ -158,7 +212,7 @@ internal sealed class NavigationPane : IDisposable
     {
         if (root == null) return;
         root.Nodes.Clear();
-        foreach (var key in keys) root.Nodes.Add(new TreeNode(T(key)) { Tag = key });
+        foreach (var key in keys) root.Nodes.Add(Leaf(key, key));
         root.Expand();
     }
 
@@ -167,7 +221,7 @@ internal sealed class NavigationPane : IDisposable
         if (masterRoot == null) return;
         masterRoot.Nodes.Clear();
         foreach (var key in masterKeys)
-            masterRoot.Nodes.Add(new TreeNode(T("MasterPage" + key)) { Tag = key });
+            masterRoot.Nodes.Add(Leaf(key, "MasterPage" + key));
         masterRoot.Expand();
     }
 
@@ -221,10 +275,26 @@ internal sealed class NavigationPane : IDisposable
         }
     }
 
-    public void Dispose()
+    private void RemoveNavigation()
     {
+        if (tree != null)
+        {
+            tree.HandleCreated -= RefreshOnTreeChange;
+            tree.DpiChangedAfterParent -= RefreshOnTreeChange;
+            if (!tree.IsDisposed) tree.ImageList = null;
+            tree = null;
+        }
+        imageList?.Dispose();
+        imageList = null;
+        images?.Dispose();
+        images = null;
         if (navigation != null && !navigation.IsDisposed) manager.RemovePage(navigation, true);
         navigation = null;
+    }
+
+    public void Dispose()
+    {
+        RemoveNavigation();
         manager.Dispose();
     }
 }

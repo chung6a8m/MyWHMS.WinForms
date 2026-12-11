@@ -1,0 +1,1504 @@
+{
+  "repository": "https://github.com/microsoft/fluentui-system-icons",
+  "revision": "e4d15eae757a9b04c9b22186c0b1806f7a7134cc",
+  "renderer": {
+    "name": "@resvg/resvg-js-win32-x64-msvc",
+    "version": "2.6.2",
+    "archiveUrl": "https://registry.npmjs.org/@resvg/resvg-js-win32-x64-msvc/-/resvg-js-win32-x64-msvc-2.6.2.tgz",
+    "archiveSha256": "fe36f57bcf0654f5cac5a3af4d860a00b3a03404d107b05283bd76bbb4a0eeeb"
+  },
+  "export": {
+    "sourceOpticalSize": 16,
+    "style": "Regular",
+    "pixelSizes": [
+      16,
+      20,
+      24,
+      32
+    ],
+    "ink": {
+      "light": "#212121",
+      "dark": "#f3f3f3"
+    },
+    "rasterization": "resvg fitTo width; preserve source geometry and transparent padding; no background, system fonts or added PNG metadata"
+  },
+  "notices": [
+    {
+      "upstreamPath": "LICENSE",
+      "gitBlob": "bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3",
+      "sourceFile": "LICENSE",
+      "sourceSha256": "69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f"
+    },
+    {
+      "upstreamPath": "NOTICE",
+      "gitBlob": "c67aa7958e681d0fd131167c0b47992cee30dbdb",
+      "sourceFile": "NOTICE",
+      "sourceSha256": "2fb367a84df52c8b6f8401119708014b327f595554d41712d7407151c9ce73ef"
+    }
+  ],
+  "icons": [
+    {
+      "id": "New",
+      "assetStem": "new",
+      "mapKeys": [
+        "Ribbon.New",
+        "NavLeaf.New"
+      ],
+      "upstreamPath": "assets/Add/SVG/ic_fluent_add_16_regular.svg",
+      "gitBlob": "9cc86ab9e042c0babde1ed06b1fb24902579c7b4",
+      "sourceFile": "ic_fluent_add_16_regular.svg",
+      "sourceSha256": "838584fda66d156ccd0421641c52a6c98ac106b6027d50916d7e489792055ce1",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "new_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "318c9ee6f505dc69bf43b27e91de9cb6b00f765008ba8cd7d473baeaf4950b12"
+        },
+        {
+          "name": "new_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "a8a11dadb6175d8e58fffa767a24617fee6f08ce3a9a53a60424ab77fcb2e8b7"
+        },
+        {
+          "name": "new_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "d5edcf7b0849cd29fa366e76397240a9bd19ffd921d963f9cb9cb75c36926cc9"
+        },
+        {
+          "name": "new_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "3f4989104cfcc661e494a4e22ecad013fd314d545e68e52bfe27d6cb469f9a7e"
+        },
+        {
+          "name": "new_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "6ccba3d918f0ad88f94e9267cb0af78bf268fce4b6107dd8772b599a795f8b72"
+        },
+        {
+          "name": "new_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "738f2529073201424219b68b9bb722beadc927ff1b5f292ee49ca6bb9bbb37cf"
+        },
+        {
+          "name": "new_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "11b3d94860155f33346a5aad19ea2b4372ae4cbb1e44ba244bc3ba6a76c7b3b9"
+        },
+        {
+          "name": "new_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.new_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "f0b031961627cd0cc1e46b939282b6e2eba9330690b163e00bd56ca87e2477f6"
+        }
+      ]
+    },
+    {
+      "id": "Save",
+      "assetStem": "save",
+      "mapKeys": [
+        "Ribbon.Save",
+        "Ribbon.LayoutSave"
+      ],
+      "upstreamPath": "assets/Save/SVG/ic_fluent_save_16_regular.svg",
+      "gitBlob": "6c52ab27762cdcf68d37ee4d86cf1bc737642088",
+      "sourceFile": "ic_fluent_save_16_regular.svg",
+      "sourceSha256": "cd9f751bfe5b3fdd2ccb239ba8e12e0619807fbb8c7b42591a20d98d64f602a7",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "save_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "92afb7400c9751df30795b52492c96fb645edee25afcdd285db3ca3c88eef9d0"
+        },
+        {
+          "name": "save_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "713aec09c3a3d37e22dc02bd53309880ba49ee330cb642be00efcaff14fee48b"
+        },
+        {
+          "name": "save_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "94e636787972e2e8dae154156de9e9d4970f44cbdb3959026022a4fa06ec690e"
+        },
+        {
+          "name": "save_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "62afedbcbf6d48455803b13fad6988c5997bd166bdbd9810aa8749ad623595d0"
+        },
+        {
+          "name": "save_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "96e2d2f5accd37a21f672a3979a53075b4a3c3ec9ee07368f46d162980e63357"
+        },
+        {
+          "name": "save_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "14b5584978e9f0d65fb4c479f7ef59d226abca4099e0b7e32c9770041d0b0485"
+        },
+        {
+          "name": "save_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "0f94814e95de4c405df3cf7b89e28c620589b0a845278fd92f83e07f34d2fa35"
+        },
+        {
+          "name": "save_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.save_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "a3757eddbeae4cb30b725c402c2e8cb1c5456a84d161658acde0dba96fe88777"
+        }
+      ]
+    },
+    {
+      "id": "Close",
+      "assetStem": "close",
+      "mapKeys": [
+        "Ribbon.Close"
+      ],
+      "upstreamPath": "assets/Dismiss/SVG/ic_fluent_dismiss_16_regular.svg",
+      "gitBlob": "947052e8660f0f7d7560976ae3b30d58e8b43433",
+      "sourceFile": "ic_fluent_dismiss_16_regular.svg",
+      "sourceSha256": "118c94c171be3364e5104983a97ba3d37d53b21ebc4d6f127eef31dc4aa76716",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "close_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "c3ad478914b4961a9619c9410202654d10f4973b89ee931f024f80bf6359fe58"
+        },
+        {
+          "name": "close_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "d2c0611faabf702b8391dc7f1c4abf9c2ccefe6a53a8761edaa2d5cb9794d8b6"
+        },
+        {
+          "name": "close_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "914fdd128670d4e030ee4a17db9a11dcc246588e7239a18c64866cdd272471a5"
+        },
+        {
+          "name": "close_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "57a17d19482265bc919d218b43511b2bf23d3ee38f267db19b05f00aece79a92"
+        },
+        {
+          "name": "close_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "381ad8ce73e83276d8c08006ad418f95f740e06e0d52cd7de463e0256edd8e2a"
+        },
+        {
+          "name": "close_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "362ac59ff4d2ba1855dc33c2cbafc9d9d573fbfb79ec071c06ab7cf8b00d240f"
+        },
+        {
+          "name": "close_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "3716bc30d5fb2815e958a23d459137190a706d45aec3fa918106335d93eaf23d"
+        },
+        {
+          "name": "close_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.close_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "51d844f46aecda5fdd7261fedcf4f837aa4d7aae3e5a001ca01ae8e782e90c4e"
+        }
+      ]
+    },
+    {
+      "id": "ThemeLight",
+      "assetStem": "theme_light",
+      "mapKeys": [
+        "Ribbon.Light"
+      ],
+      "upstreamPath": "assets/Weather Sunny/SVG/ic_fluent_weather_sunny_16_regular.svg",
+      "gitBlob": "63ef6ac7ceebed94c45337fe3d75669442f8daf9",
+      "sourceFile": "ic_fluent_weather_sunny_16_regular.svg",
+      "sourceSha256": "6d1e5f055c765779978e8c27611238eed8c265d70e90036ad172a89c8ee4baa5",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "theme_light_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "f2a93d7792654a6fb9754f9e80de608c6a58251f6e6bbad28246c18f56a584f4"
+        },
+        {
+          "name": "theme_light_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "185a422767195a8d913f1f6f3df175a5ab64cb5da026bf9113224ec38f18f424"
+        },
+        {
+          "name": "theme_light_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "6b0edb161014c3aa401b48b93060330f4e1c4e04af7b37f08507f8524c1a39d0"
+        },
+        {
+          "name": "theme_light_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "e8ae7c1236ca5700a3e3c08cba9630167775695b2da90098689c37615f4764a9"
+        },
+        {
+          "name": "theme_light_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "88de6b3d9cc705a9e982343a8024e2a564bfdc9c4966ddb22196bef76f71b3ed"
+        },
+        {
+          "name": "theme_light_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "132764c2d8168dfb6e5e7026a42e4e6fb9151d49942c75000293184a071febe6"
+        },
+        {
+          "name": "theme_light_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "4865e4f1a22cfca7f6699950e544910292afc7bae2514bd0ec31d23d54324a8a"
+        },
+        {
+          "name": "theme_light_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_light_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "b630a50947c4ac65621ccb08777af57057c818e2943986620a7c79492359c570"
+        }
+      ]
+    },
+    {
+      "id": "ThemeDark",
+      "assetStem": "theme_dark",
+      "mapKeys": [
+        "Ribbon.Dark"
+      ],
+      "upstreamPath": "assets/Weather Moon/SVG/ic_fluent_weather_moon_16_regular.svg",
+      "gitBlob": "600b15efc97980554cafbdbb815c65f9f4caad7f",
+      "sourceFile": "ic_fluent_weather_moon_16_regular.svg",
+      "sourceSha256": "4cb48217d150b762835860a35324984bd9c3cb74291030dd6e2ccdc27303c4d8",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "theme_dark_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "7ab108db2395a5bfb968b488565519f1adbe29775f587d88e105e0e5f295369b"
+        },
+        {
+          "name": "theme_dark_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "64b7c0201abd92d4c3e5bd62979ac9bfa3583ea81bac9b31ddd2319122c1cfe9"
+        },
+        {
+          "name": "theme_dark_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "eab954c3fb748e56b3b2fbae743c826a607bee03181f677f6389bc7b6716dbcb"
+        },
+        {
+          "name": "theme_dark_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "45005b0bc836a37aa4a14a5903a22b51f7f1e39640ce5e81d18905215cda0604"
+        },
+        {
+          "name": "theme_dark_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "4dca93cb93099bfcb3e6ff0153415bc4876dc472d472320ebcf103ba42da8d64"
+        },
+        {
+          "name": "theme_dark_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "1fd845a9f272a48de8085580162a1425b7365beede1e5940ce1ebef82e93ac21"
+        },
+        {
+          "name": "theme_dark_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "be7f7f70abe809d466bc8acb7efc49c0fafca2f9f068f56c2d10a273467fe292"
+        },
+        {
+          "name": "theme_dark_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.theme_dark_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "2ee930647a6e14513a85666196816cc594c6d2f16fed1ec74b15cdc25a6b2f9f"
+        }
+      ]
+    },
+    {
+      "id": "Navigation",
+      "assetStem": "navigation",
+      "mapKeys": [
+        "Ribbon.Panel"
+      ],
+      "upstreamPath": "assets/Panel Left/SVG/ic_fluent_panel_left_16_regular.svg",
+      "gitBlob": "023b1ef8f3ce75246358847389a5b5f662daae78",
+      "sourceFile": "ic_fluent_panel_left_16_regular.svg",
+      "sourceSha256": "27c1864cb9790efe580a85a769decce68f2210a16a2931e22494cdb7709a83c3",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "navigation_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "09c5bfb34b3125e5092a97230806a1c78fa5df879d2ae4f80730345552996dc8"
+        },
+        {
+          "name": "navigation_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "02c87885157cdfd75e510df91e1cbeb42d84d83fde0225322fec2292548675cf"
+        },
+        {
+          "name": "navigation_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "e8db438c07fc26d6810059edeaa77534873b2b95d849dee2604b84f0955337d3"
+        },
+        {
+          "name": "navigation_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "9ef92b1f1cf4b49a01089908fbddc5ffc0fa81db04d0ea592c70cec5c1819006"
+        },
+        {
+          "name": "navigation_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "9f23bb5c06927725a15a34e39c2562a20802a75096c5d18bba7f16864bddcfa5"
+        },
+        {
+          "name": "navigation_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "e53b6535cadb04c9ff788ebd7d3feb8c9b78dc18cd038d3a355b382e361a13b8"
+        },
+        {
+          "name": "navigation_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "d08a188a7fd25dd24609c8c029559f5b2034c8826c72571bffd236a65c13926b"
+        },
+        {
+          "name": "navigation_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.navigation_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "f41352bf96b2c897cd888c7c09a2f7689fef30677977ac551de9d73f72c19d10"
+        }
+      ]
+    },
+    {
+      "id": "Refresh",
+      "assetStem": "refresh",
+      "mapKeys": [
+        "Ribbon.BindingRibbonLoad",
+        "Ribbon.Reset"
+      ],
+      "upstreamPath": "assets/Arrow Sync/SVG/ic_fluent_arrow_sync_16_regular.svg",
+      "gitBlob": "396bf17bdc83ebd3f9ea972f580292a26ec83cb5",
+      "sourceFile": "ic_fluent_arrow_sync_16_regular.svg",
+      "sourceSha256": "e526206630f77c37ff85cb472bd7f0e157e3d53edba9f97966fa27503e94bdf2",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "refresh_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "52c552f3dda382876e72026560c1db1213644657a613a01af635728f50de8461"
+        },
+        {
+          "name": "refresh_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "30fb8f764e9827421fd84c065f0c719c2b8afcea06836a5a63d999973626ed04"
+        },
+        {
+          "name": "refresh_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "5111d9c917d028c030086e799735cec75995aa6d7b7cc6057a7baefecb588832"
+        },
+        {
+          "name": "refresh_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "04b20bb35047a3740013ba0cd4caf3b2cab2bf4decc75fbb96bf9cddea84c25d"
+        },
+        {
+          "name": "refresh_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "1726b3232d274cef6f7192f000d01539bee6bb730f61f9ba5aca5a74e8bb754f"
+        },
+        {
+          "name": "refresh_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "f2a119b09289aa996b978b1417576ae767bc392b6195a6ece48071df68d4d73d"
+        },
+        {
+          "name": "refresh_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "38cf9bb7057af215308a2b8cb2ff25aca9d72f8996682b8f29b2d53aa0431179"
+        },
+        {
+          "name": "refresh_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.refresh_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "5c35a73d26e9373e271ed04c419fa4a55604dade64062eaa8fff1993d00483ee"
+        }
+      ]
+    },
+    {
+      "id": "Stock",
+      "assetStem": "stock",
+      "mapKeys": [
+        "NavRoot.WarehouseMenu",
+        "NavLeaf.Warehouse",
+        "NavLeaf.Product",
+        "NavLeaf.PurchaseInventory",
+        "NavLeaf.StockAdjustmentList"
+      ],
+      "upstreamPath": "assets/Box/SVG/ic_fluent_box_16_regular.svg",
+      "gitBlob": "160b03df159223b11655d6342528abfc5bc39671",
+      "sourceFile": "ic_fluent_box_16_regular.svg",
+      "sourceSha256": "eb7d5128bdbe2866bafefcd6214d2279f616d63be9a2f236e7cde05c60b5a09b",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "stock_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "b033eb05e1ffb17e0a7412184c4a041d492695d15302c2b5ca2b252ee87ec106"
+        },
+        {
+          "name": "stock_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "c6c2805bfcd64978f69c504f9612437cd37b35bd4e99329082041fd24b3d2746"
+        },
+        {
+          "name": "stock_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "5b12e92fe1a04da8e2691fe347058a8588267e25ff28f7d6388ef900509237c9"
+        },
+        {
+          "name": "stock_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "1b1d83a4bb39061f139181e9bef1601a561b59f82ee00bf4a1c2c2fdf3a5597b"
+        },
+        {
+          "name": "stock_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "001e0579c00712179db55391028d7cf6a2ce571a6307bb78cbe5f6ee1f83355f"
+        },
+        {
+          "name": "stock_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "abc334c1c8d76c9424eb9b194ff0d56ccef09c04c205552254842523ac3f82c1"
+        },
+        {
+          "name": "stock_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "bf4157b30413844ae504264962cfa07f793d6e07420154c61c7a8c9bdd9d10cb"
+        },
+        {
+          "name": "stock_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.stock_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "9a7ce1f71b86d54edb0de39eaf704fe935a7cf9eb33e4ebdd8d32b0fb256c76a"
+        }
+      ]
+    },
+    {
+      "id": "Receipt",
+      "assetStem": "receipt",
+      "mapKeys": [
+        "NavRoot.PurchaseMenu",
+        "NavLeaf.PurchaseReceiptList",
+        "NavLeaf.CommercialReturnList"
+      ],
+      "upstreamPath": "assets/Receipt/SVG/ic_fluent_receipt_16_regular.svg",
+      "gitBlob": "c2118a59a78055093a0545a8da808068e384a894",
+      "sourceFile": "ic_fluent_receipt_16_regular.svg",
+      "sourceSha256": "f540ef381a387a6dd80aa4f3a5ec43627bb51a19f8a09e6c8b1e102b93792af2",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "receipt_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "065132a5d48b7e03ee4b476035223de329dd328317538cc08ec2709417553146"
+        },
+        {
+          "name": "receipt_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "090f4b44d1ae4bd2a217b451b16ca86ca07a9c6319628c784e6e8caf20331e21"
+        },
+        {
+          "name": "receipt_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "697900fe162c4039290fb2bbfbd09a5d1f86ac6932aa30a2766f377a462d5cfd"
+        },
+        {
+          "name": "receipt_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "9eb7a46464a87a260b8bfe9781c68c16c67feec4d8b7e898f6b259af8d1db06c"
+        },
+        {
+          "name": "receipt_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "c6ac135d00f9fd2a600d0d02562b1b580934270fbbb9e91af6abbd2a112cd9e4"
+        },
+        {
+          "name": "receipt_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "bc16c04fedc9c0385713354333fd44833487d549ed349f8901ee66ae151ee2db"
+        },
+        {
+          "name": "receipt_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "9fc991f2d13df3187df12c7ae25907bb79b60a2619af96c10ce1974288c45566"
+        },
+        {
+          "name": "receipt_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.receipt_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "542f1d1762c94b82151a756311c838fcc0d471fce4ac9dcadf8f27faf9c1142f"
+        }
+      ]
+    },
+    {
+      "id": "Shipment",
+      "assetStem": "shipment",
+      "mapKeys": [
+        "NavRoot.SalesMenu",
+        "NavLeaf.SalesDeliveryList",
+        "NavLeaf.WarehouseTransferList"
+      ],
+      "upstreamPath": "assets/Vehicle Truck/SVG/ic_fluent_vehicle_truck_16_regular.svg",
+      "gitBlob": "2697a9fdf762a151c2a45e1e972e38e1a685d33e",
+      "sourceFile": "ic_fluent_vehicle_truck_16_regular.svg",
+      "sourceSha256": "af203f2fc948c6ef7b2aad278596cf9fe2c425fc1ed900014bacf9a23819c5ff",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "shipment_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "b42e8823cd7bc2fa0c46d6cc00ceaf44856ac660576e8390da8a58213de2f679"
+        },
+        {
+          "name": "shipment_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "326fa8a4a9b7df1eb4402ae61e733b25c272a81ba18d6965fb834416b4b754c3"
+        },
+        {
+          "name": "shipment_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "16496b002a67659ee8c71d2a0b2d9f44800f20cbae2b67ec3e59422db0177a08"
+        },
+        {
+          "name": "shipment_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "42c8e0a91f6b5e03c626ee0edabcf71ce7e919a655b7363ddd306d28ce81de13"
+        },
+        {
+          "name": "shipment_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "526f24b8a77fac4a3fe4f402a1283e7f77f99bf8ef7812347244f9f0a308700b"
+        },
+        {
+          "name": "shipment_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "ed343d955f55366682904924603924a2315ce6d745b8a1ebe0e3a8db4d6b9a65"
+        },
+        {
+          "name": "shipment_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "97c9cab696d80266ec394caa2588f9fcc575f32729dcbe00a18ad7010e32c566"
+        },
+        {
+          "name": "shipment_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.shipment_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "22b28d84e47d31bb980d593a5090d19dd0b77684e9d0c95c6e2b5d446ef9988e"
+        }
+      ]
+    },
+    {
+      "id": "Account",
+      "assetStem": "account",
+      "mapKeys": [
+        "Ribbon.SessionTitle",
+        "NavRoot.SupportMenu",
+        "NavLeaf.VendorGroup",
+        "NavLeaf.VendorCategory",
+        "NavLeaf.Vendor",
+        "NavLeaf.VendorContact",
+        "NavLeaf.CustomerGroup",
+        "NavLeaf.CustomerCategory",
+        "NavLeaf.Customer",
+        "NavLeaf.CustomerContact",
+        "NavLeaf.PersonalProfile",
+        "NavLeaf.User"
+      ],
+      "upstreamPath": "assets/Person/SVG/ic_fluent_person_16_regular.svg",
+      "gitBlob": "36e14c9ddcb8932d9017bcc9f966459cfb42651e",
+      "sourceFile": "ic_fluent_person_16_regular.svg",
+      "sourceSha256": "754bd544efe27efb9262a53a33a9b562b9310b4b6bda185a5c95bdf938a80a41",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "account_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "42f33599d8ddac0a0f7cad5bd57325cb360617f7e41c3614a0e97f082cedeba1"
+        },
+        {
+          "name": "account_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "fa54981371ad6b27697f84aaec75017f8c927062c450e0d27a4d40bea0dfbcb7"
+        },
+        {
+          "name": "account_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "433248a72c09c00d48f859a64bbc1366134fa5210a7644373a6dc9f8d8a0b76a"
+        },
+        {
+          "name": "account_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "f9e8f0f6e68ac7c8dcd351bb4ec757f372689920027354dc9dbd5539df9c6c04"
+        },
+        {
+          "name": "account_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "2b9446be48f6c3fb54103b0231df2b82f80af363c07399c4a77e90991387f653"
+        },
+        {
+          "name": "account_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "37ae5eae3ced4221050a292c00ed0cfd79b84285ec357b3dd9144a154db2c335"
+        },
+        {
+          "name": "account_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "e6287dc40c4ad5cf23a56836ca40502103c8add286388096884468bc02720d76"
+        },
+        {
+          "name": "account_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.account_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "37e4c06aba6beb9d22da7c9d91c052d830352edc13628acedcccc80c011513a0"
+        }
+      ]
+    },
+    {
+      "id": "Settings",
+      "assetStem": "settings",
+      "mapKeys": [
+        "NavRoot.AdministrationMenu",
+        "NavLeaf.Tax",
+        "NavLeaf.CompanySettings",
+        "NavLeaf.NumberSequence"
+      ],
+      "upstreamPath": "assets/Settings/SVG/ic_fluent_settings_16_regular.svg",
+      "gitBlob": "2c58acfa60e5ca26102738e60a7cb8530caeef0e",
+      "sourceFile": "ic_fluent_settings_16_regular.svg",
+      "sourceSha256": "40ff3be0796d839fcfa2876c9ee4c585260e884bc864aa523c9159a0134c06ba",
+      "trialStage": "Pilot",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "settings_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "145d385d66d1e000c0f093b5f3bf757b231638ea8cfb1932f44dadd304eaee5f"
+        },
+        {
+          "name": "settings_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "72cdd2b7b4d95e22536ea4a001cd5150a6e363d14d92546c65ee587eadf2f182"
+        },
+        {
+          "name": "settings_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "d607718429a0018220e37fa9443e443350feac61d511ecb0c83239b30a9f354a"
+        },
+        {
+          "name": "settings_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "944f93678dae0917f34ea3ae884fb8d47fbcff3526fce259c7d9b4e9c617c680"
+        },
+        {
+          "name": "settings_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "c0d137d0e05c26a429948abf439983b08ea780006e4fccab18a1a88f479fdd24"
+        },
+        {
+          "name": "settings_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "c3b0e3d54027b34cc4b86a9658668a383350b056ad32d7035d9612eba1ba8c28"
+        },
+        {
+          "name": "settings_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "5fb95c861897af824acb4118f9024241f39523d54a96d958237113a14fd67a03"
+        },
+        {
+          "name": "settings_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.settings_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "435aee90bbfabdc7a5829daa71922eb3252371305d7dca9324d1bdf5dab4d022"
+        }
+      ]
+    },
+    {
+      "id": "Catalogue",
+      "assetStem": "catalogue",
+      "mapKeys": [
+        "Ribbon.Master",
+        "Ribbon.MasterBrowse",
+        "NavRoot.Catalogue",
+        "NavRoot.MasterPurchasing",
+        "NavLeaf.Master",
+        "NavLeaf.ProductGroup",
+        "NavLeaf.UnitMeasure",
+        "NavLeaf.ProductUnitConversion"
+      ],
+      "upstreamPath": "assets/Folder/SVG/ic_fluent_folder_16_regular.svg",
+      "gitBlob": "5fe07b42903656404d67da33aa6b209210150c97",
+      "sourceFile": "ic_fluent_folder_16_regular.svg",
+      "sourceSha256": "562b453e0c75c7172f110af0abec600097aff009cc1c43918ffdc14b16b6c1e2",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "catalogue_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "e61cdf5a4044083502e0c1b6806ec5e5766a6d0913ede36a9759626240fdead0"
+        },
+        {
+          "name": "catalogue_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "39c52428d0bad4afbc7b9e8799bf1e308e152a6a5bd70ac98190d7163bc6f250"
+        },
+        {
+          "name": "catalogue_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "4822a130f7ac301754476eee1c64579ff410b7a330b14b1143d117fde914c274"
+        },
+        {
+          "name": "catalogue_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "dbffe422851d587fef1dca7f2dd26749aa2f40e2092657d68875fc38b8732bbe"
+        },
+        {
+          "name": "catalogue_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "135e4748d2b0ee14a8d91ad2aca9659b3121d9ea8564add5f5015c2e80d95121"
+        },
+        {
+          "name": "catalogue_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "f486f00901cad4f553aa1eb59c815541d6b0cb0822faa4c98c51f809dbb82ada"
+        },
+        {
+          "name": "catalogue_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "03c678f61a26a0b370fb450b11485ee73eb85d34c022b209701b462c458eeac7"
+        },
+        {
+          "name": "catalogue_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.catalogue_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "b8dafe7407a174dc265be830db3e78d8dcea9d9b0be5a7b504eb52de6d14b9af"
+        }
+      ]
+    },
+    {
+      "id": "Document",
+      "assetStem": "document",
+      "mapKeys": [
+        "Ribbon.Documents",
+        "NavLeaf.Documents",
+        "NavLeaf.PurchaseOrderList",
+        "NavLeaf.SalesOrderList"
+      ],
+      "upstreamPath": "assets/Document/SVG/ic_fluent_document_16_regular.svg",
+      "gitBlob": "516039d175af6b7a79023bee8a1cd6321c0609f6",
+      "sourceFile": "ic_fluent_document_16_regular.svg",
+      "sourceSha256": "c06cbbf87a35ebe3fc4ef53e2df66eacfb8d404ab8dee8bd94aa2de2cc839b64",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "document_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "fb2e242157a6f2b0a715c724378e258a1764017747d7b3e7a43218774d5634f2"
+        },
+        {
+          "name": "document_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "34d4f41d48216f267a2f7e6472276c217f5dcbfe7542401447863faba4f23ac3"
+        },
+        {
+          "name": "document_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "9cd693afc52073dc17cc7f765cbca8cfc6aea8d89e33c0d5bb9bfcaedf7989c6"
+        },
+        {
+          "name": "document_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "ab3e7d70e9538f671c758a9381e30ccfa84fe21c4e5294acb68cb7a237c49016"
+        },
+        {
+          "name": "document_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "0590bf45ee9c2103b4985160b54c3711a1766178f46999ce94238b7de9712365"
+        },
+        {
+          "name": "document_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "930f070a60440f132fc4d4ded6b2a32818649a1243167f5757d48324e0105bb4"
+        },
+        {
+          "name": "document_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "27bdd5cd745aecd826bd7961d56d849914a3ae69fd0e570e7ff16d1e9e462892"
+        },
+        {
+          "name": "document_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.document_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "561b939dd64df101415d43697519f21a43ec552fa4b6d1c85a46d3385769d872"
+        }
+      ]
+    },
+    {
+      "id": "Preview",
+      "assetStem": "preview",
+      "mapKeys": [
+        "Ribbon.Preview",
+        "Ribbon.BindingNative"
+      ],
+      "upstreamPath": "assets/Eye/SVG/ic_fluent_eye_16_regular.svg",
+      "gitBlob": "6e867cfad4e6bc85951d45411d685510f0e3fe2c",
+      "sourceFile": "ic_fluent_eye_16_regular.svg",
+      "sourceSha256": "127a9466bb1ea78f05e0f8f2a2dba519ef689fc0ea0d08611e555b15f33247e1",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "preview_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "ac911861d4f765fe2b85a6be6185dd22eb80730fd0abf0872763b7e78d627e62"
+        },
+        {
+          "name": "preview_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "0847802d96d760e080f9fc369bf10aa2ac0ee94da70585bcf62c2bc3c7ea0474"
+        },
+        {
+          "name": "preview_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "77aaa20d6604940a63ba832450e4ad4bc0d98bc4897723dd99f307218315a0dc"
+        },
+        {
+          "name": "preview_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "4c579e019e86b50f71d75fdf47095ae2e09876d58d14a8a672baf635b02ecdac"
+        },
+        {
+          "name": "preview_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "5f6b10d743105b84d4a893eebf7128d2bfea9a779e2466c506257218ae8cbb21"
+        },
+        {
+          "name": "preview_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "2e2b4ac8642a8708532c1fd88b2796781c3e2cd53ebd307e13a2d9cfb4cd54b3"
+        },
+        {
+          "name": "preview_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "1aee4d6a62c2e76d8b0690a8a9138a691152815f5d758de2bf72a7f6e8acf24e"
+        },
+        {
+          "name": "preview_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.preview_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "857897dc9b216bdb4e6d24f84561c45149f221e1e503729145050133db08bc69"
+        }
+      ]
+    },
+    {
+      "id": "Access",
+      "assetStem": "access",
+      "mapKeys": [
+        "NavLeaf.Role",
+        "NavLeaf.UserWarehouseGrant",
+        "NavLeaf.UserRole",
+        "NavLeaf.RolePermission",
+        "NavLeaf.UserPermission"
+      ],
+      "upstreamPath": "assets/Shield Keyhole/SVG/ic_fluent_shield_keyhole_16_regular.svg",
+      "gitBlob": "df3880c97ddaba79d58f01bbf6720d3ee020e646",
+      "sourceFile": "ic_fluent_shield_keyhole_16_regular.svg",
+      "sourceSha256": "cc335dad32265a7f858636929ebc432a946e90f71a5b146d4f87899fa33e2852",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "access_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "0848f5609da7290b548f3102d7c308cc8e89756168754f3a51f604c4e9577f81"
+        },
+        {
+          "name": "access_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "878635732c7188ebde118429a3779e736a3a4e76bd5c5882e49ba7f2807219b3"
+        },
+        {
+          "name": "access_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "57176669ce9c43eaac2838a8d5a3cd7d28dd480433c21074142138f9ac4aa9e4"
+        },
+        {
+          "name": "access_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "8992f79d9db35f9744ba50ce7215526cbc676af59bba6a4984938eb6ad0ff77f"
+        },
+        {
+          "name": "access_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "5b42551d7267fb4a8944aa1083c0d91a2a03c897add4ddcf70a927d65794775b"
+        },
+        {
+          "name": "access_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "c8d7e0bef3fe7fbf3f85b60a72fb689f80dd6cf85b506762d825be9462490230"
+        },
+        {
+          "name": "access_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "7688b4344414b1d78443a11c41f97ae92e4e5aaa5f0b03a76209e8c210633a62"
+        },
+        {
+          "name": "access_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.access_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "3e6c68546281fc9d174d6c3113416403e82571b9a8d24fa33a879b881e5102fe"
+        }
+      ]
+    },
+    {
+      "id": "Language",
+      "assetStem": "language",
+      "mapKeys": [
+        "NavLeaf.Language",
+        "NavLeaf.Translation",
+        "Ribbon.UiLanguage"
+      ],
+      "upstreamPath": "assets/Translate/SVG/ic_fluent_translate_16_regular.svg",
+      "gitBlob": "3cdc499598e0b7de99541ca893d6e9539e45184d",
+      "sourceFile": "ic_fluent_translate_16_regular.svg",
+      "sourceSha256": "fce3b2a7936b57c487106cf6462724062ec7cf0a9351031c61f9237c46c34ae3",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "language_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "4f11fd9d5683ad5afd8b563c22542ba80e3ca1ac53f8b71f5bc9a22f82a7b6e7"
+        },
+        {
+          "name": "language_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "75ce9e6b0bc03fc861a8b8ebbe101f0c5c396d15c0afbc2a4ed2327f8a7bf1be"
+        },
+        {
+          "name": "language_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "108366cdbd3a3679c40bdf4002cdbc03d30c07a2f7db2eb47a48b387b249609a"
+        },
+        {
+          "name": "language_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "a24bd4ea677e3ce0abf0eece157787d5a595903c8578e52fbd146e657e585980"
+        },
+        {
+          "name": "language_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "f5e8e47a10009a00d2e4daadd56f928a760655cecb001f3be1f114b4aa5dde1f"
+        },
+        {
+          "name": "language_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "423a32d10b36aa432e1e79c8b86232d57ed4d55e3264eb92582d5c48b0067d8f"
+        },
+        {
+          "name": "language_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "b043e34de221a0a9b84774717397667679d00e47822b8b0c5809a0814ec1cdf2"
+        },
+        {
+          "name": "language_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.language_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "f652bb12ae01bb43b94fee9df6981caabaf9fc51b60789a4f2fc9d93467dfa11"
+        }
+      ]
+    },
+    {
+      "id": "Attachment",
+      "assetStem": "attachment",
+      "mapKeys": [
+        "NavLeaf.Attachments"
+      ],
+      "upstreamPath": "assets/Attach/SVG/ic_fluent_attach_16_regular.svg",
+      "gitBlob": "cb82c6e8f7dc886c781a16f5be3cc6a7cd56e63f",
+      "sourceFile": "ic_fluent_attach_16_regular.svg",
+      "sourceSha256": "9dcaf7425b32407bd4ee38f5be999b871007f29727c51f5c5d89fa91dddf3508",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "attachment_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "7746bd846bf1cc73ba83c6b14332d315d2aa2c483cdb764b26cfc40e9143d568"
+        },
+        {
+          "name": "attachment_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "d55cda5734e2b866a161b2a06fe56f90fad13ed69046b95fed6ae89c0da7bda2"
+        },
+        {
+          "name": "attachment_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "8fea01693654a9db466a7fda7854897268ad6e3569010639f8fbb66fcbb6bba3"
+        },
+        {
+          "name": "attachment_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "74805cf65b88a6a151d2e0e2a1ea854daeed3e1287c21d82cc1826757f870060"
+        },
+        {
+          "name": "attachment_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "9282217f40d1bb3cc4950040f5674ef14ffe94e33c058de74b521aa3074467a5"
+        },
+        {
+          "name": "attachment_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "f5f17579db52c792df96248480ac0e7355f07be83b5222f8ae73d2da210f9f3a"
+        },
+        {
+          "name": "attachment_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "a7d4119fd000b98ceb5ca930243b7200fe6d497d6b69e875eb671be086a65b2e"
+        },
+        {
+          "name": "attachment_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.attachment_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "1ae28530ee81a9731ebc8db66e46abf1cdd1d80afffe49d3a9a66d6c10184e0d"
+        }
+      ]
+    },
+    {
+      "id": "Checklist",
+      "assetStem": "checklist",
+      "mapKeys": [
+        "NavLeaf.StockCountList",
+        "NavLeaf.PersonalTodo"
+      ],
+      "upstreamPath": "assets/Clipboard Task/SVG/ic_fluent_clipboard_task_16_regular.svg",
+      "gitBlob": "7421b72342b59c555dcc9d405a5d4a4d509abddb",
+      "sourceFile": "ic_fluent_clipboard_task_16_regular.svg",
+      "sourceSha256": "998e894bd3d0332cbfb721554ce75dc7d592811c3784b563935d4b9ae20793ec",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "checklist_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "069c04f02fb591b452bc574176bb15d71ea471fda6a602dbf317b170db016631"
+        },
+        {
+          "name": "checklist_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "8d7b824da583deb09bdeaa10f3b7eebf58912ae3cff4cd308cfcb95ef9d412d4"
+        },
+        {
+          "name": "checklist_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "4f6e142a2303baccc857bc009b33e08566d1054cc8048fa7a4d44a87dcfd4564"
+        },
+        {
+          "name": "checklist_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "3aad4f0795e55d8f35afd424ca7c401d2cf5831e59b4b7b77245e35d2b9b4398"
+        },
+        {
+          "name": "checklist_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "efee26d8893f64ad64334a28c7c8806bed9eceaa4d9fefd999cc394dc74b3650"
+        },
+        {
+          "name": "checklist_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "b4522197dcd0d22d92ffefe097d8dbfbd6b587aad8eb04518221f2d50a9f5ce5"
+        },
+        {
+          "name": "checklist_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "89bd90a58159530711a0e81f1d72c3134468f41e3bf66e0260dcf341734d7727"
+        },
+        {
+          "name": "checklist_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.checklist_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "095da69bd45b810082bc37002da43ad5428cde152d18130fb72c3c9a1e30c3dd"
+        }
+      ]
+    },
+    {
+      "id": "Update",
+      "assetStem": "update",
+      "mapKeys": [
+        "Ribbon.UpdateCheck"
+      ],
+      "upstreamPath": "assets/Arrow Download/SVG/ic_fluent_arrow_download_16_regular.svg",
+      "gitBlob": "1d8f539c62bb274091fed759b639880a89e352bf",
+      "sourceFile": "ic_fluent_arrow_download_16_regular.svg",
+      "sourceSha256": "843a60ca44e0ab9e5eacefe8e21cde68a83f56ed3e088921d19ff93ac32d273c",
+      "trialStage": "Full set",
+      "visualEvidence": "docs/acceptance/evidence/WF-ICON-01.md",
+      "outputs": [
+        {
+          "name": "update_light_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_light_16.png",
+          "variant": "light",
+          "size": 16,
+          "sha256": "f259917bf3c07faab69756e55d0a44f68de1e93732640abca40cc1a7795fcc79"
+        },
+        {
+          "name": "update_light_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_light_20.png",
+          "variant": "light",
+          "size": 20,
+          "sha256": "f6a633b9868c01409c69d67ce4645dbaf3424a018f70e9ae7f9644e0f75b19c1"
+        },
+        {
+          "name": "update_light_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_light_24.png",
+          "variant": "light",
+          "size": 24,
+          "sha256": "486f79b061a4ea390ed4beff913da6a61fbb5888a33f9b7f0244731ddf75f4bd"
+        },
+        {
+          "name": "update_light_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_light_32.png",
+          "variant": "light",
+          "size": 32,
+          "sha256": "c89dea924e653661daa638e5e8c36e7c31e7fa441cca8099859964149d28e620"
+        },
+        {
+          "name": "update_dark_16.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_dark_16.png",
+          "variant": "dark",
+          "size": 16,
+          "sha256": "a9f18aa2d41da3b4cb388b8e42a22480b35924f884a080dddb93e5ec7d8e245b"
+        },
+        {
+          "name": "update_dark_20.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_dark_20.png",
+          "variant": "dark",
+          "size": 20,
+          "sha256": "0e113bac0e816d6dc8dc7925427b8e210f602325aebb80b1cce10117d39522fa"
+        },
+        {
+          "name": "update_dark_24.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_dark_24.png",
+          "variant": "dark",
+          "size": 24,
+          "sha256": "66e7a6a27e6025fe35ed933c412050fdc2cb414f23903b076ad034870f7987dd"
+        },
+        {
+          "name": "update_dark_32.png",
+          "resource": "MyWHMS.WinForms.Resources.Icons.update_dark_32.png",
+          "variant": "dark",
+          "size": 32,
+          "sha256": "524c55117c6583285d407b71cf37c7a7414edf7b6107988d62e120a13359048d"
+        }
+      ]
+    }
+  ]
+}

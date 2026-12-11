@@ -52,6 +52,13 @@ public sealed class UpdateWorkbenchTests
         var updater = new FixtureUpdater { WaitForCancel = scenario == "cancel-preparation" };
         ShellTests.RunShellAsync(async (form, _, tabs, button) =>
         {
+            var update = button("UpdateCheck");
+            Assert.Equal(Keys.Control | Keys.Shift | Keys.U, update.ShortcutKeys);
+            var ribbon = Assert.Single(form.Controls.OfType<Krypton.Ribbon.KryptonRibbon>());
+            using var icons = new UiIcons();
+            using var images = new UiIconImages(icons, false, UiIcons.PixelSize(ribbon.DeviceDpi));
+            ShellIconTests.AssertBitmap(Assert.IsType<System.Drawing.Bitmap>(images.Get(UiIconId.Update)),
+                Assert.IsType<System.Drawing.Bitmap>(update.ImageSmall));
             var saving = scenario == "save-before-update";
             if (saving)
                 Assert.IsType<Krypton.Toolkit.KryptonButton>(Assert.Single(tabs.SelectedPage!.Controls.Find("openRecord", true))).PerformClick();
