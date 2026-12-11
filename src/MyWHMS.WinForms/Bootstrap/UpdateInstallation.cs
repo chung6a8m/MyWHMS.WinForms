@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -172,11 +174,16 @@ internal sealed class UpdateInstallation : IDisposable
                 stream.Write(bytes, 0, bytes.Length);
                 stream.Flush(true);
             }
-            if (File.Exists(destination)) File.Replace(temporary, destination, null);
-            else File.Move(temporary, destination);
+            // Both paths share a directory. Rename over the pointer without a delete-then-move fallback.
+            const uint replaceExisting = 1;
+            if (!MoveFileExW(temporary, destination, replaceExisting))
+                throw new IOException("Could not publish release metadata.", new Win32Exception(Marshal.GetLastWin32Error()));
         }
         finally { File.Delete(temporary); }
     }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool MoveFileExW(string existingPath, string newPath, uint flags);
 
     internal static bool IsSlot(string? value) =>
         Guid.TryParseExact(value, "N", out var id) && id.ToString("N") == value;

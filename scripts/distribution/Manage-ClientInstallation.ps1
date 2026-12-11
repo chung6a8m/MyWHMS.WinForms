@@ -42,11 +42,33 @@ function Read-Slot([string]$Path) {
 
 function Set-Slot([string]$Path, [string]$Value) {
     Assert-PlainPath $Path
+    if (!('MyWhmsReleasePointer' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+public static class MyWhmsReleasePointer
+{
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool MoveFileExW(string source, string destination, uint flags);
+
+    public static void Publish(string source, string destination)
+    {
+        const uint replaceExisting = 1;
+        if (!MoveFileExW(source, destination, replaceExisting))
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+    }
+}
+'@
+    }
     $temporary = Join-Path $root ([guid]::NewGuid().ToString('N') + '.tmp')
     try {
-        [IO.File]::WriteAllText($temporary, $Value)
-        if ([IO.File]::Exists($Path)) { [IO.File]::Replace($temporary, $Path, [NullString]::Value) }
-        else { [IO.File]::Move($temporary, $Path) }
+        $stream = [IO.File]::Open($temporary, 'CreateNew', 'Write', 'None')
+        try {
+            $bytes = [Text.Encoding]::UTF8.GetBytes($Value)
+            $stream.Write($bytes, 0, $bytes.Length)
+            $stream.Flush($true)
+        } finally { $stream.Dispose() }
+        [MyWhmsReleasePointer]::Publish($temporary, $Path)
     } finally { [IO.File]::Delete($temporary) }
 }
 

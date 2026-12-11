@@ -80,11 +80,15 @@ public sealed class UpdateTrialTests
 
         var expectedVersion = TrustedRelease.Load(userData)!.Display.Version;
         const string draftMarker = "WF-06 unsent local trial";
+        int originalEditorCount;
         using (var outgoing = await Launch(manage, root, originalExe))
         {
             var window = outgoing.MainWindowHandle;
+            await WaitUntil(() => InstalledWorkbenchInput.VisibleEdits(window).Count > 0, "the initial document list");
+            var originalEditors = InstalledWorkbenchInput.VisibleEdits(window);
+            originalEditorCount = originalEditors.Count;
             InstalledWorkbenchInput.NewDocument(window);
-            await WaitUntil(() => InstalledWorkbenchInput.EnterDraftText(window, draftMarker), "the new document editor");
+            await WaitUntil(() => InstalledWorkbenchInput.EnterDraftText(window, originalEditors, draftMarker), "the new document editor");
             InstalledWorkbenchInput.CheckForUpdate(window);
             var consent = await WaitForDialog(outgoing, "UpdateTitle");
             InstalledWorkbenchInput.Confirm(consent);
@@ -105,6 +109,7 @@ public sealed class UpdateTrialTests
             Assert.Equal(originalSettings, Hash(settings));
             Assert.Equal(originalLayout, Hash(layout));
             Assert.DoesNotContain(draftMarker, File.ReadAllText(layout));
+            Assert.Equal(originalEditorCount, InstalledWorkbenchInput.VisibleEdits(restarted!.MainWindowHandle).Count);
             Assert.Equal(originalSlot, File.ReadAllText(Path.Combine(root, updatedSlot + ".previous")));
             Assert.Contains("Update completed successfully.", TryReadLog(onovaStorage));
             File.WriteAllText(Path.Combine(Path.GetDirectoryName(root)!, "onova-restart.log"), TryReadLog(onovaStorage));

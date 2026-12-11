@@ -1,13 +1,16 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using Xunit;
 
 namespace MyWHMS.Client.Tests.Packaging;
 
 // The Krypton Ribbon on net48 does not expose these buttons as invokable UI Automation elements.
-// Send the documented keyboard shortcuts only to a verified foreground trial window.
+// Scope keyboard input to the foreground trial window and pointer messages to the trial's own controls.
 internal static class InstalledWorkbenchInput
 {
     internal static void NewDocument(IntPtr workbench) => Press(workbench, 0x11, 0x4e);
@@ -15,26 +18,45 @@ internal static class InstalledWorkbenchInput
     internal static void Confirm(IntPtr dialog) => Press(dialog, 0x0d);
     internal static void Discard(IntPtr dialog)
     {
-        // The dirty-close dialog starts on Cancel. Its cyclic order is Save, Discard, Cancel.
-        Press(dialog, 0x09);
-        Press(dialog, 0x09);
-        Confirm(dialog);
+        // The shared dirty-close dialog has one row of three equal-height controls in Save, Discard, Cancel order.
+        var row = Assert.Single(Children(dialog).Select(window =>
+        {
+            Assert.True(GetWindowRect(window, out var bounds));
+            return (Window: window, Bounds: bounds);
+        }).Where(entry => entry.Bounds.Right > entry.Bounds.Left && entry.Bounds.Bottom > entry.Bounds.Top)
+            .GroupBy(entry => (GetParent(entry.Window), entry.Bounds.Top, entry.Bounds.Bottom))
+            .Where(group => group.Count() == 3));
+        var discard = row.OrderBy(entry => entry.Bounds.Left).ElementAt(1);
+        var clickPoint = new IntPtr(((discard.Bounds.Bottom - discard.Bounds.Top) / 2 << 16)
+            | (discard.Bounds.Right - discard.Bounds.Left) / 2);
+        Assert.True(PostMessage(discard.Window, 0x0201, new IntPtr(1), clickPoint));
+        Assert.True(PostMessage(discard.Window, 0x0202, IntPtr.Zero, clickPoint));
     }
 
-    internal static bool EnterDraftText(IntPtr workbench, string text)
-    {
-        IntPtr editor = IntPtr.Zero;
-        EnumChildWindows(workbench, (window, _) =>
+    internal static HashSet<IntPtr> VisibleEdits(IntPtr workbench) =>
+        new(Children(workbench).Where(window =>
         {
             var name = new StringBuilder(128);
             GetClassName(window, name, name.Capacity);
-            if (!name.ToString().StartsWith("WindowsForms10.EDIT.", StringComparison.Ordinal) || !IsWindowVisible(window))
-                return true;
-            editor = window;
-            return false;
-        }, IntPtr.Zero);
+            return name.ToString().StartsWith("WindowsForms10.EDIT.", StringComparison.Ordinal);
+        }));
+
+    internal static bool EnterDraftText(IntPtr workbench, HashSet<IntPtr> originalEditors, string text)
+    {
+        var editor = VisibleEdits(workbench).FirstOrDefault(window => !originalEditors.Contains(window));
         return editor != IntPtr.Zero && SendMessageTimeout(editor, 0x000c, IntPtr.Zero, text, 2, 2000, out var written)
             != IntPtr.Zero && written != IntPtr.Zero;
+    }
+
+    private static List<IntPtr> Children(IntPtr parent)
+    {
+        var windows = new List<IntPtr>();
+        EnumChildWindows(parent, (window, _) =>
+        {
+            if (IsWindowVisible(window)) windows.Add(window);
+            return true;
+        }, IntPtr.Zero);
+        return windows;
     }
 
     internal static IntPtr FindDialog(Process process, string title)
@@ -55,7 +77,11 @@ internal static class InstalledWorkbenchInput
 
     private static void Press(IntPtr window, params byte[] keys)
     {
-        if (GetForegroundWindow() != window) SetForegroundWindow(window);
+        for (int attempt = 0; attempt < 20 && GetForegroundWindow() != window; attempt++)
+        {
+            SetForegroundWindow(window);
+            Thread.Sleep(25);
+        }
         Assert.Equal(window, GetForegroundWindow());
         foreach (var key in keys) keybd_event(key, 0, 0, UIntPtr.Zero);
         for (int index = keys.Length - 1; index >= 0; index--)
@@ -64,9 +90,15 @@ internal static class InstalledWorkbenchInput
 
     private delegate bool EnumerateWindow(IntPtr window, IntPtr parameter);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowBounds { internal int Left, Top, Right, Bottom; }
+
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumerateWindow callback, IntPtr parameter);
     [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, EnumerateWindow callback, IntPtr parameter);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr window);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out WindowBounds bounds);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out int process);

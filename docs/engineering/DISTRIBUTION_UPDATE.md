@@ -42,7 +42,7 @@ Release publication and deployment require the authorization supplied for that r
 
 Preparation failures or cancellation leave the current installation usable. Keep staging/recovery cleanup limited to owned paths and use bounded retention. Do not delete settings or unrelated files to make an update succeed.
 
-Onova copies into a fresh directory while the last active release stays intact. The new process verifies the copied file inventory before opening the Workbench. Successful startup updates a single active pointer. Recovery abandons an unsuccessful pending attempt or explicitly selects the retained previous release after a successful activation. The [trial evidence](../acceptance/evidence/WF-06.md) identifies the exercised file-copy and startup cases.
+Onova copies into a fresh directory while the last active release stays intact. The new process verifies the copied file inventory before opening the Workbench. It writes the candidate slot's rollback link and publishes the active pointer with a same-directory rename. Recovery follows the link for the committed active slot. A stale marker for that same slot can be cleared on startup or before a later update. The [trial evidence](../acceptance/evidence/WF-06.md) identifies the exercised file-copy and startup cases. [Windows rename API](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw)
 
 Configuration/layout schema changes must have a compatible recovery policy. Keep them out of binary replacement and avoid destructive migration that makes the documented previous-version recovery impossible. Corrupt layout can reset to a visible default; it must not trigger broad deletion of user data.
 
