@@ -28,9 +28,9 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
     private Control? input;
     private DataGridViewCell? editingCell;
     private string original = "";
-    private Choice[] choices = [];
     private CancellationTokenSource? lookup;
-    private SessionContext? choiceContext;
+    private long lookupGeneration;
+    private (long Generation, DataGridViewCell Cell, SessionContext Context, string InputText, Choice[] Items)? lookupResult;
     private (WarehouseDraftLine Line, string Field, string Text)? held;
     private bool resetting;
 
@@ -88,8 +88,21 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
         {
             if (e.Button == MouseButtons.Left) Choose(results.ListBox.IndexFromPoint(e.Location));
         };
-        CellBeginEdit += (_, e) => e.Cancel = !editor.CanEdit ||
-            (editor.Kind == WarehouseKind.CommercialReturn && !editor.SourceReady);
+        CellBeginEdit += (_, e) =>
+        {
+            if (!CanEditCell)
+            {
+                e.Cancel = true;
+                return;
+            }
+            if (held is not { } pending || IsHeldCell(Rows[e.RowIndex].Cells[e.ColumnIndex], pending)) return;
+            e.Cancel = true;
+            // Changing CurrentCell inside CellBeginEdit would re-enter the grid's navigation.
+            BeginInvoke(new Action(() =>
+            {
+                if (!IsDisposed && Visible && held == pending && !IsCurrentCellInEditMode) RestoreHeldEdit();
+            }));
+        };
         CellClick += (_, e) =>
         {
             if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && IsLookup(Columns[e.ColumnIndex].Name))
@@ -102,10 +115,11 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
             input = e.Control;
             original = editingCell?.Value as string ?? "";
             input.TextChanged += InputChanged;
-            if (held is { } pending && ReferenceEquals(editingCell?.OwningRow.Tag, pending.Line) && Field == pending.Field)
+            if (held is { } pending && IsHeldCell(editingCell, pending))
             {
                 held = null;
-                input.Text = pending.Text;
+                if (input.Text == pending.Text && IsLookup(Field)) Search(pending.Text);
+                else input.Text = pending.Text;
             }
             else if (IsLookup(Field)) Search("");
         };
@@ -124,13 +138,18 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
     }
 
     internal WarehouseDraftLine? Selected => CurrentRow?.Tag as WarehouseDraftLine;
+    private bool CanEditCell => editor.CanEdit && (editor.Kind != WarehouseKind.CommercialReturn || editor.SourceReady);
     private string Field => editingCell?.OwningColumn.Name ?? "";
     private bool PendingText => input != null && input.Text != original;
     internal bool Pending => held.HasValue || PendingText;
 
+    private Choice[]? CurrentChoices => lookupResult is { } batch && batch.Generation == lookupGeneration &&
+        ReferenceEquals(batch.Cell, editingCell) && ReferenceEquals(batch.Cell, CurrentCell) &&
+        ReferenceEquals(batch.Context, editor.Context) && input?.Text == batch.InputText && CanEditCell ? batch.Items : null;
+
     internal void Project()
     {
-        bool readOnly = !editor.CanEdit || editor.Kind == WarehouseKind.CommercialReturn && !editor.SourceReady;
+        bool readOnly = !CanEditCell;
         if (readOnly && input != null)
         {
             if (PendingText && editingCell?.OwningRow.Tag is WarehouseDraftLine line) held = (line, Field, input.Text);
@@ -207,24 +226,23 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
 
     private async void Search(string text)
     {
-        lookup?.Cancel();
-        results.Hide();
-        if (editor.Context is not { } context || editingCell?.OwningRow.Tag is not WarehouseDraftLine line) return;
-        var cell = editingCell;
+        InvalidateLookup();
+        if (!CanEditCell || input is not { } control || editor.Context is not { } context ||
+            editingCell is not { } cell || cell.OwningRow.Tag is not WarehouseDraftLine line) return;
+        long generation = lookupGeneration;
+        string inputText = control.Text;
         string field = Field;
-        text = text.Trim();
         using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         lookup = request;
         try
         {
-            var matches = await ChoicesAsync(context, field, line, text, request.Token);
-            if (request.IsCancellationRequested || IsDisposed || !ReferenceEquals(lookup, request) ||
-                !ReferenceEquals(cell, editingCell) || !ReferenceEquals(context, editor.Context) || !editor.CanEdit) return;
-            choices = matches;
-            choiceContext = context;
-            results.Items.Clear();
-            foreach (var match in choices) results.Items.Add(match);
-            results.SelectedIndex = choices.Length == 0 ? -1 : 0;
+            var matches = await ChoicesAsync(context, field, line, text.Trim(), request.Token);
+            if (request.IsCancellationRequested || IsDisposed || generation != lookupGeneration ||
+                !ReferenceEquals(cell, editingCell) || !ReferenceEquals(cell, CurrentCell) ||
+                !ReferenceEquals(context, editor.Context) || input?.Text != inputText || !CanEditCell) return;
+            lookupResult = (generation, cell, context, inputText, matches);
+            foreach (var match in matches) results.Items.Add(match);
+            results.SelectedIndex = matches.Length == 0 ? -1 : 0;
             PositionResults();
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
@@ -260,9 +278,13 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
 
     private void PositionResults()
     {
-        if (input == null || editingCell == null || choices.Length == 0 || results.Items.Count == 0 ||
-            !ReferenceEquals(choiceContext, editor.Context)) { results.Hide(); return; }
-        var rect = GetCellDisplayRectangle(editingCell.ColumnIndex, editingCell.RowIndex, true);
+        if (CurrentChoices is not { Length: > 0 } choices || results.Items.Count != choices.Length)
+        {
+            results.Hide();
+            return;
+        }
+        var cell = editingCell!;
+        var rect = GetCellDisplayRectangle(cell.ColumnIndex, cell.RowIndex, true);
         int width = Math.Min(ClientSize.Width, Math.Max(rect.Width, Font.Height * 19));
         int below = ClientSize.Height - rect.Bottom;
         int height = Math.Min(Math.Max(below, rect.Top), (Font.Height + 10) * Math.Min(7, choices.Length) + 6);
@@ -275,8 +297,8 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
 
     private void Choose(int index)
     {
-        if (index < 0 || index >= choices.Length || !results.Visible || !editor.CanEdit ||
-            !ReferenceEquals(choiceContext, editor.Context) || editingCell?.OwningRow.Tag is not WarehouseDraftLine line) return;
+        if (CurrentChoices is not { } choices || index < 0 || index >= choices.Length || !results.Visible ||
+            editingCell?.OwningRow.Tag is not WarehouseDraftLine line) return;
         var choice = choices[index];
         var field = Field;
         CancelInput();
@@ -316,16 +338,7 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
 
     internal bool Finish()
     {
-        if (held is { } pending && editor.CanEdit && !ReadOnly)
-        {
-            var row = Rows.Cast<DataGridViewRow>().FirstOrDefault(r => ReferenceEquals(r.Tag, pending.Line));
-            if (row != null && row.Cells[pending.Field].Visible)
-            {
-                CurrentCell = row.Cells[pending.Field];
-                Focus();
-                BeginEdit(true);
-            }
-        }
+        RestoreHeldEdit();
         if (held.HasValue) return false;
         if (!IsCurrentCellInEditMode || ValidateInput() && EndEdit()) return true;
         input?.Focus();
@@ -333,16 +346,36 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
         return false;
     }
 
+    private static bool IsHeldCell(DataGridViewCell? cell, (WarehouseDraftLine Line, string Field, string Text) pending) =>
+        ReferenceEquals(cell?.OwningRow.Tag, pending.Line) && cell?.OwningColumn.Name == pending.Field;
+
+    private void RestoreHeldEdit()
+    {
+        if (held is not { } pending || !CanEditCell || ReadOnly) return;
+        var row = Rows.Cast<DataGridViewRow>().FirstOrDefault(item => ReferenceEquals(item.Tag, pending.Line));
+        if (row == null || !row.Cells[pending.Field].Visible) return;
+        CurrentCell = row.Cells[pending.Field];
+        Focus();
+        BeginEdit(true);
+    }
+
     private void Detach()
     {
         if (input != null) input.TextChanged -= InputChanged;
         input = null;
         editingCell = null;
-        lookup?.Cancel();
-        choiceContext = null;
-        choices = [];
-        results.Items.Clear();
+        InvalidateLookup();
+    }
+
+    private void InvalidateLookup()
+    {
+        lookupGeneration++;
+        lookupResult = null;
         results.Hide();
+        results.Items.Clear();
+        var request = lookup;
+        lookup = null;
+        request?.Cancel();
     }
 
     private void CancelInput()
@@ -354,14 +387,14 @@ internal sealed class WarehouseLinesGrid : KryptonDataGridView
 
     private bool HandleKey(Keys key)
     {
-        if (key == Keys.Escape && (input != null || held.HasValue))
+        if (key == Keys.Escape && (input != null || held is { } pending && IsHeldCell(CurrentCell, pending)))
         {
             held = null;
             CancelInput();
             editor.Notify();
             return true;
         }
-        if (!results.Visible) return false;
+        if (!results.Visible || CurrentChoices is not { Length: > 0 } choices) return false;
         if (key is Keys.Down or Keys.Up)
         {
             results.SelectedIndex = Math.Max(0, Math.Min(choices.Length - 1,
