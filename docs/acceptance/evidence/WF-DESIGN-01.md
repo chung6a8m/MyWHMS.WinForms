@@ -2,7 +2,7 @@
 
 Recorded: 2026-12-11 (Asia/Bangkok). Increment: **WF-DESIGN-01 — Designer resource preservation**.
 
-**Current disposition.** Implemented and locally qualified on the recorded Windows 11 and Visual Studio 2022 environment. The implementation is in [draft PR #14](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14). Owner acceptance and merge are pending. The historical WF-05 save-preservation FAIL remains in its original record. G-FOUNDATION remains OPEN.
+**Current disposition. WF-DESIGN-01 — MERGED / OWNER_ACCEPTED / CLOSED (delivered scope only).** [PR #14](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14); F14-01 CLOSED. DES-01..08 are qualified on the recorded Windows 11 / Visual Studio 2022 / 96-DPI environment. See the [closeout](#closeout--2026-12-11-asiabangkok) for exact local, PR and main CI identities. The historical WF-05 save-preservation FAIL remains in its original record. G-FOUNDATION remains OPEN.
 
 Read the [specification](../../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md), [implementation plan](../../superpowers/plans/2026-12-11-wf-design-01-designer-resources.md), [laptop procedure](../WF-DESIGN-01-LAPTOP.md) and [testing policy](../../engineering/TESTING_CI_POLICY.md).
 
@@ -100,3 +100,43 @@ Independent source review covered `c90f1fe` against `edf380d` and found the redi
 Implementation PR #14 is **PR_CI_VERIFIED** on clean `9c8c7bbec654719fb602a8ded049fc90aa456426`, run `48815504194`, attempt `1`. Windows net48 foundation job `150089982684` and validate job `150092160104` passed. The locked CI build ID was `031d1061e7f9418981374bb2a992b4c7`. It recorded 226/226 Unit and 9/9 PackageProbe tests plus the inventory, locked-restore and runner controls. The run uploaded artifact `16538276915` with SHA-256 `9fd007819f8d7acf761dd10a289d7b3ba9ef532eddc0d196b3d62561aae1fe13`. [Draft PR #14](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14) · [CI run](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48815504194)
 
 The full delta after the tested clean product commit consists of Markdown evidence and status updates. The original local and CI executions keep their tested identities. The historical WF-05 FAIL remains visible. Owner acceptance, merge and main CI remain pending.
+
+## Closeout — 2026-12-11 (Asia/Bangkok)
+
+Status: **WF-DESIGN-01 — MERGED / OWNER_ACCEPTED / CLOSED (delivered scope only).** F14-01 CLOSED; no outstanding blocking review findings. The accepted scope is DES-01..08, the representative WorkbenchForm Designer portion of WF-BASE-05 and the directly affected startup/resource/UI subsets. G-FOUNDATION and all previously open whole-product gates remain OPEN. No production release or additional product implementation is authorized by this closeout.
+
+| Item | Evidence |
+| --- | --- |
+| Owner acceptance | [Explicit Owner authorization](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14#issuecomment-7626405060): “Tôi phê duyệt merge PR #14 tại HEAD e7f83f83 và closeout WF-DESIGN-01 trong phạm vi đã triển khai.” |
+| Approved HEAD | `e7f83f83376fd7fe18de874049dd60b731d7a09b` |
+| Independent review | [Round 1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14#issuecomment-7626184764) identified F14-01, raw laptop evidence handoff; [round 2](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14#issuecomment-7626365254) closed it after independent review of the Owner-supplied archive. No remaining blocking finding. |
+| Final PR CI | [48816828612](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48816828612), attempt 1, exact approved HEAD, PASS 2/2; Windows job `150094668484`, validate job `150096797243`. Locked Release build `cf0038b6cfbf417c93cec190aad62d1a`, SDK 10.0.116, net48 x64, clean checkout, zero build warnings/errors. Unit 226/226 (invocation `2dc883ff3295466b89d4dc4faa5ec245`), PackageProbe 9/9 (invocation `670a83d008ff43c4a1ea1c4947bf13bd`), zero errors/failures/skips/not-run; expected negative runner controls passed. |
+| PR artifact | [16538787952](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48816828612/artifacts/16538787952), 8,363,786 bytes, SHA-256 `3f58a6a2793b4d7c48fd8118058754828038247e46d5cda7e1aad5a550c6f18a`, expires 2026-12-25 15:46:43 UTC. |
+| Merge | [PR #14](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14), exact approved HEAD enforced; merge commit [`deaacbc6c1111e076686b105fe6eb89e64833f75`](https://github.com/chung6a8m/MyWHMS.WinForms/commit/deaacbc6c1111e076686b105fe6eb89e64833f75), merged 2026-12-11 15:58:54 UTC. GitHub comparison has zero changed files; both commits have identical Git tree `a36bea6f9d128561b1f9858c7a71c8e03314b9ee`. |
+| Main CI | [48819716195](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48819716195), attempt 1, push on main at exact merge SHA; **MAIN_CI_VERIFIED / PASS 2/2**, completed SUCCESS (updated 2026-12-11 16:02:31 UTC). [Windows job 150104964637](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48819716195/job/150104964637) and [validate job 150107299963](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48819716195/job/150107299963) passed. |
+| Main locked Release build | `4b7913368f9c489eb8b3ce6d0cfe13a1`, tested source `deaacbc6c1111e076686b105fe6eb89e64833f75`, SDK 10.0.116, net48 x64, clean checkout, zero warnings/errors. |
+| Main Unit | 226/226, zero failures/errors/skips/not-run; invocation `e4d30256561f45249c9ffc497f7670b7`. |
+| Main PackageProbe | 9/9, zero failures/errors/skips/not-run; invocation `a443c270a4da41e68e46eec38737f8ad`. |
+| Main integrity/runner controls | Evidence integrity invocation `cd8b50a2a8304b57aec2c9befa5d751b`; failure propagation, restored success and zero-test rejection invocation `e61ba110d43f4300a3d0e7c9617be47e`, PASS. |
+| Main artifact | [16543600092](https://github.com/chung6a8m/MyWHMS.WinForms/actions/runs/48819716195/artifacts/16543600092), 8,363,821 bytes, SHA-256 `08da70b1c96c7d435bd583db4f38fb1573e3a6f6af24b4ead5747292f45c958c`, matching upload log; expires 2026-12-25 16:02:20 UTC. |
+
+**F14-01 closure and raw local evidence.** The Owner supplied `WF-DESIGN-01-evidence.zip` directly to the reviewer. Its computed SHA-256 `d6d40f34dd6b5bfe48c5262e56bf57ec81b5e73ffcbc2b0fe8453e10da6019b8`, size 175,994 bytes, 138 entries and ZIP CRC integrity matched the receipt. The archive remains with the Owner and in the conversation attachment, not in the repository or a GitHub artifact. The review examined both real dirty cycle patches/maps, interactive observation record, build/test receipts, xUnit XML and process-launch evidence. Cycle 1 changed width by 18 px; cycle 2 restored it and the final patch differs only in whitespace. All ten application resource values/placeholder maps remained byte-identical. Both patch digests and clean preimage blob identities matched; the 217-entry comparison and final input inventory are recorded above. Review of the archived negative controls found the expected missing-manifest, missing-key, row-font and redirected-diagnostic assertion failures, followed by the final passing tests. No new IDE trial was performed by the reviewer.
+
+**Local evidence and reuse.** Actual IDE starting source `c90f1fe5043885161396e3a1656e0f2784548ac0`; local runtime/build source `9c8c7bbec654719fb602a8ded049fc90aa456426` plus cycle 2 dirty patch SHA-256 `6f2782f0804f6530382a33d30b872be16269f4456f13466791ffb16dcf37be02`. Locked local build `23294c7b2ce3416e86caa118fd34c71b`, effective inputs `45edcd53d8ceaada17a84b78d65c999e141c2fa5d9890b15d2cd5793c3b72ca9`; resource 7/7, hosted Preview 2/2, PackageProbe 9/9. The full `c90f1fe..9c8c7bb` delta changed Program, WorkbenchForm.cs and two focused test/harness files, not the saved Designer inputs. The original local dirty patch and clean product CI retain their original tested identities. The full `9c8c7bb..e7f83f8` delta consists of seven Markdown files; the merge has the identical tree as approved HEAD. Final PR and main CI are distinct actual executions. No local execution is relabeled as final HEAD, merge or documentation-commit execution. Backend qualification is NOT_APPLICABLE for the bounded client-only resource/preview change.
+
+**Accepted case dispositions (bounded scope):**
+
+| Case | Disposition |
+| --- | --- |
+| DES-01 | PASS — real VS 2022 Designer opening with committed metadata. |
+| DES-02 | PASS — two dirty Save/reopen cycles, intended widths preserved, unchanged application resource maps. |
+| DES-03 | PASS — seven resource tests, ten original runtime values, formatting and neutral fallback; no actual English localization claimed. |
+| DES-04 | PASS — both constructor states and representative staged Preview observations, ordered controls and accessibility names. |
+| DES-05 | PASS at 96 DPI — font/palette inheritance, recorded minimum-size layout, Tab/Reset, binding and disposal; actual scrollbar-overflow and additional DPI/monitor states remain NOT_VERIFIED. |
+| DES-06 | PASS — localized redirected diagnostics and exact exit behavior; incomplete-dependency controls and bounded/redacted capture retained. |
+| DES-07 | PASS — original post-save locked local build and affected suites; separately verified final PR and main CI. |
+| DES-08 | PASS — original source, dirty patch, local archive, build/test/package and CI identities retained; independent review F14-01 closed. |
+
+**Remaining qualification:** Windows 10, additional display scales, mixed-DPI monitors and actual overflow requiring a scrollbar remain NOT_VERIFIED. Historical WF-05 save-preservation FAIL is retained, not rewritten. The PackageProbe long-path harness limitation and all other outstanding cases remain tracked. G-FOUNDATION stays OPEN. WF-L10N-01 now has the accepted resource-ownership prerequisite; language switching and genuine English UI remain PLANNED / NOT_VERIFIED pending their own implementation and qualification. WF-ICON-01 remains a separate planned increment.
+
+**Independent verification boundary:** raw local archive and receipts were reviewed in round 2, including archive digest, patches/maps and XML; binary hashes were cross-checked between receipts, not recomputed from executables absent from the archive. Closeout inspected exact commit/tree comparison, PR/main workflow/job metadata, raw CI logs and artifact metadata/digests. CI artifact ZIP contents and branch-protection policy were not independently verified. This documentation-only closeout is separate from the tested merge SHA and does not claim new runtime execution.

@@ -4,7 +4,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 
 ## Approved Designer follow-up
 
-**WF-DESIGN-01 is implemented in draft PR #14.** DES-01..08 passed on the recorded Windows 11 and Visual Studio 2022 inputs, with PR CI verified separately. Owner acceptance and merge are pending. The historical WF-05 Designer save-preservation FAIL remains recorded, and G-FOUNDATION remains OPEN. [Implementation PR](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14)
+**WF-DESIGN-01 is MERGED / OWNER_ACCEPTED / CLOSED (delivered scope).** DES-01..08 passed on the recorded Windows 11 and Visual Studio 2022 inputs at 96 DPI; F14-01 CLOSED. The historical WF-05 Designer save-preservation FAIL remains recorded, and G-FOUNDATION remains OPEN. [PR #14](https://github.com/chung6a8m/MyWHMS.WinForms/pull/14) · [Closeout](acceptance/evidence/WF-DESIGN-01.md#closeout--2026-12-11-asiabangkok)
 
 | Document | Purpose |
 | --- | --- |
@@ -15,7 +15,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 
 ## Approved client language follow-up
 
-**WF-L10N-01: design approved; implementation PLANNED; L10N-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13 alongside the separate WF-DESIGN-01 dossier. Resource ownership is the implementation prerequisite; English/Vietnamese selection is a new client feature, not existing backend translation administration.
+**WF-L10N-01: design approved; implementation PLANNED; L10N-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13 alongside the separate WF-DESIGN-01 dossier. The accepted WF-DESIGN-01 resource ownership satisfies the implementation prerequisite; English/Vietnamese selection is a new client feature, not existing backend translation administration.
 
 | Document | Purpose |
 | --- | --- |
