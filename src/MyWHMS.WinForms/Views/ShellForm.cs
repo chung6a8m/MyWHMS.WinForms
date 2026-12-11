@@ -84,9 +84,12 @@ internal sealed class ShellForm : AppForm
         ribbon.RibbonTabs.Add(home);
         Controls.Add(ribbon);
 
-        KryptonRibbonGroupTriple Group(string key)
+        KryptonRibbonGroupTriple Group(string key, bool allowCollapsed = true)
         {
-            var group = new KryptonRibbonGroup { TextLine1 = T(key), DialogBoxLauncher = false };
+            var group = new KryptonRibbonGroup
+            {
+                TextLine1 = T(key), DialogBoxLauncher = false, AllowCollapsed = allowCollapsed
+            };
             var buttons = new KryptonRibbonGroupTriple { MaximumSize = GroupItemSize.Medium, MinimumSize = GroupItemSize.Medium };
             group.Items.Add(buttons);
             home.Groups.Add(group);
@@ -129,7 +132,7 @@ internal sealed class ShellForm : AppForm
             ItemSizeMaximum = GroupItemSize.Medium, Enabled = false
         };
         binding.Items!.Add(bindingLoad);
-        var settings = Group("UiPreferences");
+        var settings = Group("UiPreferences", allowCollapsed: false);
         Button(settings, "UiLanguage", OpenUiLanguage).ShortcutKeys = Keys.Control | Keys.Shift | Keys.L;
         Button(settings, "LayoutSave", () => SaveLayout(true));
         Button(settings, "Reset", ResetLayout);
