@@ -2,13 +2,16 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using Krypton.Navigator;
 using Krypton.Ribbon;
 using Krypton.Toolkit;
 using Microsoft.Extensions.DependencyInjection;
 using MyWHMS.WinForms.Bootstrap;
+using MyWHMS.WinForms.Integration;
 using MyWHMS.WinForms.ViewModels;
+using MyWHMS.WinForms.Views.Bindings;
 using static MyWHMS.WinForms.Views.ShellText;
 
 namespace MyWHMS.WinForms.Views;
@@ -19,11 +22,14 @@ internal sealed class ShellForm : AppForm
     private readonly Dictionary<PageSession, (IServiceScope Scope, PageContent Content)> pages = new();
     private readonly IServiceScopeFactory scopes;
     private readonly ClientConfiguration configuration;
+    private readonly IClientSession session;
+    private WinFormsDispatcher? sessionDispatcher;
     private readonly ClientTheme theme;
     private readonly LayoutStore preferences;
     private readonly NavigationPane navigation;
     private readonly KryptonNavigator tabs = new() { Dock = DockStyle.Fill, Name = "workspace", AllowPageDrag = false };
     private readonly KryptonLabel status = new() { Name = "shellStatus", AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(6) };
+    private readonly KryptonLabel sessionStatus = new() { Name = "shellSessionStatus", AutoSize = true, Dock = DockStyle.Bottom, Padding = new Padding(6, 0, 6, 3) };
     private readonly KryptonRibbonGroupButton save;
     private readonly KryptonRibbonGroupButton close;
     private readonly KryptonRibbonGroupButton bindingLoad;
@@ -33,10 +39,12 @@ internal sealed class ShellForm : AppForm
     private PageSession? Active => tabs.SelectedPage?.Tag as PageSession;
     private static Rectangle[] Screens => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
 
-    public ShellForm(IServiceScopeFactory scopes, ClientConfiguration configuration, ClientTheme theme, LayoutStore preferences)
+    public ShellForm(IServiceScopeFactory scopes, ClientConfiguration configuration, ClientTheme theme, LayoutStore preferences,
+        IClientSession session)
     {
         this.scopes = scopes;
         this.configuration = configuration;
+        this.session = session;
         this.theme = theme;
         this.preferences = preferences;
         layout = preferences.Load(out bool recovered);
@@ -49,13 +57,16 @@ internal sealed class ShellForm : AppForm
         var surface = new KryptonPanel { Dock = DockStyle.Fill };
         var rows = new TableLayoutPanel
         {
-            BackColor = Color.Transparent, Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2
+            BackColor = Color.Transparent, Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3
         };
         rows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         rows.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         rows.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        rows.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         rows.Controls.Add(host, 0, 0);
         rows.Controls.Add(status, 0, 1);
+        rows.Controls.Add(sessionStatus, 0, 2);
+        UpdateSessionStatus();
         surface.Controls.Add(rows);
         Controls.Add(surface);
         var ribbon = new KryptonRibbon { Dock = DockStyle.Top, Name = "ribbon" };
@@ -106,6 +117,7 @@ internal sealed class ShellForm : AppForm
         var settings = Group("Navigation");
         Button(settings, "LayoutSave", () => SaveLayout(true));
         Button(settings, "Reset", ResetLayout);
+        Button(settings, "SessionTitle", OpenSession);
 
         tabs.Button.CloseButtonAction = CloseButtonAction.None;
         tabs.Button.CloseButtonDisplay = ButtonDisplay.ShowEnabled;
@@ -135,6 +147,32 @@ internal sealed class ShellForm : AppForm
         using var preview = new WorkbenchForm(new FoundationPreviewViewModel(), configuration);
         preview.ShowDialog(this);
     }
+
+    private void OpenSession()
+    {
+        using var dialog = new SessionDialog(new SessionViewModel(session, configuration.ServerBaseUri));
+        dialog.ShowDialog(this);
+        UpdateSessionStatus();
+    }
+
+    private void UpdateSessionStatus() => sessionStatus.Text = SessionViewModel.FormatSession(session, configuration.ServerBaseUri);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        sessionDispatcher = new WinFormsDispatcher(this, CancellationToken.None);
+        session.StateChanged += SessionChanged;
+        UpdateSessionStatus();
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        session.StateChanged -= SessionChanged;
+        sessionDispatcher = null;
+        base.OnHandleDestroyed(e);
+    }
+
+    private void SessionChanged(object? sender, EventArgs e) => sessionDispatcher?.TryPost(UpdateSessionStatus);
 
     private void ApplyTheme(bool dark)
     {

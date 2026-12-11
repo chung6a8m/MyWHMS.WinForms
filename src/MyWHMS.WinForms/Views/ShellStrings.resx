@@ -59,4 +59,33 @@
   <data name="BindingTrial" xml:space="preserve"><value>Binding mẫu</value></data>
   <data name="BindingNative" xml:space="preserve"><value>Binding WinForms</value></data>
   <data name="BindingRibbonLoad" xml:space="preserve"><value>Tải mẫu</value></data>
+  <data name="SessionTitle" xml:space="preserve"><value>Kết nối MyWHMS</value></data>
+  <data name="SessionServer" xml:space="preserve"><value>Máy chủ</value></data>
+  <data name="SessionStatusLabel" xml:space="preserve"><value>Phiên làm việc</value></data>
+  <data name="SessionUsername" xml:space="preserve"><value>Tên đăng nhập</value></data>
+  <data name="SessionPassword" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="SessionWarehouse" xml:space="preserve"><value>Kho được phép xem</value></data>
+  <data name="SessionSignIn" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="SessionSignOut" xml:space="preserve"><value>Đăng xuất trên máy này</value></data>
+  <data name="SessionRefresh" xml:space="preserve"><value>Cập nhật quyền và kho</value></data>
+  <data name="SessionNoEndpoint" xml:space="preserve"><value>Chưa cấu hình máy chủ MyWHMS.</value></data>
+  <data name="SessionActive" xml:space="preserve"><value>MyWHMS · {0}</value></data>
+  <data name="SessionSignedOut" xml:space="preserve"><value>MyWHMS · Chưa đăng nhập</value></data>
+  <data name="SessionWorking" xml:space="preserve"><value>Đang xác minh phiên…</value></data>
+  <data name="SessionConfiguration" xml:space="preserve"><value>Dùng HTTPS cho máy chủ. HTTP chỉ dùng được với máy chủ thử nghiệm loopback.</value></data>
+  <data name="SessionConnection" xml:space="preserve"><value>Không kết nối được máy chủ. Kiểm tra đường truyền rồi thử lại.</value></data>
+  <data name="SessionTimeout" xml:space="preserve"><value>Máy chủ phản hồi quá chậm. Vui lòng thử lại.</value></data>
+  <data name="SessionProtocol" xml:space="preserve"><value>Phản hồi máy chủ không tương thích với ứng dụng.</value></data>
+  <data name="SessionCredentials" xml:space="preserve"><value>Tên đăng nhập hoặc mật khẩu không hợp lệ.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Phiên đã hết hạn. Đăng nhập lại bằng cùng tài khoản.</value></data>
+  <data name="SessionInactive" xml:space="preserve"><value>Tài khoản đã ngừng hoạt động.</value></data>
+  <data name="SessionAccountChanged" xml:space="preserve"><value>Tài khoản không khớp với phiên này. Đăng nhập lại bằng tài khoản cũ hoặc đăng xuất trên máy này.</value></data>
+  <data name="SessionAntiforgery" xml:space="preserve"><value>Mã xác thực yêu cầu đã bị từ chối. Cập nhật phiên hoặc đăng nhập lại.</value></data>
+  <data name="SessionAuthorizationStale" xml:space="preserve"><value>Cần cập nhật quyền và kho cho phiên này.</value></data>
+  <data name="SessionDenied" xml:space="preserve"><value>Tài khoản hiện tại không có quyền thực hiện thao tác.</value></data>
+  <data name="SessionUnavailable" xml:space="preserve"><value>Dữ liệu yêu cầu không còn khả dụng.</value></data>
+  <data name="SessionConflict" xml:space="preserve"><value>Dữ liệu đã thay đổi trên máy chủ. Hãy tải lại trước khi tiếp tục.</value></data>
+  <data name="SessionValidation" xml:space="preserve"><value>Máy chủ từ chối dữ liệu của yêu cầu.</value></data>
+  <data name="SessionBusy" xml:space="preserve"><value>Máy chủ đang bận. Vui lòng thử lại sau.</value></data>
+  <data name="SessionObsoleteContext" xml:space="preserve"><value>Phiên đã thay đổi. Hãy thử lại trong phiên hiện tại.</value></data>
 </root>

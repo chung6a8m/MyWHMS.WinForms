@@ -39,6 +39,8 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-01 catalogue](ui/WF-01-CATALOGUE.md) | Try the sample workflows, keyboard controls, docking and preferences. |
 | [WF-01 evidence](acceptance/evidence/WF-01.md) | Candidate checks, platform observations and outstanding gates. |
 | [WF-01A evidence](acceptance/evidence/WF-01A.md) | Accepted RETAIN_NATIVE decision, A/B and retained verification identities, review fixes, PR/main CI and closeout limits. |
+| [WF-02 implementation plan](superpowers/plans/2026-12-11-wf-02-native-integration.md) | Native session, scoped reads, Workbench and verification scope. |
+| [WF-02 evidence](acceptance/evidence/WF-02.md) | Tested client/backend pairing, observed cases and open gates. |
 | [WF-00 laptop procedure](acceptance/WF-00-LAPTOP.md) | Windows 10/11 startup, Designer and representative DPI observations. |
 | [Dependency notices](references/DEPENDENCY_NOTICES.md) | Resolved package licenses and attribution. |
 | [WF-00 implementation plan](superpowers/plans/2026-12-10-wf-00-foundation.md) | First executable foundation tasks and validation interface. |
