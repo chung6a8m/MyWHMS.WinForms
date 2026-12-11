@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Krypton.Navigator;
 using Krypton.Ribbon;
@@ -36,6 +37,7 @@ internal sealed class ShellForm : AppForm
     private Bootstrap.Layout layout;
     private int draftNumber;
     private bool disposing;
+    private bool resolvingClose;
     private PageSession? Active => tabs.SelectedPage?.Tag as PageSession;
     private static Rectangle[] Screens => Screen.AllScreens.Select(s => s.WorkingArea).ToArray();
 
@@ -98,8 +100,14 @@ internal sealed class ShellForm : AppForm
         Button(browse, "Documents", () => Open("Documents"));
         Button(browse, "Master", () => Open("Master"));
         Button(browse, "Preview", Preview);
+        var purchasing = Group("MasterPurchasing");
+        Button(purchasing, "MasterBrowse", () =>
+        {
+            if (session.Context == null) OpenSession();
+            if (session.Context != null) navigation!.Show();
+        });
         var edit = Group("Work");
-        Button(edit, "New", () => Open("New"));
+        Button(edit, "New", NewActive);
         save = Button(edit, "Save", SaveActive);
         close = Button(edit, "Close", () => CloseTab(Active));
         var view = Group("View");
@@ -150,12 +158,25 @@ internal sealed class ShellForm : AppForm
 
     private void OpenSession()
     {
-        using var dialog = new SessionDialog(new SessionViewModel(session, configuration.ServerBaseUri));
+        using var dialog = new SessionDialog(new SessionViewModel(session, configuration.ServerBaseUri,
+            () => workspace.Pages.All(page => page.AsyncEditor == null || !page.IsDirty && !page.Blocked)));
         dialog.ShowDialog(this);
         UpdateSessionStatus();
     }
 
-    private void UpdateSessionStatus() => sessionStatus.Text = SessionViewModel.FormatSession(session, configuration.ServerBaseUri);
+    private void UpdateSessionStatus()
+    {
+        sessionStatus.Text = SessionViewModel.FormatSession(session, configuration.ServerBaseUri);
+        var context = session.Context;
+        navigation?.SetMasterPages(MasterDefinitions.All.Where(definition => definition.CanList(context))
+            .Select(definition => definition.Key).ToArray());
+        if (!session.HasAccount)
+        {
+            foreach (var page in workspace.Pages.Where(p => p.Owner != null && !p.IsDirty && !p.Blocked).ToArray())
+                Release(page);
+            if (navigation != null) UpdateCommands();
+        }
+    }
 
     protected override void OnHandleCreated(EventArgs e)
     {
@@ -202,7 +223,15 @@ internal sealed class ShellForm : AppForm
 
     private void Open(string key)
     {
-        if (key == "New") OpenDocument(null);
+        if (MasterDefinitions.All.FirstOrDefault(definition => definition.Key == key) is { } master)
+        {
+            var context = session.Context;
+            if (context == null || !master.CanList(context)) return;
+            var page = workspace.Open(key, 0);
+            page.Owner ??= context.Binding;
+            if (ReferenceEquals(page.Owner, context.Binding)) ShowPage(page, T("MasterPage" + key));
+        }
+        else if (key == "New") OpenDocument(null);
         else ShowPage(workspace.Open(key, 0), T(key));
     }
 
@@ -265,33 +294,58 @@ internal sealed class ShellForm : AppForm
             : null;
         bindingLoad.KryptonCommand = trial?.LoadUiCommand;
         bindingLoad.Enabled = trial != null;
-        var state = Active?.Blocked == true ? "Blocked" : Active?.CanSave == true ? "Dirty" : "Ready";
-        status.Text = T("Status", tabs.SelectedPage?.Text ?? T("Home"), T(state), T("Notice"));
+        var state = Active?.Blocked == true ? "Blocked" : Active?.IsDirty == true ? "Dirty" : "Ready";
+        var caption = tabs.SelectedPage?.Text ?? T("Home");
+        status.Text = Active?.Owner != null ? T("MasterStatus", caption, T(state))
+            : T("Status", caption, T(state), T("Notice"));
     }
 
-    private void SaveActive()
+    private async void NewActive()
     {
-        if (Active is { CanSave: true } page) page.Editor!.TrySave();
+        if (Active != null && pages.TryGetValue(Active, out var entry) && entry.Content.View is PurchasingMasterView master)
+            await master.NewRecordAsync();
+        else
+            Open("New");
     }
 
-    private bool Resolve(IEnumerable<PageSession> targets)
+    private async void SaveActive()
     {
-        var failed = CloseGuard.Resolve(targets, dirty =>
-        {
-            using var prompt = new CloseDialog(string.Join(Environment.NewLine, dirty.Select(p => pages[p].Content.Tab.Text)));
-            return prompt.Ask(this);
-        }, page => tabs.SelectedPage = pages[page].Content.Tab);
+        if (Active is { CanSave: true } page) await page.SaveAsync();
+    }
+
+    private CloseChoice PromptClose(PageSession[] dirty)
+    {
+        using var prompt = new CloseDialog(string.Join(Environment.NewLine, dirty.Select(p => pages[p].Content.Tab.Text)));
+        return prompt.Ask(this);
+    }
+
+    private void ActivatePage(PageSession page) => tabs.SelectedPage = pages[page].Content.Tab;
+
+    private bool Resolve(IEnumerable<PageSession> targets) => ShowCloseBlocker(CloseGuard.Resolve(targets, PromptClose, ActivatePage));
+
+    private async Task<bool> ResolveAsync(IEnumerable<PageSession> targets) =>
+        ShowCloseBlocker(await CloseGuard.ResolveAsync(targets, PromptClose, ActivatePage));
+
+    private bool ShowCloseBlocker(PageSession? failed)
+    {
         if (failed == null) return true;
-        tabs.SelectedPage = pages[failed].Content.Tab;
+        if (disposing || !pages.ContainsKey(failed)) return false;
+        ActivatePage(failed);
         UpdateCommands();
         return false;
     }
 
-    private void CloseTab(PageSession? page)
+    private async void CloseTab(PageSession? page)
     {
-        if (disposing || page == null || !pages.ContainsKey(page) || !Resolve(new[] { page })) return;
-        Release(page);
-        UpdateCommands();
+        if (disposing || resolvingClose || page == null || !pages.ContainsKey(page)) return;
+        resolvingClose = true;
+        try
+        {
+            if (!await ResolveAsync(new[] { page }) || disposing || !pages.ContainsKey(page)) return;
+            Release(page);
+            UpdateCommands();
+        }
+        finally { resolvingClose = false; }
     }
 
     private void Release(PageSession page)
@@ -312,7 +366,7 @@ internal sealed class ShellForm : AppForm
     {
         switch (keyData)
         {
-            case Keys.Control | Keys.N: Open("New"); return true;
+            case Keys.Control | Keys.N: NewActive(); return true;
             case Keys.Control | Keys.S: SaveActive(); return true;
             case Keys.Control | Keys.W:
             case Keys.Control | Keys.F4: CloseTab(Active); return true;
@@ -320,12 +374,26 @@ internal sealed class ShellForm : AppForm
         }
     }
 
-    protected override void OnFormClosing(FormClosingEventArgs e)
+    protected override async void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
         if (e.Cancel || disposing) return;
-        e.Cancel = !Resolve(workspace.Pages);
-        if (!e.Cancel) SaveLayout(false);
+        e.Cancel = true;
+        if (resolvingClose) return;
+        resolvingClose = true;
+        bool closeAgain = false;
+        try
+        {
+            var resolution = ResolveAsync(workspace.Pages);
+            if (resolution.IsCompleted)
+            {
+                e.Cancel = !await resolution;
+                if (!e.Cancel) SaveLayout(false);
+            }
+            else closeAgain = await resolution;
+        }
+        finally { resolvingClose = false; }
+        if (closeAgain && !disposing) Close();
     }
 
     protected override void Dispose(bool disposing)

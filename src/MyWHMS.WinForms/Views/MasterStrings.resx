@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MasterPurchasing" xml:space="preserve"><value>Dữ liệu mua hàng</value></data>
+  <data name="MasterBrowse" xml:space="preserve"><value>Mở danh mục</value></data>
+  <data name="MasterStatus" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MasterSessionRequired" xml:space="preserve"><value>Kết nối lại với tài khoản đã mở trang để tiếp tục.</value></data>
+  <data name="MasterSelectRecord" xml:space="preserve"><value>Chọn một bản ghi để xem chi tiết.</value></data>
+  <data name="MasterReadOnly" xml:space="preserve"><value>Bản ghi này chỉ xem.</value></data>
+  <data name="MasterWarehouseCreateScope" xml:space="preserve"><value>Máy chủ yêu cầu quyền tạo kho và phạm vi ghi trên tất cả kho.</value></data>
+  <data name="MasterDisconnectLocked" xml:space="preserve"><value>Hãy xử lý các bản chỉnh sửa hoặc lệnh lưu đang chờ trước khi ngắt kết nối.</value></data>
+  <data name="MasterPrevious" xml:space="preserve"><value>Trang trước</value></data>
+  <data name="MasterNext" xml:space="preserve"><value>Trang sau</value></data>
+  <data name="MasterResults" xml:space="preserve"><value>Kết quả</value></data>
+  <data name="MasterPage" xml:space="preserve"><value>{0}–{1} / {2}</value></data>
+  <data name="MasterLoading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="MasterNoRows" xml:space="preserve"><value>Không có bản ghi.</value></data>
+  <data name="MasterChoose" xml:space="preserve"><value>Chọn</value></data>
+  <data name="MasterClear" xml:space="preserve"><value>Bỏ chọn</value></data>
+  <data name="MasterLookupTitle" xml:space="preserve"><value>Chọn {0}</value></data>
+  <data name="MasterReload" xml:space="preserve"><value>Đọc lại</value></data>
+  <data name="MasterCheckOutcome" xml:space="preserve"><value>Kiểm tra kết quả</value></data>
+  <data name="MasterOutcomeField" xml:space="preserve"><value>{0} · đã gửi: {1} · hiện tại trên máy chủ: {2}</value></data>
+  <data name="MasterFieldInvalid" xml:space="preserve"><value>Kiểm tra giá trị của trường {0}. Số thập phân dùng dấu chấm.</value></data>
+  <data name="MasterSaving" xml:space="preserve"><value>Đang lưu…</value></data>
+  <data name="MasterSavedNeedsRefresh" xml:space="preserve"><value>Máy chủ đã xác nhận lưu. Chọn Đọc lại để lấy bản ghi hiện tại.</value></data>
+  <data name="MasterSavedServer" xml:space="preserve"><value>Đã lưu.</value></data>
+  <data name="MasterUnknownUpdate" xml:space="preserve"><value>Chưa xác định kết quả cập nhật. Hãy kiểm tra dữ liệu máy chủ. Trang giữ yêu cầu đã gửi và khóa lưu lại.</value></data>
+  <data name="MasterUnknownCreate" xml:space="preserve"><value>Chưa xác định kết quả tạo. Máy chủ chưa cung cấp mã bản ghi. Bạn có thể tìm trong danh sách rồi liên hệ quản trị viên để đối chiếu. Trang giữ yêu cầu đã gửi và khóa tạo lại.</value></data>
+  <data name="MasterOutcomeReview" xml:space="preserve"><value>Đây là dữ liệu hiện tại trên máy chủ. Kết quả đọc không xác định yêu cầu nào đã tạo ra dữ liệu.</value></data>
+  <data name="MasterCurrencyLocked" xml:space="preserve"><value>Không thể đổi tiền tệ khi công ty đã có lịch sử nghiệp vụ.</value></data>
+  <data name="MasterTimeZoneLocked" xml:space="preserve"><value>Không thể đổi múi giờ khi công ty đã có lịch sử nghiệp vụ.</value></data>
+  <data name="MasterBaseUnitLocked" xml:space="preserve"><value>Không thể đổi đơn vị cơ sở khi mặt hàng đã có lịch sử nghiệp vụ.</value></data>
+  <data name="MasterPhysicalLocked" xml:space="preserve"><value>Không thể đổi loại vật lý khi mặt hàng đã có lịch sử nghiệp vụ.</value></data>
+  <data name="MasterBaseUnitChange" xml:space="preserve"><value>Hãy xử lý các quy đổi hiện có trước khi đổi đơn vị cơ sở. Có thể dùng chức năng quy đổi được cấp quyền trên MyWHMS web.</value></data>
+  <data name="MasterBaseUnitConversion" xml:space="preserve"><value>Đơn vị quy đổi phải khác đơn vị cơ sở của mặt hàng.</value></data>
+  <data name="MasterCurrencyCode" xml:space="preserve"><value>Nhập mã tiền tệ gồm ba chữ cái.</value></data>
+  <data name="MasterTimeZoneInvalid" xml:space="preserve"><value>Mã múi giờ chưa được máy chủ công nhận.</value></data>
+  <data name="MasterPageWarehouse" xml:space="preserve"><value>Kho</value></data>
+  <data name="MasterPageProductGroup" xml:space="preserve"><value>Nhóm mặt hàng</value></data>
+  <data name="MasterPageUnitMeasure" xml:space="preserve"><value>Đơn vị tính</value></data>
+  <data name="MasterPageProduct" xml:space="preserve"><value>Mặt hàng</value></data>
+  <data name="MasterPageProductUnitConversion" xml:space="preserve"><value>Quy đổi đơn vị</value></data>
+  <data name="MasterPageVendorGroup" xml:space="preserve"><value>Nhóm nhà cung cấp</value></data>
+  <data name="MasterPageVendorCategory" xml:space="preserve"><value>Phân loại nhà cung cấp</value></data>
+  <data name="MasterPageVendor" xml:space="preserve"><value>Nhà cung cấp</value></data>
+  <data name="MasterPageVendorContact" xml:space="preserve"><value>Liên hệ nhà cung cấp</value></data>
+  <data name="MasterPageTax" xml:space="preserve"><value>Thuế</value></data>
+  <data name="MasterPageCompanySettings" xml:space="preserve"><value>Cấu hình công ty</value></data>
+  <data name="MasterPageNumberSequence" xml:space="preserve"><value>Dãy số chứng từ</value></data>
+  <data name="MasterFieldName" xml:space="preserve"><value>Tên</value></data>
+  <data name="MasterFieldNumber" xml:space="preserve"><value>Mã do máy chủ cấp</value></data>
+  <data name="MasterFieldDescription" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="MasterFieldPhysical" xml:space="preserve"><value>Hàng vật lý</value></data>
+  <data name="MasterFieldUnitPriceText" xml:space="preserve"><value>Đơn giá</value></data>
+  <data name="MasterFieldBaseUnitMeasureId" xml:space="preserve"><value>Đơn vị cơ sở</value></data>
+  <data name="MasterFieldProductGroupId" xml:space="preserve"><value>Nhóm mặt hàng</value></data>
+  <data name="MasterFieldProductId" xml:space="preserve"><value>Mặt hàng</value></data>
+  <data name="MasterFieldUnitMeasureId" xml:space="preserve"><value>Đơn vị quy đổi</value></data>
+  <data name="MasterFieldFactorText" xml:space="preserve"><value>Hệ số</value></data>
+  <data name="MasterFieldStreet" xml:space="preserve"><value>Địa chỉ</value></data>
+  <data name="MasterFieldCity" xml:space="preserve"><value>Thành phố</value></data>
+  <data name="MasterFieldState" xml:space="preserve"><value>Tỉnh hoặc bang</value></data>
+  <data name="MasterFieldZipCode" xml:space="preserve"><value>Mã bưu chính</value></data>
+  <data name="MasterFieldCountry" xml:space="preserve"><value>Quốc gia</value></data>
+  <data name="MasterFieldPhoneNumber" xml:space="preserve"><value>Điện thoại</value></data>
+  <data name="MasterFieldFaxNumber" xml:space="preserve"><value>Fax</value></data>
+  <data name="MasterFieldEmailAddress" xml:space="preserve"><value>Email</value></data>
+  <data name="MasterFieldWebsite" xml:space="preserve"><value>Trang web</value></data>
+  <data name="MasterFieldWhatsApp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="MasterFieldLinkedIn" xml:space="preserve"><value>LinkedIn</value></data>
+  <data name="MasterFieldFacebook" xml:space="preserve"><value>Facebook</value></data>
+  <data name="MasterFieldInstagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="MasterFieldTwitterX" xml:space="preserve"><value>X</value></data>
+  <data name="MasterFieldTikTok" xml:space="preserve"><value>TikTok</value></data>
+  <data name="MasterFieldVendorGroupId" xml:space="preserve"><value>Nhóm nhà cung cấp</value></data>
+  <data name="MasterFieldVendorCategoryId" xml:space="preserve"><value>Phân loại nhà cung cấp</value></data>
+  <data name="MasterFieldVendorId" xml:space="preserve"><value>Nhà cung cấp</value></data>
+  <data name="MasterFieldJobTitle" xml:space="preserve"><value>Chức vụ</value></data>
+  <data name="MasterFieldPercentageText" xml:space="preserve"><value>Tỷ lệ thuế (%)</value></data>
+  <data name="MasterFieldBaseCurrency" xml:space="preserve"><value>Tiền tệ cơ sở</value></data>
+  <data name="MasterFieldDisplayDecimals" xml:space="preserve"><value>Số chữ số thập phân hiển thị</value></data>
+  <data name="MasterFieldBusinessTimeZone" xml:space="preserve"><value>Múi giờ nghiệp vụ</value></data>
+  <data name="MasterFieldSequenceKey" xml:space="preserve"><value>Mã dãy</value></data>
+  <data name="MasterFieldPrefix" xml:space="preserve"><value>Tiền tố</value></data>
+  <data name="MasterFieldLastValue" xml:space="preserve"><value>Giá trị gần nhất</value></data>
+</root>

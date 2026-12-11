@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
+using MyWHMS.WinForms.Integration;
 
 namespace MyWHMS.WinForms.ViewModels;
 
@@ -9,6 +11,14 @@ internal interface IEditor
 {
     bool IsDirty { get; }
     bool TrySave();
+}
+
+internal interface IAsyncEditor
+{
+    bool IsDirty { get; }
+    bool BlocksClose { get; }
+    bool CanSave { get; }
+    Task<bool> TrySaveAsync();
 }
 
 internal enum Operation { None, InFlight, OutcomeUnknown, Reconciling, Resolved }
@@ -30,10 +40,15 @@ internal sealed class PageSession : IDisposable
     internal Guid Key { get; } = Guid.NewGuid();
     internal CancellationToken Lifetime { get; }
     internal IEditor? Editor { get; set; }
+    internal IAsyncEditor? AsyncEditor { get; set; }
+    internal SessionBinding? Owner { get; set; }
     internal Operation Operation { get; set; }
     internal bool Suspended { get; set; }
-    internal bool Blocked => Suspended || Operation is Operation.InFlight or Operation.OutcomeUnknown or Operation.Reconciling;
-    internal bool CanSave => !Blocked && Editor?.IsDirty == true;
+    internal bool Blocked => Suspended || AsyncEditor?.BlocksClose == true ||
+        Operation is Operation.InFlight or Operation.OutcomeUnknown or Operation.Reconciling;
+    internal bool IsDirty => (AsyncEditor?.IsDirty ?? Editor?.IsDirty) == true;
+    internal bool CanSave => !Blocked && (AsyncEditor?.CanSave ?? Editor?.IsDirty) == true;
+    internal Task<bool> SaveAsync() => AsyncEditor?.TrySaveAsync() ?? Task.FromResult(Editor?.TrySave() == true);
 
     public void Dispose()
     {
@@ -41,6 +56,7 @@ internal sealed class PageSession : IDisposable
         lifetime.Cancel();
         lifetime.Dispose();
         Editor = null;
+        AsyncEditor = null;
     }
 }
 
@@ -102,5 +118,25 @@ internal static class CloseGuard
                 return page;
         }
         return snapshot.FirstOrDefault(p => p.Blocked || p.Editor?.IsDirty == true);
+    }
+
+    internal static async Task<PageSession?> ResolveAsync(IEnumerable<PageSession> pages, Func<PageSession[], CloseChoice> ask,
+        Action<PageSession> activate)
+    {
+        var snapshot = pages.ToArray();
+        if (snapshot.All(page => page.AsyncEditor == null)) return Resolve(snapshot, ask, activate);
+        if (snapshot.FirstOrDefault(page => page.Blocked) is { } blocked) return blocked;
+        var dirty = snapshot.Where(page => page.IsDirty).ToArray();
+        if (dirty.Length == 0) return null;
+        var choice = ask(dirty);
+        if (choice == CloseChoice.Cancel) return dirty[0];
+        if (snapshot.FirstOrDefault(page => page.Blocked) is { } changed) return changed;
+        if (choice == CloseChoice.Discard) return null;
+        foreach (var page in dirty)
+        {
+            activate(page);
+            if (!page.CanSave || !await page.SaveAsync() || page.Blocked || page.IsDirty) return page;
+        }
+        return snapshot.FirstOrDefault(page => page.Blocked || page.IsDirty);
     }
 }

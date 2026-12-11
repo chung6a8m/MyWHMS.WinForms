@@ -198,7 +198,18 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         return reply;
     }
 
-    internal async Task<T> ReadAsync<T>(SessionContext expected, Func<NativeTransport, string, Task<T>> read)
+    internal Task<T> ReadAsync<T>(SessionContext expected, Func<NativeTransport, string, Task<T>> read,
+        bool warehouseReadScopeMayHideRecord = false) =>
+        ExecuteAsync(expected, read, warehouseReadScopeMayHideRecord, writeOwner: null);
+
+    // A validated write receipt belongs to the dispatched command and its original binding.
+    // The caller must authorize any follow-up read against the current context.
+    internal Task<T> WriteAsync<T>(SessionContext expected, Func<NativeTransport, string, Task<T>> write,
+        bool warehouseReadScopeMayHideRecord = false) =>
+        ExecuteAsync(expected, write, warehouseReadScopeMayHideRecord, writeOwner: expected.Binding);
+
+    private async Task<T> ExecuteAsync<T>(SessionContext expected, Func<NativeTransport, string, Task<T>> request,
+        bool warehouseReadScopeMayHideRecord, SessionBinding? writeOwner)
     {
         NativeTransport client;
         long startingRevision;
@@ -212,13 +223,18 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
 
         try
         {
-            var result = await read(client, expected.Binding.Account).ConfigureAwait(false);
-            lock (sync) EnsureCurrent(client, startingRevision);
+            var result = await request(client, expected.Binding.Account).ConfigureAwait(false);
+            lock (sync)
+            {
+                if (writeOwner == null) EnsureCurrent(client, startingRevision);
+                else EnsureBinding(writeOwner);
+            }
             return result;
         }
         catch (BackendException error)
         {
-            SuspendIfCurrent(client, startingRevision, error);
+            SuspendIfCurrent(client, startingRevision, error,
+                warehouseReadScopeMayHideRecord: warehouseReadScopeMayHideRecord, writeOwner: writeOwner);
             throw;
         }
         catch (ObjectDisposedException)
@@ -227,16 +243,25 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
         }
     }
 
-    private void SuspendIfCurrent(NativeTransport client, long startingRevision, BackendException error, bool fullRefresh = false)
+    private void SuspendIfCurrent(NativeTransport client, long startingRevision, BackendException error,
+        bool fullRefresh = false, bool warehouseReadScopeMayHideRecord = false, SessionBinding? writeOwner = null)
     {
         lock (sync)
         {
-            EnsureCurrent(client, startingRevision);
+            if (writeOwner == null) EnsureCurrent(client, startingRevision);
+            else
+            {
+                EnsureBinding(writeOwner);
+                // A reply to an older write cannot retire a newer authorization snapshot.
+                if (transport != client || revision != startingRevision) return;
+            }
             var reason = error.Failure switch
             {
                 BackendFailure.Expired or BackendFailure.Inactive or BackendFailure.AccountChanged or
                     BackendFailure.Antiforgery => error.Failure,
                 BackendFailure.Denied when error.Code is "AccessDenied" or "WarehouseScopeDenied" => BackendFailure.AuthorizationStale,
+                BackendFailure.Unavailable when warehouseReadScopeMayHideRecord && error.Code == "EntityNotFound" =>
+                    BackendFailure.AuthorizationStale,
                 BackendFailure.Protocol when fullRefresh => BackendFailure.AuthorizationStale,
                 _ => (BackendFailure?)null
             };
@@ -252,6 +277,11 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
     {
         if (transport != client || revision != startingRevision)
             throw new BackendException(BackendFailure.ObsoleteContext);
+    }
+
+    private void EnsureBinding(SessionBinding expected)
+    {
+        if (!ReferenceEquals(binding, expected)) throw new BackendException(BackendFailure.ObsoleteContext);
     }
 
     public void Disconnect()

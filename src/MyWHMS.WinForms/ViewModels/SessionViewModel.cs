@@ -16,20 +16,23 @@ internal sealed class SessionViewModel : ObservableObject
     private bool busy;
     private string error = "";
 
-    internal SessionViewModel(IClientSession session, Uri? endpoint)
+    internal SessionViewModel(IClientSession session, Uri? endpoint, Func<bool>? allowDisconnect = null)
     {
         this.session = session;
         this.endpoint = endpoint;
         SignIn = new AsyncRelayCommand<SessionCredentials>(AuthenticateAsync, CanSignIn);
         Refresh = new AsyncRelayCommand(token => RunAsync(() => session.RefreshAsync(true, token), token),
             () => !Busy && session.CanRefresh);
+        this.allowDisconnect = allowDisconnect ?? (() => true);
         Disconnect = new RelayCommand(() =>
         {
             session.Disconnect();
             ErrorText = "";
             UpdateSession();
-        }, () => !Busy && session.HasAccount);
+        }, () => !Busy && session.HasAccount && this.allowDisconnect());
     }
+
+    private readonly Func<bool> allowDisconnect;
 
     internal IAsyncRelayCommand<SessionCredentials> SignIn { get; }
     internal IAsyncRelayCommand Refresh { get; }
@@ -42,7 +45,8 @@ internal sealed class SessionViewModel : ObservableObject
     internal bool Busy { get => busy; private set => SetProperty(ref busy, value); }
     internal bool CanEnterCredentials => endpoint != null && session.Context == null && !Busy;
     internal string EndpointText => endpoint?.AbsoluteUri ?? T("SessionNoEndpoint");
-    public string ContextText => Busy ? T("SessionWorking") : FormatSession(session, endpoint);
+    public string ContextText => Busy ? T("SessionWorking") : FormatSession(session, endpoint) +
+        (allowDisconnect() ? "" : Environment.NewLine + T("MasterDisconnectLocked"));
     public string ErrorText { get => error; private set => SetProperty(ref error, value); }
     internal IReadOnlyList<SessionWarehouse> Warehouses => session.Context?.Warehouses ?? Array.Empty<SessionWarehouse>();
 

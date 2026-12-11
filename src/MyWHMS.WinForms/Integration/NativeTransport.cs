@@ -53,10 +53,10 @@ internal sealed class NativeTransport : IDisposable
     }
 
     internal async Task<T> JsonAsync<T>(string path, string? account, object? body, Func<T, bool> valid,
-        CancellationToken token, Func<T, bool>? requiresCsrfCookie = null)
+        CancellationToken token, Func<T, bool>? requiresCsrfCookie = null, Action? onDispatch = null)
         where T : class
     {
-        using var response = await SendAsync(path, account, body, "application/json", token).ConfigureAwait(false);
+        using var response = await SendAsync(path, account, body, "application/json", token, onDispatch).ConfigureAwait(false);
         if (MediaType(response) != "application/json")
             throw Failure(response);
         using var json = await ReadJsonAsync(response).ConfigureAwait(false);
@@ -137,7 +137,7 @@ internal sealed class NativeTransport : IDisposable
     }
 
     private async Task<HttpResponseMessage> SendAsync(string path, string? account, object? body, string? accept,
-        CancellationToken token)
+        CancellationToken token, Action? onDispatch = null)
     {
         using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, path);
         request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true, NoStore = true };
@@ -150,6 +150,8 @@ internal sealed class NativeTransport : IDisposable
         }
         try
         {
+            token.ThrowIfCancellationRequested();
+            onDispatch?.Invoke();
             return await client.SendAsync(request, token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
@@ -210,7 +212,7 @@ internal sealed class NativeTransport : IDisposable
             (HttpStatusCode.BadRequest or HttpStatusCode.Forbidden, "AccessDenied" or "WarehouseScopeDenied", null) =>
                 BackendFailure.Denied,
             (HttpStatusCode.Forbidden, null, null) => BackendFailure.Denied,
-            (HttpStatusCode.NotFound, null, null) or (HttpStatusCode.BadRequest, "DocumentUnavailable", null) =>
+            (HttpStatusCode.NotFound, null, null) or (HttpStatusCode.BadRequest, "DocumentUnavailable" or "EntityNotFound", null) =>
                 BackendFailure.Unavailable,
             (HttpStatusCode.BadRequest, "PurchaseOrderRevisionConflict" or "InventoryDocumentRevisionConflict", null) =>
                 BackendFailure.Conflict,
