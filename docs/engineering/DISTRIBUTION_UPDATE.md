@@ -1,6 +1,6 @@
 ﻿# Per-user distribution and update contract
 
-Status: **IMPLEMENTED / REVIEW PENDING**. Implements OWN-WF-07 and OWN-WF-08 while preserving OWN-WF-03. See the [operator guide](WF-06-OPERATOR.md), [WF-06 evidence](../acceptance/evidence/WF-06.md), [Owner decisions](../decisions/OWNER_DECISIONS.md), [recovery contract](RECOVERY_CONTRACT.md) and [WF-UPD acceptance cases](../acceptance/ACCEPTANCE.md).
+Status: **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**. G-DISTRIBUTION remains OPEN; see the [closeout](../acceptance/evidence/WF-06.md#closeout--2026-12-11-asiabangkok) for the qualified local-file Windows 11 subset and remaining Windows 10/hosted HTTPS/platform/recovery checks. Implements OWN-WF-07 and OWN-WF-08 while preserving OWN-WF-03. See the [operator guide](WF-06-OPERATOR.md), [WF-06 evidence](../acceptance/evidence/WF-06.md), [Owner decisions](../decisions/OWNER_DECISIONS.md), [recovery contract](RECOVERY_CONTRACT.md) and [WF-UPD acceptance cases](../acceptance/ACCEPTANCE.md).
 
 ## Deployment shape
 
@@ -8,7 +8,7 @@ Release the `net48` client for qualified Windows 10/11 x64 targets. The default 
 
 Settings, layout and logs live under a separate per-user application-data root, such as `%LOCALAPPDATA%\MyWHMS.WinForms`, and are not overwritten with the binary package. Profiles separate server/account context as described by the architecture. Persistent preferences must not contain an editor ViewModel, unsaved line values, authentication cookies, passwords or a mutation queue. Runtime credentials and unsaved business state remain in memory for this baseline.
 
-WF-00 provides an early packaged launch check. WF-06 qualifies the complete distribution/update lifecycle. Releasing an archive does not prove the Framework prerequisite, Designer compatibility, update channel or recovery procedure has been tested; each claim needs its own evidence.
+WF-00 provides an early packaged launch check. WF-06 qualifies the recorded local-file distribution/update lifecycle; hosted release and remaining platform/recovery qualification are separate. Releasing an archive does not prove the Framework prerequisite, Designer compatibility, update channel or recovery procedure has been tested; each claim needs its own evidence.
 
 ## Onova boundary
 
