@@ -68,8 +68,20 @@ internal sealed class PurchasingReads(NativeSession session) : IPurchasingReads
     public Task<BackendFile> DownloadAttachmentAsync(SessionContext context, Guid id, CancellationToken token)
     {
         if (id == Guid.Empty) throw new ArgumentException("Attachment identity is required.", nameof(id));
-        return session.ReadAsync(context, (client, account) => client.FileAsync(
-            "Services/Attachments/WarehouseAttachment/Download?id=" + id.ToString("D"), account, null, false, token));
+        return session.ReadAsync(context, async (client, account) =>
+        {
+            try
+            {
+                return await client.FileAsync("Services/Attachments/WarehouseAttachment/Download?id=" + id.ToString("D"),
+                    account, null, false, token).ConfigureAwait(false);
+            }
+            catch (BackendException error) when (error.Failure == BackendFailure.Unavailable &&
+                error.Status == System.Net.HttpStatusCode.NotFound && error.Code == null)
+            {
+                // Download masks both an unavailable file and owner scope denial as a bare 404.
+                throw new BackendException(BackendFailure.Unavailable, error.Status, "AttachmentUnavailable");
+            }
+        }, warehouseReadScopeMayHideRecord: true);
     }
 
     public Task<BackendFile> ExportPurchaseOrderAsync(SessionContext context, string id, string revision, CancellationToken token)

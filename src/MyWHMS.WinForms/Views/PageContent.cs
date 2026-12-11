@@ -10,7 +10,7 @@ namespace MyWHMS.WinForms.Views;
 // One scoped owner per page, including its control tree and subscriptions.
 internal sealed class PageContent(DocumentCatalog documents, MasterCatalog masters, IClientSession clientSession,
     IPurchasingMasterApi masterApi, IPurchasingDocuments purchasingDocuments, IPurchasingReads purchasingReads,
-    IWarehouseDocuments warehouseDocuments, DocumentExports documentExports, AttachmentsApi attachmentsApi,
+    IWarehouseDocuments warehouseDocuments, DocumentExports documentExports, IAttachmentsApi attachmentsApi,
     PersonalApi personalApi, AccessAssignments accessAssignments, LocalizationAdmin localization) : IDisposable
 {
     internal KryptonPage Tab { get; } = new();

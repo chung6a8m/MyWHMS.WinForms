@@ -19,11 +19,17 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
     private readonly SessionBinding binding;
     private readonly IClientSession session;
     private readonly LocalizationAdmin api;
-    private readonly KryptonComboBox languages = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 185 };
+    private readonly KryptonComboBox languages = new()
+    {
+        Name = "localizationLanguages", DropDownStyle = ComboBoxStyle.DropDownList, Width = 185
+    };
     private readonly KryptonTextBox search = new() { Dock = DockStyle.Top, AccessibleName = T("Search"), MaxLength = 150 };
     private readonly KryptonTextBox code = new() { Dock = DockStyle.Top, MaxLength = 10, AccessibleName = T("AdminLanguageCode") };
-    private readonly KryptonTextBox name = new() { Dock = DockStyle.Top };
-    private readonly KryptonListView rows = new() { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false };
+    private readonly KryptonTextBox name = new() { Name = "localizationText", Dock = DockStyle.Top };
+    private readonly KryptonListView rows = new()
+    {
+        Name = "localizationRows", Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false
+    };
     private readonly KryptonWrapLabel original = new() { Dock = DockStyle.Top };
     private readonly KryptonButton load = Button("Refresh");
     private readonly KryptonButton open = Button("PurchaseOpen");
@@ -31,10 +37,11 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
     private readonly KryptonButton save = Button("Save");
     private readonly KryptonButton delete = Button("MasterDelete");
     private readonly KryptonButton inspect = Button("OutputInspect");
-    private readonly KryptonWrapLabel status = new() { Dock = DockStyle.Fill };
+    private readonly KryptonWrapLabel status = new() { Name = "localizationStatus", Dock = DockStyle.Fill };
     private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1 };
     private WinFormsDispatcher? dispatcher;
     private SessionContext? observed;
+    private SessionContext? loadedFor;
     private LanguageEntry[] knownLanguages = [];
     private TranslationEntry[] entries = [];
     private LanguageEntry? selectedLanguage;
@@ -44,6 +51,8 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
     private bool adding;
     private bool busy;
     private bool loading;
+    private bool projectingLanguages;
+    private bool reconciledNeedsRefresh;
 
     internal LocalizationView(PageSession page, bool translations, SessionBinding binding, IClientSession session, LocalizationAdmin api)
     {
@@ -91,10 +100,16 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
         name.TextChanged += (_, _) => { if (!loading) Project(); };
         code.TextChanged += (_, _) => { if (!loading) Project(); };
         rows.SelectedIndexChanged += (_, _) => Project();
+        languages.SelectedIndexChanged += async (_, _) => await SwitchLanguageAsync();
         load.Click += async (_, _) => await LoadAsync();
         open.Click += async (_, _) => await OpenAsync();
         rows.ItemActivate += async (_, _) => await OpenAsync();
-        create.Click += async (_, _) => { if (await ResolveAsync() && Current(Context)) Select(null, null, isNew: true); };
+        create.Click += async (_, _) =>
+        {
+            var context = Context;
+            if (HasCurrentRows && await ResolveAsync() && Current(context) && HasCurrentRows)
+                Select(null, null, isNew: true);
+        };
         save.Click += async (_, _) => await TrySaveAsync();
         delete.Click += async (_, _) => await DeleteAsync();
         inspect.Click += async (_, _) => await InspectAsync();
@@ -108,7 +123,8 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
     public bool CanSave => IsDirty && Editable;
     private bool HasEditor => adding || selectedText != null || selectedLanguage != null;
     private string Resource => translations ? "Translation" : "Language";
-    private bool Editable => Current(Context) && !busy && !BlocksClose && HasEditor &&
+    private bool HasCurrentRows => Current(loadedFor);
+    private bool Editable => HasCurrentRows && !busy && !BlocksClose && HasEditor &&
         LocalizationAdmin.Allows(Context, Resource, adding ? "Create" : "Update");
     private SessionContext? Context => session.Context is { } current && ReferenceEquals(current.Binding, binding) &&
         LocalizationAdmin.Allows(current, Resource, "List") && LocalizationAdmin.Allows(current, "Language", "List") ? current : null;
@@ -129,36 +145,79 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
         };
     }
 
-    private async Task LoadAsync()
+    private async Task SwitchLanguageAsync()
     {
-        string? selectedCode = (languages.SelectedItem as LanguageEntry)?.LanguageId;
-        if (!await ResolveAsync()) return;
-        await RunAsync(async context =>
+        if (projectingLanguages) return;
+        var choice = languages.SelectedItem as LanguageEntry;
+        if (choice?.LanguageId == target) return;
+        // The combo continues to show the applied target until the requested snapshot is ready.
+        ProjectLanguages();
+        if (choice != null) await LoadAsync(choice.LanguageId);
+    }
+
+    private async Task LoadAsync(string? requestedCode = null)
+    {
+        var context = Context;
+        if (!Current(context) || busy || BlocksClose) return;
+        bool recoverDraft = requestedCode == null && !HasCurrentRows && IsDirty;
+        if ((!recoverDraft && !await ResolveAsync()) || !Current(context)) return;
+        await RunAsync(current => ReadSnapshotAsync(current, requestedCode, recoverDraft));
+    }
+
+    private async Task ReadSnapshotAsync(SessionContext context, string? requestedCode, bool preserveEditor)
+    {
+        var available = await api.LanguagesAsync(context, page.Lifetime);
+        if (!Current(context)) return;
+        string? appliedTarget = null;
+        TranslationEntry[] localized = [];
+        if (translations)
         {
-            var available = await api.LanguagesAsync(context, page.Lifetime);
+            available = available.Where(row => LocalizationAdmin.CanTranslate(row.LanguageId)).ToArray();
+            string? desired = requestedCode ?? target;
+            appliedTarget = available.FirstOrDefault(row => row.LanguageId == desired)?.LanguageId;
+            if (appliedTarget == null && (requestedCode != null || preserveEditor && target != null))
+                throw new BackendException(BackendFailure.Unavailable);
+            appliedTarget ??= available.FirstOrDefault()?.LanguageId;
+            if (appliedTarget != null) localized = await api.LoadAsync(context, appliedTarget, page.Lifetime);
             if (!Current(context)) return;
-            knownLanguages = available;
-            if (translations)
+        }
+
+        // Commit the target, rows and editor against the same successful, current read.
+        knownLanguages = available;
+        entries = localized;
+        target = appliedTarget;
+        loadedFor = context;
+        ProjectLanguages(replaceItems: true);
+        if (!preserveEditor) Select(null, null);
+        Render();
+        if (reconciledNeedsRefresh)
+        {
+            reconciledNeedsRefresh = false;
+            status.Text = T("PersonalCurrentMatch");
+        }
+    }
+
+    private void ProjectLanguages(bool replaceItems = false)
+    {
+        if (!translations) return;
+        projectingLanguages = true;
+        try
+        {
+            if (replaceItems)
             {
                 languages.Items.Clear();
-                languages.Items.AddRange(available.Where(row => LocalizationAdmin.CanTranslate(row.LanguageId)).ToArray());
-                languages.SelectedItem = languages.Items.Cast<LanguageEntry>().FirstOrDefault(row => row.LanguageId == selectedCode);
-                if (languages.SelectedIndex < 0 && languages.Items.Count > 0) languages.SelectedIndex = 0;
-                var selected = (LanguageEntry?)languages.SelectedItem;
-                var received = selected == null ? [] : await api.LoadAsync(context, selected.LanguageId, page.Lifetime);
-                if (!Current(context)) return;
-                entries = received;
-                target = selected?.LanguageId;
+                if (HasCurrentRows) languages.Items.AddRange(knownLanguages);
             }
-            Select(null, null);
-            Render();
-        });
+            languages.SelectedItem = languages.Items.Cast<LanguageEntry>().FirstOrDefault(row => row.LanguageId == target);
+        }
+        finally { projectingLanguages = false; }
     }
 
     private async Task OpenAsync()
     {
-        object? selected = Selected;
-        if (!await ResolveAsync() || !Current(Context)) return;
+        var context = Context;
+        if (!HasCurrentRows || Selected is not { } selected || !await ResolveAsync() ||
+            !Current(context) || !HasCurrentRows) return;
         if (selected is LanguageEntry language) Select(language, null);
         if (selected is TranslationEntry entry) Select(null, entry);
     }
@@ -265,16 +324,22 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
             if (Current(context)) status.Text = T("PersonalUnknown");
             return;
         }
-        Finish();
-        var available = await api.LanguagesAsync(context, page.Lifetime);
-        var localized = target == null ? [] : await api.LoadAsync(context, target, page.Lifetime);
-        if (!Current(context)) return;
-        knownLanguages = available;
-        entries = localized;
+        // A current-state match settles this submission even if the following presentation read fails.
+        reconciledNeedsRefresh = true;
+        InvalidateSnapshot();
         Select(null, null);
-        Render();
+        Finish();
+        Project();
         status.Text = T("PersonalCurrentMatch");
+        await ReadSnapshotAsync(context, requestedCode: null, preserveEditor: false);
     }, allowPending: true);
+
+    private void InvalidateSnapshot()
+    {
+        loadedFor = null;
+        rows.Items.Clear();
+        ProjectLanguages(replaceItems: true);
+    }
 
     private void Finish()
     {
@@ -285,7 +350,7 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
     private void Render()
     {
         rows.Items.Clear();
-        if (!Current(Context)) return;
+        if (!HasCurrentRows) return;
         string term = search.Text.Trim();
         bool Match(string? value) => value != null && value.IndexOf(term, StringComparison.CurrentCultureIgnoreCase) >= 0;
         if (translations)
@@ -309,31 +374,41 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
             await action(context);
             if (Current(context) && status.Text == T("MasterLoading")) status.Text = "";
         }
-        catch (BackendException error) { if (Current(context)) status.Text = T("Session" + error.Failure); }
+        catch (BackendException error)
+        {
+            if (Current(context)) status.Text = reconciledNeedsRefresh
+                ? T("PersonalCurrentMatch") + " " + T("Session" + error.Failure)
+                : T("Session" + error.Failure);
+        }
         catch (OperationCanceledException) when (page.Lifetime.IsCancellationRequested) { }
         finally
         {
             busy = false;
             if (!IsDisposed) Project();
         }
+        if (Current(Context) && !ReferenceEquals(context, Context) && !BlocksClose) await LoadAsync();
     }
 
     private void Project()
     {
         bool ready = Current(Context);
         bool idle = ready && !busy && !BlocksClose;
-        rows.Visible = ready;
-        fields.Visible = ready && HasEditor;
-        load.Enabled = open.Enabled = idle;
-        open.Enabled = idle && Selected != null;
-        languages.Enabled = idle;
-        create.Enabled = idle && LocalizationAdmin.Allows(Context, "Language", "Create");
+        bool usable = HasCurrentRows;
+        rows.Visible = usable;
+        fields.Visible = usable && HasEditor;
+        load.Enabled = idle;
+        open.Enabled = idle && usable && Selected != null;
+        languages.Enabled = idle && usable;
+        create.Enabled = idle && usable && LocalizationAdmin.Allows(Context, "Language", "Create");
         code.ReadOnly = !Editable || !adding;
         name.ReadOnly = !Editable;
-        delete.Enabled = idle && selectedLanguage != null && !IsDirty && LocalizationAdmin.Allows(Context, "Language", "Delete");
+        delete.Enabled = idle && usable && selectedLanguage != null && !IsDirty &&
+            LocalizationAdmin.Allows(Context, "Language", "Delete");
         save.Enabled = CanSave;
         inspect.Enabled = ready && !busy && BlocksClose;
-        if (!ready) status.Text = T(BlocksClose ? "PersonalUnknown" : "MasterSessionRequired");
+        if (!ready) status.Text = reconciledNeedsRefresh
+            ? T("PersonalCurrentMatch") + " " + T("MasterSessionRequired")
+            : T(BlocksClose ? "PersonalUnknown" : "MasterSessionRequired");
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -349,10 +424,10 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
     {
         if (ReferenceEquals(Context, observed)) return;
         observed = Context;
-        rows.Items.Clear();
+        InvalidateSnapshot();
         Project();
         if (BlocksClose) status.Text = T("PersonalUnknown");
-        else if (Current(Context) && !IsDirty) await LoadAsync();
+        else if (Current(Context)) await LoadAsync();
     });
 
     protected override void OnHandleDestroyed(EventArgs e)
@@ -360,6 +435,7 @@ internal sealed class LocalizationView : AppUserControl, IAsyncEditor
         session.StateChanged -= SessionChanged;
         dispatcher = null;
         observed = null;
+        loadedFor = null;
         base.OnHandleDestroyed(e);
     }
 }

@@ -81,10 +81,11 @@ public sealed partial class FirstFlowTests
         Assert.Equal(uploaded.Id, entry.Id);
         Assert.Equal("image-00001.png", entry.Name);
         Assert.Equal(png, (await attachments.DownloadAsync(exporter, fileList, entry, fixture.Token)).Content);
-        Assert.Equal(BackendFailure.Unavailable, (await Assert.ThrowsAsync<BackendException>(() =>
-            attachments.ListAsync(exporter, key.Kind, outside.Id, fixture.Token))).Failure);
         await attachments.RemoveAsync(exporter, fileList, entry, fixture.Token);
         Assert.Empty((await attachments.ListAsync(exporter, key.Kind, key.Id, fixture.Token)).Files!);
+        Assert.Equal(BackendFailure.Unavailable, (await Assert.ThrowsAsync<BackendException>(() =>
+            attachments.ListAsync(exporter, key.Kind, outside.Id, fixture.Token))).Failure);
+        Assert.Null(session.Context);
 
         int tax = await fixture.Create(MasterDefinitions.Tax, fixture.Marker + " Thuế", ("PercentageText", "0.125001"));
         Assert.Contains("0.125001", WorkbookText(await fixture.ExportMaster(MasterDefinitions.Tax, fixture.Marker)));

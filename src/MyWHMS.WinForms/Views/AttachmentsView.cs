@@ -21,7 +21,7 @@ internal sealed class AttachmentsView : AppUserControl, IAsyncEditor
     private readonly PageSession page;
     private readonly SessionBinding owner;
     private readonly IClientSession session;
-    private readonly AttachmentsApi api;
+    private readonly IAttachmentsApi api;
     private readonly KryptonComboBox kinds = new()
     {
         Width = 180, DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = T("OutputOwnerKind")
@@ -56,7 +56,7 @@ internal sealed class AttachmentsView : AppUserControl, IAsyncEditor
     private bool more;
     private bool busy;
 
-    internal AttachmentsView(PageSession page, SessionBinding owner, IClientSession session, AttachmentsApi api)
+    internal AttachmentsView(PageSession page, SessionBinding owner, IClientSession session, IAttachmentsApi api)
     {
         this.page = page;
         this.owner = owner;
@@ -271,6 +271,7 @@ internal sealed class AttachmentsView : AppUserControl, IAsyncEditor
         var context = Context;
         bool ready = context != null && ReferenceEquals(context, observed);
         bool idle = ready && !busy;
+        owners.Visible = files.Visible = ready;
         kinds.Enabled = search.Enabled = find.Enabled = idle && pending == null;
         owners.Enabled = kinds.Enabled;
         files.Enabled = idle;
@@ -282,7 +283,8 @@ internal sealed class AttachmentsView : AppUserControl, IAsyncEditor
         upload.Enabled = kinds.Enabled && fileList != null && AttachmentsApi.Allows(context, "Upload");
         remove.Enabled = kinds.Enabled && SelectedFile != null && AttachmentsApi.Allows(context, "Remove");
         inspect.Enabled = idle && pending != null;
-        if (!ready) status.Text = T(pending == null ? "MasterSessionRequired" : "OutputAttachmentUnknown");
+        if (!ready) status.Text = pending == null ? T("MasterSessionRequired") :
+            T("MasterSessionRequired") + " " + T("OutputAttachmentUnknown");
     }
 
     protected override void OnHandleCreated(EventArgs e)

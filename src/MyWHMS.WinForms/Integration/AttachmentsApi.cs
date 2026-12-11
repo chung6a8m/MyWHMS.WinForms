@@ -15,7 +15,18 @@ internal enum AttachmentOwnerKind
     PurchaseOrder, PurchaseReceipt, SalesOrder, SalesDelivery, WarehouseTransfer, StockCount, StockAdjustment, CommercialReturn
 }
 
-internal sealed class AttachmentsApi(NativeSession session, IPurchasingReads reads)
+internal interface IAttachmentsApi
+{
+    Task<AttachmentOwners> OwnersAsync(SessionContext context, AttachmentOwnerKind kind, string? search, int skip, int take,
+        CancellationToken token);
+    Task<AttachmentList> ListAsync(SessionContext context, AttachmentOwnerKind kind, string ownerId, CancellationToken token);
+    Task<BackendFile> DownloadAsync(SessionContext context, AttachmentList list, AttachmentInfo file, CancellationToken token);
+    Task<AttachmentInfo> UploadAsync(SessionContext context, AttachmentKindAndId owner, AttachmentList list,
+        string name, byte[] content, CancellationToken token);
+    Task RemoveAsync(SessionContext context, AttachmentList list, AttachmentInfo file, CancellationToken token);
+}
+
+internal sealed class AttachmentsApi(NativeSession session, IPurchasingReads reads) : IAttachmentsApi
 {
     private const string Path = "Services/Attachments/WarehouseAttachment/";
     internal const int MaxBytes = 10 * 1024 * 1024;
@@ -28,7 +39,7 @@ internal sealed class AttachmentsApi(NativeSession session, IPurchasingReads rea
             _ => true
         });
 
-    internal Task<AttachmentOwners> OwnersAsync(SessionContext context, AttachmentOwnerKind kind, string? search, int skip,
+    public Task<AttachmentOwners> OwnersAsync(SessionContext context, AttachmentOwnerKind kind, string? search, int skip,
         int take, CancellationToken token)
     {
         Demand(Allows(context, "Owners"));
@@ -42,23 +53,24 @@ internal sealed class AttachmentsApi(NativeSession session, IPurchasingReads rea
                 owners.Select(row => row.Id).Distinct().Count() == owners.Length, token));
     }
 
-    internal Task<AttachmentList> ListAsync(SessionContext context, AttachmentOwnerKind kind, string ownerId, CancellationToken token)
+    public Task<AttachmentList> ListAsync(SessionContext context, AttachmentOwnerKind kind, string ownerId, CancellationToken token)
     {
         Demand(Allows(context, "List"));
         if (Identity(ownerId) == 0) throw new BackendException(BackendFailure.Validation);
         return session.ReadAsync(context, (client, account) => client.JsonAsync<AttachmentList>(Path + "List",
             account, new { OwnerKind = kind.ToString(), OwnerId = ownerId }, list => !string.IsNullOrWhiteSpace(list.OwnerNumber) &&
                 list.WarehouseIds != null && WarehouseDocuments.InScope(context, list.WarehouseIds) &&
-                list.Files is { } files && files.All(ValidFile) && files.Select(row => row.Id).Distinct().Count() == files.Length, token));
+                list.Files is { } files && files.All(ValidFile) && files.Select(row => row.Id).Distinct().Count() == files.Length, token),
+            warehouseReadScopeMayHideRecord: true);
     }
 
-    internal Task<BackendFile> DownloadAsync(SessionContext context, AttachmentList list, AttachmentInfo file, CancellationToken token)
+    public Task<BackendFile> DownloadAsync(SessionContext context, AttachmentList list, AttachmentInfo file, CancellationToken token)
     {
         Demand(CanUse(context, list, file, "Download"));
         return reads.DownloadAttachmentAsync(context, file.Id, token);
     }
 
-    internal async Task<AttachmentInfo> UploadAsync(SessionContext context, AttachmentKindAndId owner, AttachmentList list,
+    public async Task<AttachmentInfo> UploadAsync(SessionContext context, AttachmentKindAndId owner, AttachmentList list,
         string name, byte[] content, CancellationToken token)
     {
         Demand(Allows(context, "Upload") && list.WarehouseIds != null && WarehouseDocuments.InScope(context, list.WarehouseIds));
@@ -83,16 +95,18 @@ internal sealed class AttachmentsApi(NativeSession session, IPurchasingReads rea
         return await SupportWrites.SendAsync(session, context, (client, account, sent) =>
             client.JsonAsync<AttachmentInfo>(Path + "Upload", account, form, result =>
                 ValidFile(result) && result.Size == content.Length && result.MediaType == type &&
-                !list.Files!.Any(item => item.Id == result.Id), token, onDispatch: sent)).ConfigureAwait(false);
+                !list.Files!.Any(item => item.Id == result.Id), token, onDispatch: sent),
+            warehouseReadScopeMayHideRecord: true).ConfigureAwait(false);
     }
 
-    internal Task<Dictionary<string, JsonElement>> RemoveAsync(SessionContext context, AttachmentList list,
+    public Task RemoveAsync(SessionContext context, AttachmentList list,
         AttachmentInfo file, CancellationToken token)
     {
         Demand(CanUse(context, list, file, "Remove"));
         return SupportWrites.SendAsync(session, context, (client, account, sent) =>
             client.JsonAsync<Dictionary<string, JsonElement>>(Path + "Remove", account, new { Id = file.Id.ToString("D") },
-                response => response.Keys.All(key => key == "Error"), token, onDispatch: sent));
+                response => response.Keys.All(key => key == "Error"), token, onDispatch: sent),
+            warehouseReadScopeMayHideRecord: true);
     }
 
     private static bool CanUse(SessionContext context, AttachmentList list, AttachmentInfo file, string action) =>
