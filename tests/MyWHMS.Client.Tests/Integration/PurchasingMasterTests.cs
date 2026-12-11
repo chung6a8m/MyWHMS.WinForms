@@ -149,6 +149,33 @@ public sealed class PurchasingMasterTests
         Assert.Null(editor.Id);
     }
 
+    [Fact(Timeout = 30000)]
+    public async Task UnknownWarehouseSaveExplainsWhyOutcomeCheckIsUnavailableAfterScopeRevocation()
+    {
+        using var fixture = new HttpFixture();
+        using var session = new NativeSession(fixture.Address);
+        var granted = Grants();
+        NativeSessionTests.Login(fixture, granted);
+        var token = TestContext.Current.CancellationToken;
+        var context = await session.SignInAsync("fixture", "test-only", token);
+        var editor = new PurchasingMasterEditor(MasterDefinitions.Warehouse, context.Binding, session,
+            new PurchasingMasterApi(session, new PurchasingReads(session)), token);
+        _ = fixture.Reply(HttpFixture.Json("""{"Entity":{"Id":2,"Name":"Kho"}}"""));
+        Assert.True(await editor.SelectAsync(2));
+        editor.Edit("Name", "Kho đã chỉnh");
+        _ = fixture.Reply(HttpFixture.Json("{}"));
+        Assert.False(await editor.TrySaveAsync());
+        Assert.True(editor.CanCheckOutcome);
+
+        _ = fixture.Reply(HttpFixture.Json(granted.Body.Replace("""[{"Id":2,"Name":"Kho"}]""", "[]"),
+            headers: granted.Headers));
+        await session.RefreshAsync(true, token);
+        Assert.False(editor.CanCheckOutcome);
+        Assert.True(editor.BlocksClose);
+        Assert.Contains(MyWHMS.WinForms.Views.ShellText.T("SessionDenied"), editor.Message);
+        Assert.DoesNotContain("Kho đã chỉnh", editor.Message);
+    }
+
     internal static HttpFixture.Response Grants() => HttpFixture.Json("""
         {"UserId":"7","AccountInactive":false,"UserData":{"UserId":7,"Username":"fixture",
         "Permissions":{"MasterData:Read":true,"MasterData:Manage":true,"Settings:Read":true,

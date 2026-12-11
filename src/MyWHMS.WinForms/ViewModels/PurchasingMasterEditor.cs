@@ -61,18 +61,26 @@ internal sealed class PurchasingMasterEditor : ObservableObject
         unresolved?.Id is int id && Definition.CanRetrieve(Context, id);
     internal bool CanEdit => CanShowEditor && !BlocksClose && !reading && !NeedsRefresh && Definition.CanSave(Context, Id);
     internal bool CanSave => CanEdit && IsDirty;
-    internal string Message => Submission == Operation.OutcomeUnknown
-        ? T(unresolved?.Id.HasValue == true ? "MasterUnknownUpdate" : "MasterUnknownCreate") + AppendMessage()
-        : NeedsRefresh ? T("MasterSavedNeedsRefresh")
-        : !CanBrowse ? T(Context == null ? "MasterSessionRequired" : "SessionDenied")
-        : hasEditor && !CanShowEditor ? T("SessionDenied")
-        : message.Length != 0 ? message
-        : !hasEditor ? T("MasterSelectRecord")
-        : !BlocksClose && !Definition.CanSave(Context, Id) ? T("MasterReadOnly") : "";
+    internal string Message
+    {
+        get
+        {
+            string? restriction = !CanBrowse ? T(Context == null ? "MasterSessionRequired" : "SessionDenied")
+                : hasEditor && !CanShowEditor ? T("SessionDenied") : null;
+            if (Submission == Operation.OutcomeUnknown)
+                return WithDetail(T(unresolved?.Id.HasValue == true ? "MasterUnknownUpdate" : "MasterUnknownCreate"),
+                    restriction ?? message);
+            if (NeedsRefresh) return WithDetail(T("MasterSavedNeedsRefresh"), restriction);
+            return restriction ?? (message.Length != 0 ? message
+                : !hasEditor ? T("MasterSelectRecord")
+                : !BlocksClose && !Definition.CanSave(Context, Id) ? T("MasterReadOnly") : "");
+        }
+    }
 
     internal object? Value(string field) => values.TryGetValue(field, out var value) ? value : null;
     internal string? Label(string field) => labels.TryGetValue(field, out var label) ? label : null;
-    private string AppendMessage() => message.Length == 0 ? "" : Environment.NewLine + message;
+    private static string WithDetail(string status, string? detail) =>
+        string.IsNullOrEmpty(detail) ? status : status + Environment.NewLine + detail;
 
     internal void Edit(string name, object? input, string? label = null)
     {
