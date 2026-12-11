@@ -85,13 +85,13 @@ Use the same stable stage for the following observations:
 | --- | --- |
 | Palettes | Microsoft365Blue and SparkleBlue, including neutral icon contrast against actual control backgrounds. |
 | Image states | Normal, hovered/pressed, disabled, selected and selected without focus as applicable. |
-| Scale | 100%, 125%, 150%, 200% where available; 16/20/24/32 physical pixels serve the same logical slot. |
+| Scale | 100%, 125%, 150%, 200% where available; 16/20/24/32 physical pixels serve the same logical slot. Also observe any available intermediate/outside-inventory scale (e.g. 175%); use the specification's deterministic source/target sizing and bounded current-owner image policy. |
 | Window size | Effective minimum, 900×580 when available, and ordinary/maximized size; required actions and text remain reachable. |
 | Monitors | Move the Shell and a floating Navigation pane between differing DPI monitors and back when available; record each owning monitor. |
 | Language | Vietnamese; add actual English when implemented WF-L10N-01 resources supply it. Neutral fallback is not English evidence. |
 | Accessibility | Readable labels, keyboard access, meaningful accessible captions, visible focus/selection and no meaning carried only by color. |
 
-Record unavailable Windows/DPI/monitor/language combinations as NOT_VERIFIED. Do not shrink the central 10.5pt font or change Ribbon size policy to make the icons fit. Check transparent edges at the actual drawn size and after returning to the original monitor; repeated enlargement of an already-scaled bitmap must not blur the result.
+Record unavailable Windows/DPI/monitor/language combinations as NOT_VERIFIED. Retain logical size/source-selection and repeated transition assertions for nonstandard DPI, including unsupported-size text-only recovery; do not convert those tests into actual visual observations. Do not shrink the central 10.5pt font or change Ribbon size policy to make the icons fit. Check transparent edges at the actual drawn size and after returning to the original monitor; repeated enlargement of an already-scaled bitmap must not blur the result.
 
 Open two local catalogue documents and leave distinct dirty values, including an uncommitted cell/partial decimal such as `1,` where the actual editor supports it. Record control/tab identity, selected row/cell and pending text without real business payloads. Change palette and exercise the implemented image/DPI refresh; confirm values, editor references and command eligibility remain intact. The image update itself must not normalize, commit, save or discard input. When an explicit UI action legitimately takes focus, returning to the editor must retain its pending text/selection.
 

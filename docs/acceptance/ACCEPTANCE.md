@@ -57,8 +57,8 @@ Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED after WF-DE
 | --- | --- | --- |
 | L10N-01 | Language entry and authorization independence: local selector before login, without backend or administration permission. | NOT_VERIFIED |
 | L10N-02 | Preference lifecycle and fixed session culture: active/saved next-start values, honest save failure, no in-session culture mutation. | NOT_VERIFIED |
-| L10N-03 | Complete translated resource contract: genuine English text across delivered client-owned UI; exact keys/format placeholders, mnemonics and accessible names; fallback cannot pass completeness. | NOT_VERIFIED |
-| L10N-04 | Packaged resources and startup diagnostics: actual en-US satellite/resource lookup and both-language useful failure text; existing exits, no-window and incomplete-dependency behavior. | NOT_VERIFIED |
+| L10N-03 | Complete translated resource contract: genuine English text across delivered client-owned UI; exact keys/format placeholders, mnemonics and accessible names; dirty Designer Save/reopen in both `(Default)` and `en-US`; fallback cannot pass completeness. | NOT_VERIFIED |
+| L10N-04 | Packaged resources and startup diagnostics: hash-verified staged en-US satellite inspected independently of test output, actual resource lookup and both-language useful failure text; existing exits, no-window and incomplete-dependency behavior. | NOT_VERIFIED |
 | L10N-05 | Restart round trip and recovery defaults: VI→EN→VI, per-user persistence/isolation and safe vi-VN default for missing/corrupt/unsupported preferences. | NOT_VERIFIED |
 | L10N-06 | Editor and operation safety: selection does not close/rebuild editors or lose pending input; normal dirty/in-flight/uncertain close guards remain effective. | NOT_VERIFIED |
 | L10N-07 | Business format and wire invariance: existing numeric/date/ID semantics and invariant requests are preserved under both UI languages. | NOT_VERIFIED |
@@ -77,7 +77,7 @@ Option A selected and design approved on 2026-12-11 (Asia/Bangkok); implementati
 | ICON-03 | Neutral embedded resources and packaged availability: exact expected PNGs decode from the built and actual staged executable; no source/cwd/network or language-satellite dependency. | NOT_VERIFIED |
 | ICON-04 | Medium Ribbon integration and command preservation: small icons with existing text, disabled state and unchanged handlers/eligibility/keyboard behavior. | NOT_VERIFIED |
 | ICON-05 | Navigation selection, permission and docking preservation: correct normal/selected images, unchanged authorized nodes/routes, image-only refresh preserves selection/expansion and dock/float mode while explicit theme/reset behavior remains authoritative. | NOT_VERIFIED |
-| ICON-06 | Theme, DPI and accessibility: clear icons/labels on actual palettes and recorded scales, minimum size and caption length; no font shrinking or double scaling. | NOT_VERIFIED |
+| ICON-06 | Theme, DPI and accessibility: clear icons/labels on actual palettes and recorded scales, minimum size and caption length; no font shrinking or double scaling; deterministic sizing and bounded ownership for nonstandard DPI. | NOT_VERIFIED |
 | ICON-07 | Editor state and image lifetime safety: live data/control identities preserved, owned caches/ImageLists replaced/disposed correctly with bounded resource use. | NOT_VERIFIED |
 | ICON-08 | Focused verification and evidence provenance: candidate/source/asset/build/package/GUI/CI identities and results remain distinct, with explicit reused and unverified scope. | NOT_VERIFIED |
 
