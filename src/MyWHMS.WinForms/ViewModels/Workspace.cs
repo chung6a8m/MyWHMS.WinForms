@@ -37,6 +37,7 @@ internal sealed class PageSession : IDisposable
 
     internal string Kind { get; }
     internal int? Id { get; set; }
+    internal string? PurchaseId { get; set; }
     internal Guid Key { get; } = Guid.NewGuid();
     internal CancellationToken Lifetime { get; }
     internal IEditor? Editor { get; set; }
@@ -73,6 +74,16 @@ internal sealed class Workspace(string profile, string account) : IDisposable
             return existing;
 
         var page = new PageSession(kind, id);
+        pages.Add(page);
+        return page;
+    }
+
+    internal PageSession OpenPurchasing(string kind, SessionBinding owner, string? id, bool singleton)
+    {
+        if ((id != null || singleton) && pages.Find(page => page.Kind == kind &&
+            ReferenceEquals(page.Owner, owner) && page.PurchaseId == id) is { } existing)
+            return existing;
+        var page = new PageSession(kind, null) { Owner = owner, PurchaseId = id };
         pages.Add(page);
         return page;
     }

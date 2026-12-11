@@ -260,7 +260,8 @@ internal sealed class NativeSession(Uri? server) : IClientSession, IDisposable
                 BackendFailure.Expired or BackendFailure.Inactive or BackendFailure.AccountChanged or
                     BackendFailure.Antiforgery => error.Failure,
                 BackendFailure.Denied when error.Code is "AccessDenied" or "WarehouseScopeDenied" => BackendFailure.AuthorizationStale,
-                BackendFailure.Unavailable when warehouseReadScopeMayHideRecord && error.Code == "EntityNotFound" =>
+                BackendFailure.Unavailable when warehouseReadScopeMayHideRecord &&
+                    error.Code is "EntityNotFound" or "DocumentUnavailable" =>
                     BackendFailure.AuthorizationStale,
                 BackendFailure.Protocol when fullRefresh => BackendFailure.AuthorizationStale,
                 _ => (BackendFailure?)null

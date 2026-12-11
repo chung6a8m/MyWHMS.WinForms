@@ -177,7 +177,7 @@ public sealed class PurchasingMasterWorkbenchTests
         return body.RootElement.GetProperty("EntityId").GetInt32();
     }
 
-    private static KryptonTreeView SignIn(Form shell, Action openSession)
+    internal static KryptonTreeView SignIn(Form shell, Action openSession)
     {
         var tree = Assert.IsType<KryptonTreeView>(Assert.Single(shell.Controls.Find("navigationTree", true)));
         var group = tree.Nodes.Cast<TreeNode>().Single(node => node.Text == T("MasterPurchasing"));
@@ -212,11 +212,11 @@ public sealed class PurchasingMasterWorkbenchTests
         PressEnter(tree);
     }
 
-    private static void PressEnter(Control control) =>
+    internal static void PressEnter(Control control) =>
         typeof(Control).GetMethod("OnKeyDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .Invoke(control, new object[] { new KeyEventArgs(Keys.Enter) });
 
-    private static async Task UntilAsync(Func<bool> condition)
+    internal static async Task UntilAsync(Func<bool> condition)
     {
         for (int attempt = 0; attempt < 150 && !condition(); attempt++) await Task.Delay(20);
         Assert.True(condition());

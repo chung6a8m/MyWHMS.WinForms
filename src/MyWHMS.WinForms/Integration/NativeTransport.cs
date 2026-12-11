@@ -189,13 +189,16 @@ internal sealed class NativeTransport : IDisposable
                 value.ValueKind != JsonValueKind.String || value.GetString() is not { } code ||
                 !Regex.IsMatch(code, @"\A[A-Za-z0-9_.-]{1,64}\z", RegexOptions.CultureInvariant))
                 throw new BackendException(BackendFailure.Protocol, response.StatusCode);
-            throw Failure(response, code);
+            bool stockRejected = response.StatusCode == HttpStatusCode.BadRequest &&
+                error.TryGetProperty("Arguments", out var args) && args.ValueKind == JsonValueKind.String &&
+                args.GetString() == "MyWHMS.StockOperationRejected.v1";
+            throw Failure(response, code, stockRejected);
         }
         if (response.StatusCode != HttpStatusCode.OK || response.Headers.Contains("X-MyWHMS-Session-Error"))
             throw Failure(response);
     }
 
-    private static BackendException Failure(HttpResponseMessage response, string? code = null)
+    private static BackendException Failure(HttpResponseMessage response, string? code = null, bool stockRejected = false)
     {
         var status = response.StatusCode;
         var header = response.Headers.TryGetValues("X-MyWHMS-Session-Error", out var markers)
@@ -224,7 +227,7 @@ internal sealed class NativeTransport : IDisposable
         };
         var retry = response.Headers.RetryAfter;
         return new BackendException(outcome, status, code,
-            retry?.Delta ?? (retry?.Date is { } later ? later - DateTimeOffset.UtcNow : null));
+            retry?.Delta ?? (retry?.Date is { } later ? later - DateTimeOffset.UtcNow : null), stockRejected);
     }
 
     public void Dispose() => client.Dispose();
