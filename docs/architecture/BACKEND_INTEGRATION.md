@@ -1,6 +1,6 @@
 ﻿# Backend integration contract
 
-Status: design baseline with the WF-02 client transport, session and reading adapters described below. See [WF-02 evidence](../acceptance/evidence/WF-02.md) for executed scope and remaining gates. Applies to OWN-WF-01, 02, 03, 05 and 06 in [Owner decisions](../decisions/OWNER_DECISIONS.md).
+Status: design baseline with the WF-02 client transport/session/read adapters and WF-03 purchasing master-data adapters. See [WF-02 evidence](../acceptance/evidence/WF-02.md) and [WF-03 closeout](../acceptance/evidence/WF-03.md#closeout--2026-12-11-asiabangkok) for executed scope and remaining gates. Applies to OWN-WF-01, 02, 03, 05 and 06 in [Owner decisions](../decisions/OWNER_DECISIONS.md).
 
 Inspected backend: `chung6a8m/MyWHMS`, commit `4609ccafcf424718c17a11169769c552f1392ed1` on 2026-12-10. This is a source-contract baseline, not proof that a WinForms adapter has been executed. Preserve both backend and client tested SHAs in future receipts. [Source provenance](../references/SOURCE_PROVENANCE.md).
 
@@ -92,7 +92,7 @@ Purchase-order Cancel and Close have different eligibility. Cancel accepts Draft
 
 ## Master data and lookup integration
 
-Master-data services commonly expose native `ListRequest`, `RetrieveRequest` and `SaveRequest<Row>` envelopes. They are not the purchasing document contract. Do not add a document-style `Revision` property to all entities or promise optimistic concurrency for a Row that does not expose such a contract. Record each entity's actual concurrency semantics when implementing WF-03 [B10].
+Master-data services commonly expose native `ListRequest`, `RetrieveRequest` and `SaveRequest<Row>` envelopes. They are not the purchasing document contract. Do not add a document-style `Revision` property to all entities or promise optimistic concurrency for a Row that does not expose such a contract. WF-03 records each adopted entity's native contract [B10] in its [scope and evidence](../acceptance/evidence/WF-03.md). Changed-field updates do not add a revision predicate or a durable write-inspection identity. Preserve validated write acknowledgements through same-account authorization refresh using `NativeSession.WriteAsync`, but require current authorization for subsequent detail reads and reject obsolete read projections. A read-only comparison of an uncertain ordinary master-data write does not prove its specific outcome; keep the original tuple and close/replay guard until resolution. Future purchasing document actions must retain their own revision and recovery contracts.
 
 The web purchasing UI uses a mixture of authorized service lists and native lookup scripts [B11]. WF-02/03 must prove a structured JSON lookup path with the permissions intended for business users. Replacing a lookup with a `List` that demands broader privileges is not acceptable. Do not download and evaluate JavaScript lookup scripts, scrape Razor HTML into data, use an administrator identity to populate a cache, or query SQL as a shortcut. If the existing authorized JSON surface cannot supply required data, record the exact gap and add a narrowly scoped backend endpoint in a separate increment.
 
