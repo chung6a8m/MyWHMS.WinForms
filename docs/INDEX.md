@@ -2,6 +2,40 @@
 
 Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (delivered scope)**; target Windows 10/11 interactive, Designer and DPI qualification remain NOT_VERIFIED. G-FOUNDATION remains OPEN. [WF-00 evidence](acceptance/evidence/WF-00.md) records Owner acceptance, merge and tested identities; WF-01 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-01 evidence](acceptance/evidence/WF-01.md) records the workbench, final PR and main CI, and open qualifications. G-WORKBENCH, G-EDITOR and G-RECOVERY remain OPEN. WF-01A is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; the accepted decision is **RETAIN_NATIVE**. [WF-01A closeout](acceptance/evidence/WF-01A.md#closeout--2026-12-11-asiabangkok) records [PR #4](https://github.com/chung6a8m/MyWHMS.WinForms/pull/4), the final PR and main CI, closed findings and outstanding qualifications. WF-02 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-02 closeout](acceptance/evidence/WF-02.md#closeout--2026-12-11-asiabangkok) records PR #5, review closure, exact PR/main CI, original local/backend identities and remaining qualification. G-API and G-RECOVERY remain OPEN. WF-03 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-03 closeout](acceptance/evidence/WF-03.md#closeout--2026-12-11-asiabangkok) records PR #6, both review findings closed, exact PR/main CI, original local/backend identities and remaining qualification. G-EDITOR, G-API, G-RECOVERY and G-PURCHASE-FLOW remain OPEN. WF-04A and WF-04B are **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-04 closeout](acceptance/evidence/WF-04.md#closeout--2026-12-11-asiabangkok) records PR #7, F7-01..04 closure, exact PR/main and local/backend evidence and outstanding qualification. WF-05 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-05 closeout](acceptance/evidence/WF-05.md#closeout--2026-12-11-asiabangkok) records PR #8, F8-01/F8-02 closure, bounded Windows 11 native HTTP and automated Workbench qualification, exact execution identities and remaining limits. WF-07 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-07 closeout](acceptance/evidence/WF-07.md#closeout--2026-12-11-asiabangkok) records PR #9, F9-01–03 closure, customer masters and filtered Excel export, sales and delivery with reservation/fulfillment and operation recovery, exact PR/main evidence and remaining limits. WF-08 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-08 closeout](acceptance/evidence/WF-08.md#closeout--2026-12-11-asiabangkok) records PR #10, F10-01–03 closure, scoped transfers, counts, adjustments, returns and recovery, exact PR/main evidence and remaining qualification. WF-09 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-09 closeout](acceptance/evidence/WF-09.md#closeout--2026-12-11-asiabangkok) records PR #11, F11-01–03 closure, reporting/output, settings, administration and personal/support features, exact evidence identities and remaining contract/platform qualification. WF-06 is **MERGED / OWNER_ACCEPTED / CLOSED (delivered scope)**; [WF-06 closeout](acceptance/evidence/WF-06.md#closeout--2026-12-11-asiabangkok) records PR #12, F12-01–03 closure, the local per-user distribution and Onova restart/recovery scope, exact PR/main CI and original local evidence. G-DISTRIBUTION remains OPEN. Product gates retain their OPEN dispositions.
 
+## Approved Designer follow-up
+
+**WF-DESIGN-01: design approved; implementation PLANNED; new DES-01..08 checks NOT_VERIFIED.** The historical WF-05 Designer save-preservation defect remains FAIL. This documentation-only increment entry assigns remediation and real Save/reopen qualification without reopening the accepted WF-05 first-flow scope or closing G-FOUNDATION.
+
+| Document | Purpose |
+| --- | --- |
+| [WF-DESIGN-01 specification](superpowers/specs/2026-12-11-wf-design-01-designer-resources.md) | Ten-key runtime resource ownership, Form metadata, preserved behaviors and DES-01..08. |
+| [WF-DESIGN-01 implementation plan](superpowers/plans/2026-12-11-wf-design-01-designer-resources.md) | Exact file/interface map, focused regressions, implementation tasks and verification commands. |
+| [WF-DESIGN-01 laptop procedure](acceptance/WF-DESIGN-01-LAPTOP.md) | Two actual dirty Designer saves, post-save resource/runtime/package checks and raw evidence capture. |
+| [WF-DESIGN-01 evidence](acceptance/evidence/WF-DESIGN-01.md) | Owner design direction, historical failure, planned impact and honest initial dispositions. |
+
+## Approved client language follow-up
+
+**WF-L10N-01: design approved; implementation PLANNED; L10N-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13 alongside the separate WF-DESIGN-01 dossier. Resource ownership is the implementation prerequisite; English/Vietnamese selection is a new client feature, not existing backend translation administration.
+
+| Document | Purpose |
+| --- | --- |
+| [WF-L10N-01 specification](superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) | Language choices, next-start behavior, resource ownership, data-format boundary and L10N-01..08. |
+| [WF-L10N-01 implementation plan](superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) | Minimal preference/startup/UI seams, full resource coverage, focused tests and packaged-language verification. |
+| [WF-L10N-01 laptop procedure](acceptance/WF-L10N-01-LAPTOP.md) | Real VI→EN→VI restart, pre-login access, dirty/uncertain-state safety, formatting and translated layout observations. |
+| [WF-L10N-01 evidence](acceptance/evidence/WF-L10N-01.md) | Owner direction, source findings, implementation impact and initial NOT_VERIFIED register. |
+
+## Approved Ribbon and Navigation icons
+
+**WF-ICON-01: option A selected; design approved; implementation PLANNED; ICON-01..08 NOT_VERIFIED.** The Owner requested these documents on PR #13. Fluent Regular, small icons with text and embedded PNGs are the selected direction. All three dossiers retain distinct implementation and evidence scopes.
+
+| Document | Purpose |
+| --- | --- |
+| [WF-ICON-01 specification](superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md) | Approved visual/delivery choices, theme/DPI/state boundaries and ICON-01..08. |
+| [WF-ICON-01 implementation plan](superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) | Exact asset/embedding/helper seams, representative trial, ownership, tests and staged verification. |
+| [WF-ICON-01 icon map](ui/WF-ICON-01-ICON-MAP.md) | Current command/route inventory, semantic IDs, source candidates and immutable Fluent provenance. |
+| [WF-ICON-01 laptop procedure](acceptance/WF-ICON-01-LAPTOP.md) | Pilot and final staged UI, palette/DPI, disabled/selected state, docking and editor preservation. |
+| [WF-ICON-01 evidence](acceptance/evidence/WF-ICON-01.md) | Owner selection, source findings, planned impact and initial unexecuted cases. |
+
 ## Decisions and design
 
 | Document | Purpose |

@@ -47,6 +47,26 @@ For every used palette, check normal, focused, selected, selected-without-focus,
 
 Microsoft documents Framework high-DPI opt-in and warns about conflicting manifest settings: [High DPI support](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/high-dpi-support-in-windows-forms). Its TableLayoutPanel guidance also describes nesting and Designer visual-inheritance limitations: [TableLayoutPanel practices](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/best-practices-for-the-tablelayoutpanel-control).
 
+## Designer resource ownership
+
+Keep runtime messages owned by the application in standalone embedded resources. Keep Form/UserControl `.resx` files for property/resource data managed by Windows Forms Designer. The approved [WF-DESIGN-01 design](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md) plans migration of the ten runtime messages currently in WorkbenchForm.resx; the known Save failure is still unresolved until the [laptop procedure](../acceptance/WF-DESIGN-01-LAPTOP.md) has passing evidence.
+
+Runtime resource access for early startup must remain independent of Form types, Krypton, DI, configuration loading and HTTP. Preserve default Vietnamese values, format placeholders and UI-culture fallback, and verify the emitted assembly resource name. Actual required-message assertions must detect missing/empty values rather than accepting a fallback.
+
+Edit Designer-owned resources through the intended Designer. Review generated property/collection names by their rendered semantics, while requiring application-owned resource data to remain unchanged during Save. Preserve centralized font/DPI ownership, accessibility text, collection order and binding/disposal behavior. Use explicit metadata for the affected representative Form and qualify two real dirty Save/reopen cycles, followed by build/runtime checks of that source. Automatic key-restoration hooks or a successful headless build do not establish this contract.
+
+## Ribbon and Navigation icons — approved WF-ICON-01
+
+The Owner selected Microsoft Fluent UI System Icons **Regular**, with small icons beside existing text and theme-aware PNGs embedded in the application. The [WF-ICON-01 specification](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [implementation plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) and [icon map](WF-ICON-01-ICON-MAP.md) are approved design; implementation and ICON-01..08 remain NOT_VERIFIED.
+
+Keep the current Medium Ribbon and 16-pixel logical icon convention. Render the chosen native16 artwork to 16/20/24/32 physical pixels for the recorded 100/125/150/200% trials, using the actual control's DPI without applying layout scaling twice. Native20 artwork is an explicit alternative optical design, not an automatic replacement for a 16-logical-pixel icon on a 125% monitor. For other DPI values, use the icon specification's deterministic physical-slot/source-size rule and bounded owner-scoped derived images; do not grow the shared cache for every observed DPI or apply sizing twice. Trial 8–12 representative icons on the actual pinned controls before completing the full set.
+
+Use the same semantic icon identity for an operation across surfaces. Retain captions, tooltips, keyboard access and accessible names; do not use translated text as the lookup key. Regular with existing selection highlighting is the baseline. A selected foreground variant may be needed for contrast; it keeps the same shape/meaning. Krypton's disabled treatment remains renderer-owned and is checked on both palettes. Any optional Filled use needs an available matching asset and recorded visual reason; the approved baseline does not require a complete Filled set. Exclude deprecated Color artwork from this selection.
+
+Store a curated, immutable SVG subset and export manifest under the application's Resources/Icons directory; produce committed transparent PNGs through an explicitly pinned development tool. Embed them as neutral raw resources outside Designer .resx and language satellites. Normal builds consume those committed outputs. Keep one explicit image-cache owner, and make Navigation own/dispose its ImageLists and any private copies. Update images in place without recreating editors. Image-only refresh preserves selected/expanded navigation state; existing explicit theme and Reset Layout behavior remains authoritative, including ApplyTheme's current ExpandAll. A missing icon may retain its text label at runtime, but release coverage/resource checks must fail; an unrelated fallback pictogram cannot hide an incomplete mapping.
+
+Read the [laptop procedure](../acceptance/WF-ICON-01-LAPTOP.md) for minimum-window, selected/disabled, palette/DPI, dock/float and packaged-source-independent observations. Existing Designer and L10N evidence retain their own scope; English captions are visually qualified only when actually implemented.
+
 ## Input layout pattern
 
 Use a themed content surface containing a scroll host and a TableLayoutPanel-derived input layout. Prefer `KryptonTableLayoutPanel` when its background behavior fits. Native TableLayoutPanel is an allowed, documented exception for a transparent layout over a themed surface; see [control policy](UI_CONTROL_POLICY.md).
@@ -65,9 +85,19 @@ Do not create a separate scroll container for every small group. Avoid deeply ne
 
 At a narrow window size, reduce optional whitespace and allow the intended scroll behavior. Do not shrink the body font, hide required fields, or place the Save action outside the reachable client area. Record a practical minimum window size from the qualified showcase instead of claiming arbitrary responsiveness.
 
+## Client UI language — approved WF-L10N-01
+
+The approved [WF-L10N-01 specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) extends the initial Vietnamese UI to `Tiếng Việt` (`vi-VN`) and `English` (`en-US`). Implementation is PLANNED; follow the [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) after WF-DESIGN-01 resource isolation. The local language command is available before login and is separate from backend Language/Translation administration.
+
+Show both the active language and the saved language for the next start. Saving the preference changes only the allowed per-user token; keep the running UI language fixed and show an explicit next-start confirmation. A failed save must not report success or change the recorded pending value. Use the normal exit flow later; this first version adds no restart button and never recreates open editors to translate them. Each new process initializes UI culture before the first resource/control/DI consumption through a bounded BCL-only startup path.
+
+Neutral resources remain Vietnamese; `.en-US.resx` supplies genuine English for all delivered client-owned captions, commands, validation, status and startup messages. Preserve Designer ownership of Form properties. Required-key/placeholder tests inspect the English resource set without neutral fallback, and deployed checks must find the English satellite. Localized text includes meaningful accessibility names and format guidance; data values and backend-owned report content retain their source contract.
+
+UI language controls text lookup through `CurrentUICulture`; it does not select regional number/date formats or change `CurrentCulture`, explicit editor culture rules or invariant API data. For example, English guidance must still explain the existing comma-decimal and `dd/MM/yyyy` input conventions where those editors require them. Check longer text in both languages at the existing minimum sizes, palettes and recorded DPI; keep the central 10.5pt font and reachable actions. [L10N acceptance and evidence](../acceptance/evidence/WF-L10N-01.md).
+
 ## Text, validation and focus
 
-User-facing business text starts in Vietnamese and uses localization resources. Code identifiers remain English. Provide meaningful captions and accessible names for icon-only actions. The permission/state reason for a disabled business command should be available where it helps the user act.
+User-facing business text starts in Vietnamese and uses localization resources; the approved WF-L10N-01 follow-up above adds English within its declared delivered-client scope. Code identifiers remain English. Provide meaningful captions and accessible names for icon-only actions. The permission/state reason for a disabled business command should be available where it helps the user act.
 
 Validation has a field message and, when several fields are invalid, a concise summary. A failed save preserves values, selection and the relevant error. Focus the first actionable invalid field without moving the user into an unrelated tab. Server messages are mapped to safe user-facing errors; raw stack traces and complete request/response payloads are not UI content or log diagnostics.
 

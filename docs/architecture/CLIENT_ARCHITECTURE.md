@@ -59,10 +59,27 @@ The following are semantic responsibilities for later interfaces, not invented b
 | Unsaved header/line edits, validation, original source revision | Memory until saved, discarded or process ends | Editor scope |
 | In-flight/uncertain command original tuple | Memory during the live process; never an implicit durable queue | Owning editor/use-case scope |
 | Dock geometry, window size, column preference, theme selection | Per Windows user, versioned nonbusiness configuration | Layout/settings services |
+| UI language (approved WF-L10N-01; planned) | Allowed vi-VN/en-US preference per Windows user; active culture fixed per process | BCL-only preference/startup seam; local language dialog |
 | Diagnostics | Per Windows user, bounded files without secrets/business payloads | Logging service |
 | Committed document, revision, operation and stock facts | Backend only | MyWHMS |
 
 An editor key is `(ServerProfileId, AccountId, DocumentType, DocumentId-or-DraftId)`. This backend is single-company/multi-warehouse; no fictitious tenant abstraction is required. Each saved document has one editable tab per active context. Multiple unsaved documents receive independent in-memory draft IDs. Replace a temporary identity after successful create without opening a duplicate tab.
+
+## Approved client-language extension
+
+[WF-L10N-01](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md) is an approved, still-planned extension after WF-DESIGN-01. It keeps one bounded UI-language token at `%LOCALAPPDATA%\MyWHMS.WinForms\ui-language.txt`, independent of server configuration and strict layout JSON. Custom installations can retain WF-06's separate server/layout directories; this preference follows the Windows account across those installations. Resolve an absolute user-data path before reading; an unavailable path or invalid preference falls back safely to `vi-VN` without reading the working directory or preventing startup.
+
+A BCL-only early seam selects the allowed UI culture once before argument error messages or optional UI dependencies can initialize. It sets only `CurrentUICulture` and `DefaultThreadCurrentUICulture`; existing number/date formatting and wire contracts remain intact. Pass the resulting active/pending language state into composition; do not let resource-consuming constructors run first. Local tests inject temporary preference directories. The shell exposes the language dialog even while logged out; a successful atomic preference save affects the next process, while this process's resource language and live editor objects remain fixed.
+
+The [implementation plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md) defines exact future files and tests. No backend culture endpoint, new configuration framework, live retranslation service, editor serialization or automatic restart is required. The per-user preference is nonbusiness state under OWN-WF-03, not an extension of the draft-persistence boundary.
+
+## Approved icon-resource extension
+
+[WF-ICON-01](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md) introduces a small UI-only catalogue for the approved Fluent Regular pictograms. Stable command/route identifiers map to semantic IconIds, while resource-based labels and existing authorization/routing remain unchanged. A shared catalogue owns decoded bitmaps; Ribbon controls borrow them, and Navigation separately owns its ImageList lifecycle. Palette/DPI changes replace image references without reconstructing live editors or changing document/session state.
+
+The [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) places curated SVG provenance, the export manifest and generated PNGs under `src/MyWHMS.WinForms/Resources/Icons`, with the development-only export script under `scripts/icons`. Existing build-input capture covers those roots. PNGs are explicitly embedded with stable names and `WithCulture=false`; the normal build requires no SVG renderer or network. UI image decoding stays outside Program's BCL-only early diagnostic path. Images do not live in Form Designer resources or language satellites, and have no backend persistence or per-user configuration.
+
+Implementation is PLANNED. Qualification records actual rendered controls, image ownership and exact resources in the staged executable; a successful dependency probe alone does not prove icon rendering. [Icon map](../ui/WF-ICON-01-ICON-MAP.md) · [Evidence](../acceptance/evidence/WF-ICON-01.md).
 
 ## Async and interaction rules
 

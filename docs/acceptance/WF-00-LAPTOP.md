@@ -2,6 +2,8 @@
 
 This procedure completes the deferred platform observations that noninteractive Windows Server CI cannot provide. WF-00 delivered scope is merged and Owner accepted, but G-FOUNDATION remains open; this procedure records actual remaining observations rather than granting acceptance. Record the exact client checkout and package identity; preserve original tested SHAs if later changes are documentation-only.
 
+For the current Designer resource defect, use the approved [WF-DESIGN-01 procedure](WF-DESIGN-01-LAPTOP.md) and its implementation candidate. It supersedes the generic Designer step below for that follow-up, requires two dirty saves and post-save verification, and preserves the [historical WF-05 failure](evidence/WF-05.md#designer-observation). The remaining WF-00 platform observations retain their existing scope and evidence identities.
+
 ## Preparation
 
 Use [PR #1](https://github.com/chung6a8m/MyWHMS.WinForms/pull/1) and the exact source/package identity in [Windows CI evidence](evidence/WF-00-CI.md). For the staged UI trial, Windows 10/11 x64 and .NET Framework 4.8 are the runtime prerequisites. For source/Designer checks, use the merged implementation revision or exact final CI source recorded in [WF-00 closeout](evidence/WF-00.md) (record any subsequent documentation or other delta explicitly), the SDK from global.json, Visual Studio 2022 17.14 with .NET desktop development / .NET Framework 4.8 Developer Pack, and PowerShell 7.2+. Record Windows edition/build, VS full version, SDK/compiler, Framework release, monitor scale and palette. No backend or credentials are needed.

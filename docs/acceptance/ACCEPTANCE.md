@@ -8,8 +8,8 @@ Read [Owner decisions](../decisions/OWNER_DECISIONS.md), [roadmap](../roadmap/RO
 
 | Gate | Owning increments | Cases | Completion evidence |
 | --- | --- | --- | --- |
-| G-FOUNDATION | WF-00 | WF-BASE-* | Exact toolchain/dependencies, Windows build, Designer/MVVM, configuration/logging, test-runner and packaged-launch evidence |
-| G-WORKBENCH | WF-01 | WF-UI-* | Actual Windows theme/DPI/layout/navigation observations and focused automated assertions |
+| G-FOUNDATION | WF-00; WF-DESIGN-01 for the Designer/resource subset | WF-BASE-*; DES-01..08 subset | Exact toolchain/dependencies, Windows build, Designer/MVVM, configuration/logging, test-runner and packaged-launch evidence |
+| G-WORKBENCH | WF-01; WF-L10N-01 language subset; WF-ICON-01 icon subset | WF-UI-*; L10N-01..08 and ICON-01..08 subsets | Actual Windows theme/DPI/layout/navigation observations and focused automated assertions |
 | G-EDITOR | WF-01, WF-03, WF-04A/B | WF-EDIT-* | Verified reusable editor first, then real master-data and document bindings |
 | G-API | WF-02 and each endpoint adapter increment | WF-API-* | Real HTTP against the declared disposable backend plus typed-contract tests |
 | G-RECOVERY | Integrated from WF-01/02; whole-flow qualification in WF-05 | WF-REC-* | Session, transport, uncertainty and RAM-only preservation scenarios |
@@ -31,6 +31,57 @@ Do not declare a whole gate PASS while an applicable case is FAIL, BLOCKED or NO
 | WF-BASE-06 | The selected xunit.v3 runner discovers and executes the actual `net48` test project on Windows; a deliberate failing fixture is reported as failure and the restored fixture reports success. | NOT_VERIFIED |
 | WF-BASE-07 | Configuration precedence is deterministic; invalid server configuration produces an actionable error. Logs redact credentials/cookies/tokens/business bodies and have bounded retention outside binary files. | NOT_VERIFIED |
 | WF-BASE-08 | Evidence identifies source revision, exact toolchain/packages, architecture, OS builds and reference provenance. Package metadata or a source review is not labeled runtime verification. | NOT_VERIFIED |
+
+## WF-DESIGN-01 — Designer resource preservation
+
+Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The [specification](../superpowers/specs/2026-12-11-wf-design-01-designer-resources.md#6-acceptance-matrix) defines these bounded cases; the [laptop procedure](WF-DESIGN-01-LAPTOP.md) supplies actual IDE steps and the [evidence record](evidence/WF-DESIGN-01.md) separates source review, historical failure and new execution. The known WF-05 save-preservation FAIL remains visible. All new candidate checks below are NOT_VERIFIED.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| DES-01 | Supported Visual Studio opens WorkbenchForm with committed metadata and representative Krypton controls. | NOT_VERIFIED |
+| DES-02 | Two dirty edit/Save/close/reopen cycles retain application-owned key/value/placeholder data and persist the intended layout edits. | NOT_VERIFIED |
+| DES-03 | The post-save assembly resolves all ten original runtime messages, configuration formats and UI-culture/neutral fallback. | NOT_VERIFIED |
+| DES-04 | Local constructors and the actual preview preserve configured/unconfigured status, captions, accessibility names and collection contents. | NOT_VERIFIED |
+| DES-05 | Shared font/DPI convention, layout/scrolling, Reset/bindings and disposal survive serialization. | NOT_VERIFIED |
+| DES-06 | The matching stage emits useful localized diagnostic text with correct exits, no modal window and retained incomplete-dependency behavior. | NOT_VERIFIED |
+| DES-07 | Locked build, affected tests and configured PR CI pass on their recorded inputs; interactive Designer is separately proved. | NOT_VERIFIED |
+| DES-08 | Evidence distinguishes actual tested SHA, dirty trial patch/digest, IDE observations, build/package identities and PR CI. | NOT_VERIFIED |
+
+These cases own the Designer portion of WF-BASE-05 and affected WF-BASE-03/07 and WF-UI-02/04/05/10 subsets. A narrow PASS does not close other G-FOUNDATION cases or qualify an untested Windows/VS/DPI environment. Application resource checks require real nonempty expected messages; an empty-string or key-name fallback is not proof that the resource exists.
+
+## WF-L10N-01 — English/Vietnamese client UI
+
+Design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED after WF-DESIGN-01. See the [specification](../superpowers/specs/2026-12-11-wf-l10n-01-client-languages.md), [plan](../superpowers/plans/2026-12-11-wf-l10n-01-client-languages.md), [laptop procedure](WF-L10N-01-LAPTOP.md) and [evidence](evidence/WF-L10N-01.md). These documents are added to PR #13 by Owner direction; they do not claim the language selector or translations are implemented.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| L10N-01 | Language entry and authorization independence: local selector before login, without backend or administration permission. | NOT_VERIFIED |
+| L10N-02 | Preference lifecycle and fixed session culture: active/saved next-start values, honest save failure, no in-session culture mutation. | NOT_VERIFIED |
+| L10N-03 | Complete translated resource contract: genuine English text across delivered client-owned UI; exact keys/format placeholders, mnemonics and accessible names; dirty Designer Save/reopen in both `(Default)` and `en-US`; fallback cannot pass completeness. | NOT_VERIFIED |
+| L10N-04 | Packaged resources and startup diagnostics: hash-verified staged en-US satellite inspected independently of test output, actual resource lookup and both-language useful failure text; existing exits, no-window and incomplete-dependency behavior. | NOT_VERIFIED |
+| L10N-05 | Restart round trip and recovery defaults: VI→EN→VI, per-user persistence/isolation and safe vi-VN default for missing/corrupt/unsupported preferences. | NOT_VERIFIED |
+| L10N-06 | Editor and operation safety: selection does not close/rebuild editors or lose pending input; normal dirty/in-flight/uncertain close guards remain effective. | NOT_VERIFIED |
+| L10N-07 | Business format and wire invariance: existing numeric/date/ID semantics and invariant requests are preserved under both UI languages. | NOT_VERIFIED |
+| L10N-08 | Visual/accessibility qualification and evidence: both-language representative layouts/themes/DPI, longer labels and exact execution/package/CI provenance with explicit limits. | NOT_VERIFIED |
+
+This owns a bounded G-WORKBENCH subset and affects WF-BASE-03/07/08, WF-UI-01..05/09/10, WF-EDIT-02/06, WF-API-07, existing recovery guards and WF-UPD resource/preference persistence. Qualify the actual delta; no whole gate closes merely because the selector works. The `en-US` fallback check in the preceding Designer-only stage becomes an actual-English expectation after WF-L10N-01; continue testing neutral fallback with an unsupported culture separately. The historical Designer FAIL and unrelated open cases remain unchanged.
+
+## WF-ICON-01 — Ribbon and Navigation icons
+
+Option A selected and design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The [spec](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md), [map](../ui/WF-ICON-01-ICON-MAP.md), [laptop procedure](WF-ICON-01-LAPTOP.md) and [evidence](evidence/WF-ICON-01.md) define the documentation-only handoff on PR #13. No asset rendering, Windows trial or product delivery is asserted by this entry.
+
+| Case | Observable acceptance | Initial status |
+| --- | --- | --- |
+| ICON-01 | Complete semantic coverage and stable identity: every current scoped command/root/permitted leaf maps independently of its caption, including special and conditional commands. | NOT_VERIFIED |
+| ICON-02 | Fluent Regular selection, representative trial and asset provenance: recorded 8–12-icon Windows pilot, complete-set review, pinned source/license/export and reproducible PNGs. | NOT_VERIFIED |
+| ICON-03 | Neutral embedded resources and packaged availability: exact expected PNGs decode from the built and actual staged executable; no source/cwd/network or language-satellite dependency. | NOT_VERIFIED |
+| ICON-04 | Medium Ribbon integration and command preservation: small icons with existing text, disabled state and unchanged handlers/eligibility/keyboard behavior. | NOT_VERIFIED |
+| ICON-05 | Navigation selection, permission and docking preservation: correct normal/selected images, unchanged authorized nodes/routes, image-only refresh preserves selection/expansion and dock/float mode while explicit theme/reset behavior remains authoritative. | NOT_VERIFIED |
+| ICON-06 | Theme, DPI and accessibility: clear icons/labels on actual palettes and recorded scales, minimum size and caption length; no font shrinking or double scaling; deterministic sizing and bounded ownership for nonstandard DPI. | NOT_VERIFIED |
+| ICON-07 | Editor state and image lifetime safety: live data/control identities preserved, owned caches/ImageLists replaced/disposed correctly with bounded resource use. | NOT_VERIFIED |
+| ICON-08 | Focused verification and evidence provenance: candidate/source/asset/build/package/GUI/CI identities and results remain distinct, with explicit reused and unverified scope. | NOT_VERIFIED |
+
+These cases cover a bounded G-WORKBENCH subset and affected WF-UI-01..06/10, WF-BASE-02/03/08, editor preservation and package-resource assertions. The existing dependency probe does not render the Shell; staged resource inspection and actual packaged UI observation are separate requirements. English visual results require an implemented L10N candidate. Designer Save is requalified only for a concrete Designer-owned delta; no icon-only result closes the historical Designer FAIL or a whole-product gate.
 
 ## Workbench and visual system
 
