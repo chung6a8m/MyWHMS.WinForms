@@ -73,8 +73,14 @@ The two .NET Framework reference-assembly packages are build-only and are not re
 
 Application output carries THIRD-PARTY-NOTICES.txt with the package attribution list and applicable Apache-2.0, BSD-3-Clause and MIT texts. Revisit the inventory/notices with any package graph change. WF-01A retained this dependency graph after evaluating KGySoft. [Evaluation and final lock evidence](../acceptance/evidence/WF-01A.md). Feature-level MiniExcel export/import and Onova update/restart remain unqualified until their owning increments.
 
-## Planned artwork dependency — WF-ICON-01
+## Artwork and development exporter — WF-ICON-01
 
-The Owner selected Microsoft Fluent UI System Icons Regular for [WF-ICON-01](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md). This is a source-artwork choice with pre-rendered PNG delivery, not an added NuGet/runtime dependency. The current planning PR ships no new SVG/PNG assets and leaves the actual package inventory above unchanged.
+The client embeds rendered PNGs from [Microsoft Fluent UI System Icons Regular](https://github.com/microsoft/fluentui-system-icons/tree/e4d15eae757a9b04c9b22186c0b1806f7a7134cc). The source subset preserves the exact upstream MIT LICENSE, NOTICE and SVG bytes. The staged [THIRD-PARTY-NOTICES.txt](../../src/MyWHMS.WinForms/THIRD-PARTY-NOTICES.txt) includes the applicable attribution.
 
-The source-selection baseline is [microsoft/fluentui-system-icons@e4d15eae757a9b04c9b22186c0b1806f7a7134cc](https://github.com/microsoft/fluentui-system-icons/commit/e4d15eae757a9b04c9b22186c0b1806f7a7134cc). The [icon map](../ui/WF-ICON-01-ICON-MAP.md) records selected source paths and provenance. During implementation, preserve the pinned upstream MIT LICENSE and NOTICE, record each included source and generated-asset digest and the renderer/version/settings, and update the application's redistributed THIRD-PARTY-NOTICES.txt. Preserve upstream source bytes with a narrow format rule; do not label line-ending-normalized content with the original byte digest. Any exporter dependency is development-only, pinned and separately recorded; ordinary build/startup uses committed embedded PNGs.
+The [icon manifest](../../src/MyWHMS.WinForms/Resources/Icons/icons.manifest.json) pins the original and generated file digests and the [resvg-js 2.6.2](https://github.com/thx/resvg-js/tree/v2.6.2) Windows x64 renderer archive. The renderer is a development tool under MPL-2.0. The application's build and runtime consume the committed transparent PNGs.
+
+To reproduce the export, obtain the manifest's renderer archive and pass it to the versioned exporter. A separate output path permits comparison without writing into the source tree.
+
+```powershell
+pwsh -File scripts/icons/Export-UiIcons.ps1 -RendererArchive <resvg-windows-x64-archive> -OutputDirectory <verification-directory>
+```

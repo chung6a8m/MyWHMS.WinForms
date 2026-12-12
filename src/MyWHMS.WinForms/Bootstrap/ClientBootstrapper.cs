@@ -56,6 +56,7 @@ public sealed class ClientBootstrapper : IDisposable
             if (updater != null) registrations.AddSingleton<IApplicationUpdater>(_ => updater());
             else if (installation != null)
                 registrations.AddSingleton<IApplicationUpdater>(_ => new OnovaApplicationUpdater(installation, userDataDirectory));
+            registrations.AddSingleton<UiIcons>();
             registrations.AddSingleton<ShellForm>();
             services = registrations.BuildServiceProvider();
         }

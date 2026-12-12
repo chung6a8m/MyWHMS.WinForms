@@ -16,6 +16,8 @@
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\src\MyWHMS.WinForms\Resources\Icons\icons.manifest.json"
+                      LogicalName="reviewed-icons.json" WithCulture="false" />
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

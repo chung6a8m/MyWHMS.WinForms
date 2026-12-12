@@ -1,12 +1,12 @@
 ﻿# WF-ICON-01 icon map and source contract
 
-Date: 2026-12-11 (Asia/Bangkok). Owner direction: **A — Fluent UI System Icons**, compact icons with text on the current Ribbon and navigation. Product implementation is **PLANNED**; rendered assets, packaged behavior and ICON acceptance remain **NOT_VERIFIED**. This document records **SOURCE_REVIEWED** inventory and candidates, not visual approval.
+Date: 2026-12-11 (Asia/Bangkok). Owner direction: **A — Fluent UI System Icons**, compact icons with text on the current Ribbon and navigation. The implemented inventory and asset provenance are recorded in the [manifest](../../src/MyWHMS.WinForms/Resources/Icons/icons.manifest.json). Use the evidence for actual visual and package dispositions.
 
-Read the [specification](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [implementation plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md), [laptop procedure](../acceptance/WF-ICON-01-LAPTOP.md), [evidence](../acceptance/evidence/WF-ICON-01.md) and [UI design system](UI_DESIGN_SYSTEM.md). All paths/classes below are planned unless identified as baseline source.
+Read the [specification](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [implementation plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md), [laptop procedure](../acceptance/WF-ICON-01-LAPTOP.md), [evidence](../acceptance/evidence/WF-ICON-01.md) and [UI design system](UI_DESIGN_SYSTEM.md). The original source review remains identifiable below.
 
 ## 1. Inventory identity and mapping rules
 
-Baseline application source is `b5a4226cd01991fd5f2f484ddba7c4b1cb78e601`, read from documentation branch `2af54e76944122e3d24c9f61350473f603fc7ebc`. [ShellForm](../../src/MyWHMS.WinForms/Views/ShellForm.cs) constructs 15 always-present Ribbon buttons plus conditional UpdateCheck; [NavigationPane](../../src/MyWHMS.WinForms/Views/NavigationPane.cs) constructs seven roots and up to 39 permitted leaves. This yields 62 possible scoped icon slots, not 62 different images or a fixed future quota.
+Baseline application source is `b5a4226cd01991fd5f2f484ddba7c4b1cb78e601`, read from documentation branch `2af54e76944122e3d24c9f61350473f603fc7ebc`. [ShellForm](../../src/MyWHMS.WinForms/Views/ShellForm.cs) constructs 15 always-present Ribbon buttons plus conditional UpdateCheck; [NavigationPane](../../src/MyWHMS.WinForms/Views/NavigationPane.cs) constructs seven roots and up to 39 permitted leaves. That source review counted 62 scoped slots. The implementation base adds the accepted UiLanguage command, for 63 slots across 20 shared glyphs.
 
 - A stable application map key identifies a slot: `Ribbon.<command key>`, `NavRoot.<root key>` or `NavLeaf.<route key>`. A separate `IconId` selects an image. Never derive either identity from translated text, display order or the currently visible permission snapshot.
 - Preserve the existing caption lookup through [ShellText](../../src/MyWHMS.WinForms/Views/ShellText.cs): ShellStrings, MasterStrings, PurchaseStrings and WarehouseStrings. The caption-key columns below describe that existing lookup; they are not new literal captions.
@@ -14,7 +14,7 @@ Baseline application source is `b5a4226cd01991fd5f2f484ddba7c4b1cb78e601`, read 
 - Related screens deliberately share a simple semantic image and keep their full text label. No tiny badge, unique image per entity, Filled selection variant or new Ribbon group is required.
 - Regular is the baseline. Retain existing selected-row/background and keyboard-focus treatment. Set both tree ImageKey and SelectedImageKey. They can use the same IconId; a selected-foreground variant is allowed when needed for contrast. Keep the glyph legible in focused and unfocused selection states.
 
-## 2. Complete baseline Ribbon map
+## 2. Complete Ribbon map
 
 Each slot uses `ShellText.T(caption key)`. Group names are resource keys, not additional icon targets. The application currently fixes groups to Medium; this change adds small images without switching to a large-button Ribbon.
 
@@ -32,9 +32,10 @@ Each slot uses `ShellText.T(caption key)`. Group names are resource keys, not ad
 | `Ribbon.Panel` | View | `Panel` | Navigation | Reveal the existing navigation pane. |
 | `Ribbon.BindingNative` | BindingTrial | `BindingNative` | Preview | Open the existing binding trial page. |
 | `Ribbon.BindingRibbonLoad` | BindingTrial | `BindingRibbonLoad` | Refresh | Special button; preserve scoped command binding and disabled state. |
-| `Ribbon.LayoutSave` | Navigation | `LayoutSave` | Save | Save only permitted layout/preferences. |
-| `Ribbon.Reset` | Navigation | `Reset` | Refresh | Existing reset-layout handler and explicit reset caption. |
-| `Ribbon.SessionTitle` | Navigation | `SessionTitle` | Account | Open the existing session dialog. |
+| `Ribbon.UiLanguage` | UiPreferences | `UiLanguage` | Language | Existing next-start language dialog and Ctrl+Shift+L. |
+| `Ribbon.LayoutSave` | UiPreferences | `LayoutSave` | Save | Save only permitted layout/preferences. |
+| `Ribbon.Reset` | UiPreferences | `Reset` | Refresh | Existing reset-layout handler and explicit reset caption. |
+| `Ribbon.SessionTitle` | MasterPurchasing | `SessionTitle` | Account | Open the existing session dialog. |
 | `Ribbon.UpdateCheck` | UpdateTitle | `UpdateCheck` | Update | Only when updater is provided; preserve Ctrl+Shift+U and all update guards. |
 
 Update is reserved for the application-update command and uses a distinct glyph from Refresh for data/trial loading. Preserve the existing explicit captions and handlers; sharing Refresh with layout reset does not turn reset into data reload.
@@ -150,7 +151,7 @@ The upstream contract says not every icon has every native size/style, and Color
 
 The approved implementation stores only the selected source subset and generated outputs under `src/MyWHMS.WinForms/Resources/Icons/Source/` and the flat `Generated/<assetStem>_<variant>_<physicalSize>.png`, with `icons.manifest.json` alongside. Use the explicit lower-ASCII assetStem values above, variants `light`/`dark` and, only when required, `light_selected`/`dark_selected`; physical sizes are 16/20/24/32 for the approved 16-logical-pixel baseline. Embed the committed PNGs explicitly with stable LogicalName values and `WithCulture=false`; the `Views/UiIcons.cs` owner resolves those neutral manifest names. There is no icon resource family per language and no icon data in WorkbenchForm.resx. Preserve original SVG bytes under Source with narrow asset-specific text/binary rules if necessary; do not normalize upstream bytes through the general BOM/CRLF convention or change unrelated repository formats.
 
-`scripts/icons/Export-UiIcons.ps1` is an explicit developer operation. Select and pin a renderer during implementation, recording its exact version and executable/package SHA-256 before the first export. No renderer/version is claimed qualified by this document. Normal builds consume committed PNGs and do not run a generator, access the network or require Node, an icon font, an SVG engine or a new UI framework in the installed application.
+`scripts/icons/Export-UiIcons.ps1` is an explicit developer operation. Select and pin a renderer during implementation, recording its exact version and executable/package SHA-256 before the first export. The adopted renderer is resvg-js 2.6.2 for Windows x64. The manifest pins its archive SHA-256 and export settings. Normal builds consume committed PNGs and do not run a generator, access the network or require Node, an icon font, an SVG engine or a new UI framework in the installed application.
 
 The full selection/export manifest must record:
 
@@ -165,7 +166,7 @@ Generate the bounded matrix needed by the approved logical size and supported DP
 
 The pinned upstream [LICENSE](https://github.com/microsoft/fluentui-system-icons/blob/e4d15eae757a9b04c9b22186c0b1806f7a7134cc/LICENSE) is MIT (Microsoft copyright), Git blob `bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3`. The repository also contains [NOTICE](https://github.com/microsoft/fluentui-system-icons/blob/e4d15eae757a9b04c9b22186c0b1806f7a7134cc/NOTICE), Git blob `c67aa7958e681d0fd131167c0b47992cee30dbdb`. Retain both unchanged with the selected asset provenance at implementation and include applicable attribution in the existing dependency-notice/package process. These Git blob identities are not SHA-256 file digests; record actual copied-file SHA-256 values when vendoring.
 
-No assets, renderer, license copies or product code are added by this documentation-only change. Before implementation acceptance:
+The implementation includes the curated artwork, license copies and exporter. Before implementation acceptance:
 
 1. Reconcile every registered Ribbon button, all seven root definitions and the complete route-definition union against this map at the actual implementation candidate. Include the special BindingRibbonLoad button and an updater-present fixture. New or removed routes update the inventory; historical counts cannot mask an unmapped slot.
 2. Require exactly one valid mapping per in-scope stable key and an actual manifest/resource entry for every referenced IconId/variant/size. Missing mappings, duplicate keys, missing/empty images and accidental culture-dependent embedding fail affected build tests. If an image is unavailable at runtime, retain the caption/action with text-only rendering; never substitute an unrelated glyph or hide the command. That recovery behavior cannot pass release completeness.

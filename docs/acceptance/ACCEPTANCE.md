@@ -68,18 +68,18 @@ This owns a bounded G-WORKBENCH subset and affects WF-BASE-03/07/08, WF-UI-01..0
 
 ## WF-ICON-01 — Ribbon and Navigation icons
 
-Option A selected and design approved on 2026-12-11 (Asia/Bangkok); implementation PLANNED. The [spec](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md), [map](../ui/WF-ICON-01-ICON-MAP.md), [laptop procedure](WF-ICON-01-LAPTOP.md) and [evidence](evidence/WF-ICON-01.md) define the documentation-only handoff on PR #13. No asset rendering, Windows trial or product delivery is asserted by this entry.
+Option A selected and design approved on 2026-12-11 (Asia/Bangkok). Implementation has bounded Windows 11 verification at 96 DPI. The [spec](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md), [map](../ui/WF-ICON-01-ICON-MAP.md), [laptop procedure](WF-ICON-01-LAPTOP.md) and [evidence](evidence/WF-ICON-01.md) define the increment. The evidence records the tested candidate and separates higher-DPI, mixed-monitor and Owner acceptance status.
 
-| Case | Observable acceptance | Initial status |
+| Case | Observable acceptance | Local disposition |
 | --- | --- | --- |
-| ICON-01 | Complete semantic coverage and stable identity: every current scoped command/root/permitted leaf maps independently of its caption, including special and conditional commands. | NOT_VERIFIED |
-| ICON-02 | Fluent Regular selection, representative trial and asset provenance: recorded 8–12-icon Windows pilot, complete-set review, pinned source/license/export and reproducible PNGs. | NOT_VERIFIED |
-| ICON-03 | Neutral embedded resources and packaged availability: exact expected PNGs decode from the built and actual staged executable; no source/cwd/network or language-satellite dependency. | NOT_VERIFIED |
-| ICON-04 | Medium Ribbon integration and command preservation: small icons with existing text, disabled state and unchanged handlers/eligibility/keyboard behavior. | NOT_VERIFIED |
-| ICON-05 | Navigation selection, permission and docking preservation: correct normal/selected images, unchanged authorized nodes/routes, image-only refresh preserves selection/expansion and dock/float mode while explicit theme/reset behavior remains authoritative. | NOT_VERIFIED |
-| ICON-06 | Theme, DPI and accessibility: clear icons/labels on actual palettes and recorded scales, minimum size and caption length; no font shrinking or double scaling; deterministic sizing and bounded ownership for nonstandard DPI. | NOT_VERIFIED |
-| ICON-07 | Editor state and image lifetime safety: live data/control identities preserved, owned caches/ImageLists replaced/disposed correctly with bounded resource use. | NOT_VERIFIED |
-| ICON-08 | Focused verification and evidence provenance: candidate/source/asset/build/package/GUI/CI identities and results remain distinct, with explicit reused and unverified scope. | NOT_VERIFIED |
+| ICON-01 | Complete semantic coverage and stable identity: every current scoped command/root/permitted leaf maps independently of its caption, including special and conditional commands. | PASS |
+| ICON-02 | Fluent Regular selection, representative trial and asset provenance: recorded 8–12-icon Windows pilot, complete-set review, pinned source/license/export and reproducible PNGs. | PASS within the recorded trial |
+| ICON-03 | Neutral embedded resources and packaged availability: exact expected PNGs decode from the built and actual staged executable; no source/cwd/network or language-satellite dependency. | PASS |
+| ICON-04 | Medium Ribbon integration and command preservation: small icons with existing text, disabled state and unchanged handlers/eligibility/keyboard behavior. | PASS in hosted and staged scope |
+| ICON-05 | Navigation selection, permission and docking preservation: correct normal/selected images, unchanged authorized nodes/routes, image-only refresh preserves selection/expansion and dock/float mode while explicit theme/reset behavior remains authoritative. | PASS in hosted scope |
+| ICON-06 | Theme, DPI and accessibility: clear icons/labels on actual palettes and recorded scales, minimum size and caption length; no font shrinking or double scaling; deterministic sizing and bounded ownership for nonstandard DPI. | 96-DPI scope observed. Higher DPI and mixed-monitor NOT_VERIFIED |
+| ICON-07 | Editor state and image lifetime safety: live data/control identities preserved, owned caches/ImageLists replaced/disposed correctly with bounded resource use. | Hosted editor and owner-disposal checks PASS. Wider renderer lifetime NOT_VERIFIED |
+| ICON-08 | Focused verification and evidence provenance: candidate/source/asset/build/package/GUI/CI identities and results remain distinct, with explicit reused and unverified scope. | Local execution recorded |
 
 These cases cover a bounded G-WORKBENCH subset and affected WF-UI-01..06/10, WF-BASE-02/03/08, editor preservation and package-resource assertions. The existing dependency probe does not render the Shell; staged resource inspection and actual packaged UI observation are separate requirements. English visual results require an implemented L10N candidate. Designer Save is requalified only for a concrete Designer-owned delta; no icon-only result closes the historical Designer FAIL or a whole-product gate.
 

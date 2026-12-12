@@ -102,6 +102,11 @@ public sealed class PackageProbeTests
                     Assert.Equal(new FileInfo(fullPath).Length, entry.GetProperty("length").GetInt64());
                     Assert.Equal(PackageProbeHarness.HashFile(fullPath), entry.GetProperty("sha256").GetString());
                 }
+
+                Assert.DoesNotContain(files, path => Path.GetExtension(path) is ".png" or ".svg");
+                var stagedExe = File.ReadAllBytes(Path.Combine(run.PackageDirectory, "MyWHMS.WinForms.exe"));
+                Assert.Equal(root.GetProperty("appSha256").GetString(), UiIconResourceTests.Hash(stagedExe));
+                UiIconResourceTests.AssertIconAssets(Assembly.Load(stagedExe));
             }
         }
     }

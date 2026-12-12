@@ -1,12 +1,12 @@
 ﻿# WF-ICON-01 laptop qualification — Ribbon and Navigation icons
 
-Status: **PLANNED / NOT_VERIFIED**. Execute only after the corresponding implementation exists. Read the [specification](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) and [icon map](../ui/WF-ICON-01-ICON-MAP.md). Record results in [WF-ICON-01 evidence](evidence/WF-ICON-01.md). This documentation has not rendered the proposed icons in the client.
+Procedure for the implemented increment. Read the [specification](../superpowers/specs/2026-12-11-wf-icon-01-ribbon-navigation.md), [plan](../superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) and [icon map](../ui/WF-ICON-01-ICON-MAP.md). Record results in [WF-ICON-01 evidence](evidence/WF-ICON-01.md). The evidence links completed and pending trials.
 
 ## 1. Candidate and environment
 
-Record the implementation candidate SHA, clean/dirty status and impact plan. Identify the actual command/node inventory and whether WF-DESIGN-01 or WF-L10N-01 implementation is included. The current planning baseline has neither feature implemented; preserve their original statuses and evidence. A new icon/language command appears in scope only when it actually exists in the candidate.
+Record the implementation candidate SHA, clean/dirty status and impact plan. Identify the actual command/node inventory and whether WF-DESIGN-01 or WF-L10N-01 implementation is included. The original planning baseline predates both features; the implementation base includes their accepted scopes. Preserve their original statuses and evidence. A new icon/language command appears in scope only when it actually exists in the candidate.
 
-Record Windows edition/build, x64, Framework release/runtime, actual SDK/MSBuild/compiler, package-lock identities, palette identifiers, display scale, monitor arrangement and UI culture. Use the repository's pinned toolchain and current wrappers. A build/source scan does not establish desktop rendering. The future `UiIconResourceTests` and `ShellIconTests` classes named below must exist; zero discovery is a failure.
+Record Windows edition/build, x64, Framework release/runtime, actual SDK/MSBuild/compiler, package-lock identities, palette identifiers, display scale, monitor arrangement and UI culture. Use the repository's pinned toolchain and current wrappers. A build/source scan does not establish desktop rendering. Require positive discovery of both `UiIconResourceTests` and `ShellIconTests`.
 
 Prefer a disposable Windows account for interactive work. If the normal account is used, preserve the existing UI layout/theme and, if applicable, language preference before the trial, and restore only those owned values afterward. Do not remove the user-data directory, configuration, logs or business data. Record the ordinary/maximum window sizes actually available, including whether 900×580 can be observed on the selected screen.
 
@@ -16,7 +16,7 @@ Use the local catalogue for unsaved edits and existing hosted Windows session fi
 
 Choose 8–12 actual assets from the map's proposed New, Save, Close, ThemeLight, ThemeDark, Navigation, Refresh, Stock, Receipt, Shipment, Account and Settings set. Include real Ribbon buttons and Navigation roots/leaves. Confirm the selected upstream SVGs at the recorded immutable source identity and retain their license notice. Record the exact chosen files and hashes.
 
-Before export, record the implemented `scripts/icons/Export-UiIcons.ps1` invocation, pinned renderer version/binary or package digest, source optical variants, theme ink, dimensions, alpha/padding policy and output location. The export script and manifest are planned files in this dossier; do not substitute an invented command or claim they already ran. Render the selected 16-logical-pixel artwork into 16/20/24/32-pixel PNG variants; a native 20-size source is a separately reviewed optical option. Repeat the same export into an owned temporary output and compare the expected output digests; investigate unexplained differences before treating the process as reproducible.
+Before export, record the implemented `scripts/icons/Export-UiIcons.ps1` invocation, pinned renderer version/binary or package digest, source optical variants, theme ink, dimensions, alpha/padding policy and output location. Use the pinned Windows x64 archive from the manifest and the checked-in exporter. Render the selected 16-logical-pixel artwork into 16/20/24/32-pixel PNG variants; a native 20-size source is a separately reviewed optical option. Repeat the same export into an owned temporary output and compare the expected output digests; investigate unexplained differences before treating the process as reproducible.
 
 Build the bounded pilot with the routine incremental path:
 

@@ -33,6 +33,7 @@ internal sealed class BindingPreviewView : AppUserControl
         lifetime = session.Lifetime;
         ViewModel = new BindingPreviewViewModel(load, lifetime, session.Key, "catalogue");
         LoadUiCommand.Text = LoadUiCommand.TextLine1 = T("Load");
+        LoadRibbonCommand.Text = LoadRibbonCommand.TextLine1 = T("Load");
         cancel.Text = T("Cancel");
         reset.Text = T("Reset");
         selection.Items.AddRange(new object[] { "A", "B" });
@@ -73,6 +74,7 @@ internal sealed class BindingPreviewView : AppUserControl
 
     internal BindingPreviewViewModel ViewModel { get; }
     internal KryptonCommand LoadUiCommand { get; } = new() { Enabled = false };
+    internal KryptonCommand LoadRibbonCommand { get; } = new() { Enabled = false };
 
     protected override void OnLoad(EventArgs e)
     {
@@ -103,6 +105,7 @@ internal sealed class BindingPreviewView : AppUserControl
             scope.BindLabel(result, ViewModel, nameof(ViewModel.ResultText));
             scope.BindLabel(error, ViewModel, nameof(ViewModel.ErrorText));
             scope.BindCommand(LoadUiCommand, ViewModel.LoadCommand, () => ViewModel.SelectedKey);
+            scope.BindCommand(LoadRibbonCommand, ViewModel.LoadCommand, () => ViewModel.SelectedKey);
             scope.BindCommand(cancel, ViewModel.CancelCommand, () => null);
             scope.BindCommand(reset, ViewModel.ResetCommand, () => null);
             selection.SelectedItem = ViewModel.SelectedKey;
@@ -128,7 +131,7 @@ internal sealed class BindingPreviewView : AppUserControl
         ViewModel.PropertyChanged -= ProjectKey;
         bindings.Dispose();
         bindings = null;
-        LoadUiCommand.Enabled = reset.Enabled = cancel.Enabled = false;
+        LoadUiCommand.Enabled = LoadRibbonCommand.Enabled = reset.Enabled = cancel.Enabled = false;
     }
 
     protected override void Dispose(bool disposing)
@@ -139,6 +142,7 @@ internal sealed class BindingPreviewView : AppUserControl
             DetachBindings();
             ViewModel.Dispose();
             LoadUiCommand.Dispose();
+            LoadRibbonCommand.Dispose();
             reset.Dispose();
             cancel.Dispose();
         }

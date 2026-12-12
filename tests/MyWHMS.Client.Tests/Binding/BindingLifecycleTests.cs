@@ -251,6 +251,7 @@ public sealed class BindingLifecycleTests
             Find<KryptonButton>(second, "bindingLoad").PerformClick();
             await second.ViewModel.LoadCommand.ExecutionTask!;
             Assert.Null(first.ViewModel.LoadCommand.ExecutionTask);
+            Assert.Null(first.LoadRibbonCommand.ImageSmall);
             Assert.Equal("first 1,", first.ViewModel.InputText);
             Assert.Equal("  second  ", second.ViewModel.InputText);
             Assert.Equal("second", second.ViewModel.ResultText);
@@ -266,9 +267,15 @@ public sealed class BindingLifecycleTests
             Assert.False(load.Enabled);
             button("BindingNative").PerformClick();
             var first = (BindingPreviewView)tabs.SelectedPage!.Controls[0];
-            Assert.Same(first.LoadUiCommand, load.KryptonCommand);
+            Assert.Same(first.LoadRibbonCommand, load.KryptonCommand);
             var loadButton = Find<KryptonButton>(first, "bindingLoad");
             Assert.True(loadButton.Visible);
+            var originalIcon = Assert.IsType<System.Drawing.Bitmap>(load.KryptonCommand!.ImageSmall);
+            Assert.Null(first.LoadUiCommand.ImageSmall);
+            button("Dark").PerformClick();
+            var darkIcon = Assert.IsType<System.Drawing.Bitmap>(load.KryptonCommand!.ImageSmall);
+            Assert.NotSame(originalIcon, darkIcon);
+            Assert.Same(load.ImageSmall, darkIcon);
             var bounds = loadButton.RectangleToScreen(loadButton.ClientRectangle);
             for (Control? parent = loadButton.Parent; parent != null; parent = parent.Parent)
                 bounds.Intersect(parent.RectangleToScreen(parent.ClientRectangle));
@@ -280,12 +287,13 @@ public sealed class BindingLifecycleTests
             Assert.False(load.Enabled);
             load.PerformClick();
             Assert.Null(first.ViewModel.LoadCommand.ExecutionTask);
+            Assert.Null(first.LoadRibbonCommand.ImageSmall);
 
             button("BindingNative").PerformClick();
             Assert.Same(first, tabs.SelectedPage!.Controls[0]);
-            Assert.Same(first.LoadUiCommand, load.KryptonCommand);
+            Assert.Same(first.LoadRibbonCommand, load.KryptonCommand);
             int calls = 0;
-            first.LoadUiCommand.Execute += (_, _) => calls++;
+            first.LoadRibbonCommand.Execute += (_, _) => calls++;
             load.PerformClick();
             await first.ViewModel.LoadCommand.ExecutionTask!;
             Assert.Equal(1, calls);

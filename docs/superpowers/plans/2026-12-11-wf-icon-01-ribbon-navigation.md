@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Execution status (2026-12-12).** Implementation and bounded 96-DPI checks are recorded in the [evidence](../../acceptance/evidence/WF-ICON-01.md#implementation-verification--2026-12-12-asiabangkok). The original task checklist describes the full qualification matrix. Higher-DPI, mixed-monitor and Owner acceptance dispositions are recorded in the evidence.
+
 **Goal:** Add recognizable Fluent Regular icons beside existing Ribbon and Navigation text, with complete stable mappings and qualified theme/DPI behavior, while preserving the compact layout, permissions and live editing state.
 
 **Architecture:** Keep a curated, pinned SVG subset and reproducible development-only export. Embed committed transparent PNGs as neutral raw resources. A small UI-owned catalogue supplies borrowed bitmaps; Navigation owns its keyed ImageLists. Integrate through existing code-built controls and palette/DPI lifecycle without changing command architecture.
