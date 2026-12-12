@@ -26,7 +26,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 
 ## Approved Ribbon and Navigation icons
 
-**WF-ICON-01: implemented; bounded Windows verification at 96 DPI.** The Owner requested these documents on PR #13. Fluent Regular, small icons with text and embedded PNGs are the selected direction. All three dossiers retain distinct implementation and evidence scopes.
+**WF-ICON-01: MERGED / OWNER_ACCEPTED / CLOSED (bounded Windows 11 / 96-DPI scope).** [PR #17](https://github.com/chung6a8m/MyWHMS.WinForms/pull/17); F17-01 CLOSED. [Closeout](acceptance/evidence/WF-ICON-01.md#closeout--2026-12-12-asiabangkok) records exact evidence and remaining platform/state qualification. The Owner requested these documents on PR #13. Fluent Regular, small icons with text and embedded PNGs are the selected direction. All three dossiers retain distinct implementation and evidence scopes.
 
 | Document | Purpose |
 | --- | --- |
@@ -34,7 +34,7 @@ Read the Owner decisions first. WF-00 is merged and **OWNER_ACCEPTED / CLOSED (d
 | [WF-ICON-01 implementation plan](superpowers/plans/2026-12-11-wf-icon-01-ribbon-navigation.md) | Exact asset/embedding/helper seams, representative trial, ownership, tests and staged verification. |
 | [WF-ICON-01 icon map](ui/WF-ICON-01-ICON-MAP.md) | Current command/route inventory, semantic IDs, source candidates and immutable Fluent provenance. |
 | [WF-ICON-01 laptop procedure](acceptance/WF-ICON-01-LAPTOP.md) | Pilot and final staged UI, palette/DPI, disabled/selected state, docking and editor preservation. |
-| [WF-ICON-01 evidence](acceptance/evidence/WF-ICON-01.md) | Owner selection, bounded pilot and package verification, and remaining qualification. |
+| [WF-ICON-01 evidence](acceptance/evidence/WF-ICON-01.md) | Owner selection and acceptance, independent raw archive review, bounded pilot/package checks, exact CI identities and remaining qualification. |
 
 ## Decisions and design
 

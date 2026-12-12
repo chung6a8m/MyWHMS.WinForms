@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Execution status (2026-12-12).** Implementation and bounded 96-DPI checks are recorded in the [evidence](../../acceptance/evidence/WF-ICON-01.md#implementation-verification--2026-12-12-asiabangkok). The original task checklist describes the full qualification matrix. Higher-DPI, mixed-monitor and Owner acceptance dispositions are recorded in the evidence.
+**Execution status (2026-12-12).** PR #17 is MERGED / OWNER_ACCEPTED / CLOSED (bounded Windows 11 / 96-DPI scope). F17-01 CLOSED. The [closeout](../../acceptance/evidence/WF-ICON-01.md#closeout--2026-12-12-asiabangkok) records exact evidence identities and limits. The original task checklist describes the full qualification matrix, not a claim that unobserved platform/state assertions passed.
 
 **Goal:** Add recognizable Fluent Regular icons beside existing Ribbon and Navigation text, with complete stable mappings and qualified theme/DPI behavior, while preserving the compact layout, permissions and live editing state.
 
